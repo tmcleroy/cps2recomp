@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Tommy McLeroy. Part of cps2recomp.
 #
-# The CPS-2 Recomp icon, written as icon.svg: a B board shell (green, Japan's) stacked on an A board shell (blue,
-# USA's), seen from above at an isometric angle, vents on the B shell and the A board's edge-connector fingers. No
-# mark on it: the collection has CPS-1 games as well as CPS-2's. Drawn from scratch: no maker's logo, lettering or
+# The CPS-2 Recomp icon, written as icon.svg: a B board shell (yellow) stacked on an A board shell (deep blue), seen
+# from above at an isometric angle, vents on the B shell, a blank pill-shaped badge on its top ringed in the A shell's
+# blue, and the A board's edge-connector fingers. The arcade era's yellow and blue, the menu's own yellow (#ffd640).
+# No mark on it: the collection has CPS-1 games as well as CPS-2's. Drawn from scratch: no maker's logo, lettering or
 # label art.
 #
 #   python3 assets/icon/icon.py && recomp-common/tools/make_icons.sh assets/icon/icon.svg assets/icon android/app/src/main/res
 #
 # The design language every port's icon follows: recomp-common/docs/ICONS.md. The SVG has only plain shapes (each
 # detail put on its face here, through the face's affine map), as make_icons.sh's renderer needs.
+import math
 import os
 
 DOWN = 42  # (the art a little low of centre)
@@ -34,17 +36,34 @@ out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewB
        '<!-- Made by icon.py: edit that, not this. -->',
        '<rect width="1024" height="1024" rx="224" fill="#0d1016"/>']
 # The A board's shell: its top (mostly under the B's), its left and right faces, the fingers along the left
-out.append(poly([(512, 330), (832, 490), (512, 650), (192, 490)], '#3d73c9'))
-out.append(poly([(192, 490), (512, 650), (512, 740), (192, 580)], '#2a58a3'))
-out.append(poly([(512, 650), (832, 490), (832, 580), (512, 740)], '#1f4682'))
+out.append(poly([(512, 330), (832, 490), (512, 650), (192, 490)], '#3448d0'))
+out.append(poly([(192, 490), (512, 650), (512, 740), (192, 580)], '#2536ab'))
+out.append(poly([(512, 650), (832, 490), (832, 580), (512, 740)], '#1a2888'))
 a_left = face(0.32, 0.16, 0, 1, 192, 490)
 out += [quad(a_left, 120 + 60 * i, 48, 28, 34, '#d9b45a') for i in range(13)]
 # The B board's shell on it: the vents on its right face
-out.append(poly([(512, 200), (832, 360), (512, 520), (192, 360)], '#4cb26e'))
-out.append(poly([(192, 360), (512, 520), (512, 610), (192, 450)], '#2e8a50'))
-out.append(poly([(512, 520), (832, 360), (832, 450), (512, 610)], '#236b3e'))
+out.append(poly([(512, 200), (832, 360), (512, 520), (192, 360)], '#ffd640'))
+out.append(poly([(192, 360), (512, 520), (512, 610), (192, 450)], '#e0b52a'))
+out.append(poly([(512, 520), (832, 360), (832, 450), (512, 610)], '#b88f1c'))
 b_right = face(0.32, -0.16, 0, 1, 512, 520)
 out += [quad(b_right, 120 + 80 * i, 24, 34, 42, '#000000', ' fill-opacity="0.32"') for i in range(9)]
+# The badge on the B shell's top: a blank pill, blue-rimmed, its long side along the top's left-to-right edge
+b_top = face(0.32, 0.16, 0.32, -0.16, 192, 360)
+
+
+def pill(on, cx, cy, w, h, fill):
+    r, pts = h / 2, []
+    for i in range(25):  # (the right end, then the left: each a half circle, as plain points)
+        t = -math.pi / 2 + math.pi * i / 24
+        pts.append(on(cx + w / 2 - r + r * math.cos(t), cy + r * math.sin(t)))
+    for i in range(25):
+        t = math.pi / 2 + math.pi * i / 24
+        pts.append(on(cx - w / 2 + r + r * math.cos(t), cy + r * math.sin(t)))
+    return '<polygon points="%s" fill="%s"/>' % (' '.join('%.1f,%.1f' % p for p in pts), fill)
+
+
+out.append(pill(b_top, 500, 500, 760, 380, '#1a2888'))
+out.append(pill(b_top, 500, 500, 640, 260, '#fff27a'))
 out.append('</svg>')
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icon.svg'), 'w') as f:

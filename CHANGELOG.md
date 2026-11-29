@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A yellow and blue icon**: the B shell yellow on a deep blue A shell, a blank blue-rimmed badge on its top
+  (assets/icon/icon.py): the app's, the programs' and the launcher's on every system.
 - **The Ball battle's Widescreen** is its own (on in the Enhanced preset): it widens the court while the Ball battle
   lasts, and the game's own Widescreen (the Display tab's) is as it was afterwards. Online the host chooses it for both.
 - **A leaner in-game menu**: each tab keeps what a player changes while playing, the most changed first (Game: free
