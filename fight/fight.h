@@ -231,7 +231,7 @@ private:
 
 // The features a dummy is worked by, with the names every port gives them (Register puts them in the game's
 // list, under the category "Dummy"): what it does left alone (one of stand, crouch, jump, record, replay,
-// replay any), the recording slot, guarding, what it does while guarding, answering with the recording, and the
+// replay any), the recording slot, when recording and replays start, guarding, what it does while guarding, answering with the recording, and the
 // game's own choices (`guardActions`, `heldAction`, `getUp`, `airRecovery`).
 struct DummyOptions {
     // What it can do while guarding a hit (beyond nothing): a name, its description's words, and what it holds at
@@ -308,7 +308,9 @@ private:
         bool techPick = false, down = false;
     } m_g;
     std::vector<uint16_t> m_recordings[kSlots];
+    int32_t m_countdown = 0; // frames before Record keeps anything ("Recording starts"; in save states from 17 on)
     uint32_t Random();
+    uint32_t First(const std::vector<uint16_t> &recording) const;
     std::vector<uint16_t> &Slot();
     bool StartReplay(bool any);
     uint16_t Turned(uint16_t held, bool onRight) const;
