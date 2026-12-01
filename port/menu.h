@@ -82,6 +82,7 @@ public:
     bool muted = false;
     bool hosting = false; // (a match hosted from the Online page, waited for: its row is Stop hosting)
     bool recordingVideo = false; // (a video being recorded: the Video page's Record video row is Stop recording)
+    bool timerRunning = false;   // (the speedrun timer counting: the Display page's Start timer row is Stop timer)
     bool recordingClip = false; // (a scene clip being recorded: the Scene export page's Record clip row is Stop recording)
     // During an online match: whether the match decides this feature (TheGame().features' place) for both players. The
     // menu then shows it as the match has it and doesn't change it (a change on one side alone would leave the games apart).

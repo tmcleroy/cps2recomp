@@ -132,6 +132,29 @@ frame run again does differently (a save state loaded, the board reset) lasts a 
 recording of the same run made as it played (sfa3, 30 seconds): the same pictures, and the same sound to the sample.
 The custom soundtrack is not in it (its player is the port's, not the game's), and online play keeps nothing.
 
+## Speedrun timer
+
+A stopwatch at the top right of the picture, under the FPS counter, in every game (the Display page's
+`speedrun_timer`, `port/run_timer.h`): Off, **Real time** or **Game time**. F4, or the page's **Start timer**, starts
+it and stops it with its time kept (the row is then **Stop timer**; started again it goes on from there); Shift+F4, or
+**Reset timer**, stops it and sets it back to 0:00.00. F4 with the timer off puts it on in real time. A key given to the
+game on the Controllers page does only that, as with the other keys. It is white while it counts, yellow stopped with
+a time to read and grey before it has any, and written `M:SS.hh` (`H:MM:SS.hh` from an hour), cut short and not rounded.
+
+- **Real time** is the clock on the wall, as someone watching would time the run: it goes on while the game is stopped
+  (P), slowed, fast forwarded or in the menu.
+- **Game time** is the frames the game has run, each a frame of the board's screen (`Machine::kFramesPerSecond`, about
+  59.6 a second): the same play gives the same time on any machine, and it is what a video the port records of the run
+  lasts. Stopped or in the menu it waits; a state loaded, a rewind or the practice point leave it counting, a frame
+  run twice being two frames of the run.
+
+Both clocks are kept at once, so changing the choice mid-run shows the other clock of the same run. The timer is in
+screenshots and recorded videos (unlike the port's lines at the bottom and the FPS counter), so a video of a run has
+its time on it. It only watches: nothing of it is in the machine or a save state, a movie gives the same hashes with
+it on, and online it is each player's own. Switching it Off forgets its time. Checks: `make check-run-timer` (the
+clocks and the text, no game data); `--keys TICK:ctimer_start,TICK:ctimer_reset` starts, stops and resets it in a
+headless run.
+
 ## Scene export
 
 The picture taken apart (`port/scene.h`, issue #366; the in-game menu's **Game > Scene export** page, every game).

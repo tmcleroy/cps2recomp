@@ -967,6 +967,16 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"The host", "El anfitrión"},
     {"The other player", "El otro jugador"},
     {"During an online match, each player's name is along the top of the picture (the name each gave on the launcher's Online page), with a win streak of two or more: this hides them.", "Durante un combate en línea, el nombre de cada jugador aparece en la parte superior de la imagen (el que puso en la página En línea del lanzador), con una racha de dos victorias o más: esto los oculta."},
+    {"Speedrun timer", "Cronómetro de speedrun"},
+    {"A stopwatch at the top right of the picture, for timing a run: F4 (or Start timer below) starts and stops it, Shift+F4 (Reset timer) sets it back to 0:00.00. Real time: the clock on the wall, which goes on while the game is stopped, slowed or in this menu. Game time: the frames the game has run, at the board's 59.6 a second, so the same play gives the same time on any machine. It is in screenshots and recorded videos too, and changes nothing of the game.", "Un cronómetro arriba a la derecha de la imagen, para medir una partida: F4 (o Iniciar cronómetro, abajo) lo inicia y lo para, Shift+F4 (Reiniciar cronómetro) lo vuelve a 0:00.00. Tiempo real: el reloj de pared, que sigue mientras el juego está parado, ralentizado o en este menú. Tiempo de juego: los fotogramas que el juego ha ejecutado, a los 59,6 por segundo de la placa, así que la misma partida da el mismo tiempo en cualquier máquina. También sale en las capturas de pantalla y en los vídeos grabados, y no cambia nada del juego."},
+    {"Real time", "Tiempo real"},
+    {"Game time", "Tiempo de juego"},
+    {"Start timer", "Iniciar cronómetro"},
+    {"Starts the speedrun timer from the time it shows (in real time, if Speedrun timer was off); this row again (Stop timer) stops it with its time kept. Also F4.", "Inicia el cronómetro de speedrun desde el tiempo que muestra (en tiempo real, si Cronómetro de speedrun estaba apagado); esta fila otra vez (Parar cronómetro) lo para y conserva el tiempo. También F4."},
+    {"Stop timer", "Parar cronómetro"},
+    {"Stops the speedrun timer with its time kept on the picture.", "Para el cronómetro de speedrun y conserva el tiempo en la imagen."},
+    {"Reset timer", "Reiniciar cronómetro"},
+    {"Stops the speedrun timer and sets it back to 0:00.00. Also Shift+F4.", "Para el cronómetro de speedrun y lo vuelve a 0:00.00. También Shift+F4."},
 };
 
 } // namespace port

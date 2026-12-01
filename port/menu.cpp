@@ -53,7 +53,7 @@ namespace {
     int MenuRank(const char *name) {
         static const char *const kOrder[] = {
             "free_play", "run_ahead", "rewind", "practice_point", "rapid_fire",                                   // Game
-            "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "other_stages", "widescreen_walls", "input_lag", "fps_counter", // Display
+            "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "other_stages", "widescreen_walls", "input_lag", "fps_counter", "speedrun_timer", // Display
             "custom_soundtrack", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
             "restart_at", "frame_log",                                                                            // Training
@@ -242,6 +242,10 @@ void Menu::Configure(bool withStates) {
         }
         if (recordingVideo && !strcmp(command.name, "video_record")) {
             config.commands.push_back({command.category, "Stop recording video", "Ends the video being recorded and saves it."});
+            continue;
+        }
+        if (timerRunning && !strcmp(command.name, "timer_start")) {
+            config.commands.push_back({command.category, "Stop timer", "Stops the speedrun timer with its time kept on the picture."});
             continue;
         }
         if (recordingClip && !strcmp(command.name, "scene_clip")) {

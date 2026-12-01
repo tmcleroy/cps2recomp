@@ -690,6 +690,20 @@ void RegisterPortFeatures() {
                                   "screen's 59.6). Fewer means this machine is not keeping up (run-ahead's frames, a heavy shader, "
                                   "a slow processor). The game's own slowdown is not counted here (the board's screen goes on at "
                                   "its rate); slow motion and fast forward are said at the bottom."});
+    // (speedrun_timer: Port::TimerStartStop, run_timer.h)
+    TheGame().features.push_back({"speedrun_timer", "Display", "Speedrun timer",
+                                  "A stopwatch at the top right of the picture, for timing a run: F4 (or Start timer below) "
+                                  "starts and stops it, Shift+F4 (Reset timer) sets it back to 0:00.00. Real time: the clock on "
+                                  "the wall, which goes on while the game is stopped, slowed or in this menu. Game time: the "
+                                  "frames the game has run, at the board's 59.6 a second, so the same play gives the same time on "
+                                  "any machine. It is in screenshots and recorded videos too, and changes nothing of the game.",
+                                  0, {"Off", "Real time", "Game time"}});
+    TheGame().commands.push_back({"timer_start", "Display", "Start timer",
+                                  "Starts the speedrun timer from the time it shows (in real time, if Speedrun timer was off); "
+                                  "this row again (Stop timer) stops it with its time kept. Also F4.",
+                                  nullptr});
+    TheGame().commands.push_back({"timer_reset", "Display", "Reset timer",
+                                  "Stops the speedrun timer and sets it back to 0:00.00. Also Shift+F4.", nullptr});
     // (online play's readout, each player's own: Port::Shown)
     TheGame().features.push_back({"online_ping", "Online", "Ping",
                                   "The host sees its highest estimated ping to a guest. A guest sees the estimate to the farthest player through the host.",
@@ -1488,6 +1502,14 @@ void Port::RunCommand(size_t index) {
         RecordVideo();
         return;
     }
+    if (index < commands.size() && !strcmp(commands[index].name, "timer_start")) {
+        TimerStartStop();
+        return;
+    }
+    if (index < commands.size() && !strcmp(commands[index].name, "timer_reset")) {
+        TimerReset();
+        return;
+    }
     if (index < commands.size() && !strcmp(commands[index].name, "video_replay_save")) {
         SaveReplay();
         return;
@@ -1642,6 +1664,11 @@ bool Port::Tick() {
         at = comma == std::string::npos ? opt.keys.size() : comma + 1;
     }
     tick++;
+    // (the speedrun timer switched off on the Display page: stopped and forgotten, so that it is not found counting
+    // when it is put on again)
+    if (!TimerOn() && !timer.Clear()) {
+        TimerReset();
+    }
     // (headless, nothing draws the window's picture, where the notices at the bottom count down (Framed): here, so
     // that a notice goes as it would in the window)
     if (opt.headless && !opt.presentEvery && shotTicks > 0 && shotTicks <= kSpeedTicks) {
@@ -2258,6 +2285,26 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         canvas.SmallText(x, fpsY + 1, 1, {255, 255, 255, onlineOpacity.ink}, text);
         if (panels) {
             panels->push_back({static_cast<int>(x) - 2, static_cast<int>(fpsY), static_cast<int>(width) + 5, 7});
+        }
+        fpsY += 10;
+    }
+    // The speedrun timer (Display; run_timer.h), under it: white while it counts, yellow stopped with a time to read,
+    // grey before it has any. Not one of the notices: a video of a run has its time on it.
+    if (TimerOn()) {
+        const recomp::text::Canvas canvas{px, W, H};
+        const uint64_t now = static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch() / std::chrono::nanoseconds(1));
+        const RunTimer::Clock clock = FeatureValue("speedrun_timer") == 2 ? RunTimer::Clock::Game : RunTimer::Clock::Real;
+        const std::string text = RunTimer::Text(timer.Hundredths(clock, now, Machine::kFramesPerSecond));
+        const float width = recomp::text::TextWidth(text.c_str(), 1);
+        const float x = W - 5 - width;
+        recomp::text::Color colour = timer.Running() ? recomp::text::Color{255, 255, 255, 255}
+                                     : timer.Clear() ? recomp::text::Color{150, 150, 160, 255}
+                                                     : recomp::text::Color{255, 210, 80, 255};
+        colour.a = onlineOpacity.ink;
+        canvas.Fill(x - 3, fpsY - 2, width + 6, 12, {20, 22, 30, onlineOpacity.panel});
+        canvas.Text(x, fpsY, 1, 0, colour, text.c_str());
+        if (panels) {
+            panels->push_back({static_cast<int>(x) - 3, static_cast<int>(fpsY) - 2, static_cast<int>(width) + 7, 12});
         }
     }
     // (online: the menu (Port::OpenOnlineMenu), in the middle, over the game, which goes on; the port's own, not the
@@ -3708,6 +3755,24 @@ void Port::FrameShown(uint64_t ns) {
     }
 }
 
+bool Port::TimerOn() const {
+    return FeatureValue("speedrun_timer") != 0;
+}
+
+void Port::TimerStartStop() {
+    // (asked for while it is off, by its key or its row: on, showing real time, rather than nothing happening)
+    if (!TimerOn()) {
+        SetFeatureValue("speedrun_timer", 1);
+    }
+    timer.StartStop(static_cast<uint64_t>(std::chrono::steady_clock::now().time_since_epoch() / std::chrono::nanoseconds(1)));
+    menu.timerRunning = timer.Running();
+}
+
+void Port::TimerReset() {
+    timer.Reset();
+    menu.timerRunning = false;
+}
+
 void Port::LagShown(bool ran, uint64_t ns) {
     if (!lag.pressedAt || !ran) {
         return;
@@ -4880,6 +4945,7 @@ void Port::RunFrame() {
         Step(pressed);
     }
     frame++;
+    timer.Frame(); // (the speedrun timer's game time: run_timer.h)
     if (!opt.layerLog.empty()) {
         // FROM:ADDR:FILE (ADDR in hex, a word of work RAM: the camera's place). For every frame from FROM on, the frame's
         // number (4 bytes), the word (2), the picture's width (2), then Video::LayerLine for each scroll screen's lines

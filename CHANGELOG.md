@@ -10,6 +10,10 @@
   skipped (until the lag is found Auto runs 1 at most); the readout
   shows `RUN-AHEAD AUTO -N`. Works online too.
 
+- **A speedrun timer** (Display tab, off by default): a stopwatch at the top right of the picture, in real time or in
+  game time (the frames the game has run, the same on any machine). F4 starts and stops it, Shift+F4 sets it back to
+  0:00.00, and the Display page has rows for both. It is in screenshots and recorded videos too.
+
 - **ROM sets kept as .7z** work as well as .zip (solid or not): the launcher's folder check, Add ROM sets…, the games,
   and a set and its parent in either form beside each other.
 

@@ -11,6 +11,7 @@
 #include "netplay.h"
 #include "present.h"
 #include "rewind.h"
+#include "run_timer.h"
 #include "scene.h"
 #include "gpu_picture.h"
 #include "soundtrack.h"
@@ -512,6 +513,14 @@ struct Port {
         unsigned frames = 0;
     } fps;
     void FrameShown(uint64_t ns);
+    // The speedrun timer (run_timer.h; the Display page's speedrun_timer: off, or the clock it shows). F4 or the page's
+    // Start timer starts and stops it (and puts it on, in real time, if it was off); Shift+F4 or Reset timer sets it
+    // back to nothing. Drawn at the top right under the FPS counter (Overlays), in screenshots and videos too. This
+    // machine's own, online as well: it only watches.
+    RunTimer timer;
+    bool TimerOn() const;
+    void TimerStartStop();
+    void TimerReset();
     std::string LagLine() const;
     void SoundTest();
     void MusicTest();

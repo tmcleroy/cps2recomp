@@ -749,6 +749,14 @@ int RunWindowed(Port &port) {
                     port.Key('k', kKeyExtra);
                 } else if (!port.menu.IsOpen() && ev.key.scancode == SDL_SCANCODE_RIGHTBRACKET && !ev.key.repeat) {
                     port.Key(']'); // (the practice point set: port.h, Practice)
+                } else if (ev.key.scancode == SDL_SCANCODE_F4 && !ev.key.repeat && !(ev.key.mod & SDL_KMOD_ALT)) {
+                    // (the speedrun timer: started or stopped; with Shift, set back to nothing. In the menu and online
+                    // too, as it only watches; not Alt+F4, which closes the window on Windows)
+                    if (ev.key.mod & SDL_KMOD_SHIFT) {
+                        port.TimerReset();
+                    } else {
+                        port.TimerStartStop();
+                    }
                 } else if (ev.key.scancode == SDL_SCANCODE_F11 || ev.key.scancode == SDL_SCANCODE_F12 || ev.key.scancode == SDL_SCANCODE_RETURN) {
                     using Shortcut = KeyboardInput::Shortcut;
                     switch (keyboard.KeyDown(ev.key.scancode, ev.key.mod, ev.key.repeat)) {
