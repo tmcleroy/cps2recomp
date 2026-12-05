@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.3.0
+
+**Captain Commando, the Slam Masters games, strygo's EX patches and English Restorations, and the Japanese and other
+regions' versions.** Captain Commando and Saturday Night Slam Masters join the collection, with early versions of Muscle
+Bomber Duo and Ring of Destruction. The EX patches and English Restorations from arcadepatches.com play as sets of the
+games they patch, and many more Japanese, USA and other regions' versions are in their games' tiles, chosen in the
+launcher. The launcher has a Tools tab, a Start up card for a computer that only plays, card sizes and a banner for a new
+version; the picture can have bezels beside it and go full screen as a borderless window. Matches connect more often
+when either player hosts, and the waiting room shows everyone. **Online, both players need this version.**
+
 - **A mod's or another version's own page opens in the launcher** (**ROM set, board and more**), where its custom
   soundtrack's folder and its board's settings are: for the CSL editions and the others, the button did nothing when
   the game they belong to was set up too.
