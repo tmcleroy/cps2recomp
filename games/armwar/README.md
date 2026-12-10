@@ -17,6 +17,10 @@ its key file, from a board you own. This project cannot help you get one.
 This project is not affiliated with, endorsed by, or sponsored by Capcom. *Armored Warriors* is a trademark of its
 owners.
 
+![The title for four on one chute: up to four players](../../docs/screenshots/armwar/four-players-title.png)
+
+![Four players: Blodia, Reptos, Guldin and Fordy in one fight](../../docs/screenshots/armwar/four-players.png)
+
 ## What it is
 
 The game's 68000 program is translated ahead of time into C++ and compiled into the port, and so is its sound
