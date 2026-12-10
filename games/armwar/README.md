@@ -45,8 +45,6 @@ program; what the program expects of the board is code written for this project,
 - **Cheats**: infinite health, infinite lives, infinite time (the stage's clock stands still).
 - **Custom soundtrack**: your own music files in place of the board's music ([how](../../docs/SOUNDTRACK.md)); the
   game's pieces are named in `songs.txt` (each stage's music, the bosses', the briefing, continue, the ending).
-- `play-armwar-4p.cmd` (Windows, in the repository's top folder) starts it with four players on one keyboard
-  (`armwar-4p-settings.ini`: WASD, the arrows, IJKL and the keypad).
 
 ## Not done yet
 
