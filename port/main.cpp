@@ -1166,6 +1166,7 @@ bool Port::Init(std::string &error) {
     if (!LoadRomSet(opt.romPath, list, roms, error, opt.romSet)) {
         return false;
     }
+    AdjustGraphics(roms.graphics); // (the game sources' own tiles, if they have some: runtime/game.h)
     if (roms.patched) {
         SetPatchedSet(roms.set);
         g_playedId = roms.set;

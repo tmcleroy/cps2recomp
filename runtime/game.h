@@ -186,6 +186,12 @@ struct Game {
     std::vector<Song> songs;
 };
 Game &TheGame();
+// Tiles of the game sources' own: a function given the graphics just as they are read (16 x 16 tiles of 128 bytes,
+// video/video.cpp), before anything draws from them, to add tiles after them or change some. Set from a static
+// initializer of the game's sources (the graphics are read before RegisterGame); the port calls AdjustGraphics.
+using GraphicsFn = void (*)(std::vector<uint8_t> &graphics);
+bool SetGraphicsAdjust(GraphicsFn fn);
+void AdjustGraphics(std::vector<uint8_t> &graphics);
 // The patched set played ("" for the game's own or another region's; docs/TOOLKIT.md): said before RegisterGame, so that
 // the game's sources can offer what the patch adds
 const std::string &PatchedSet();

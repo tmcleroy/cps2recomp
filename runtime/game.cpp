@@ -29,6 +29,22 @@ Game &TheGame() {
 }
 
 namespace {
+    GraphicsFn &GraphicsAdjust() {
+        static GraphicsFn fn = nullptr;
+        return fn;
+    }
+} // namespace
+bool SetGraphicsAdjust(GraphicsFn fn) {
+    GraphicsAdjust() = fn;
+    return true;
+}
+void AdjustGraphics(std::vector<uint8_t> &graphics) {
+    if (GraphicsAdjust()) {
+        GraphicsAdjust()(graphics);
+    }
+}
+
+namespace {
     uint8_t *g_ram = nullptr;
     uint8_t *g_videoRam = nullptr;
 } // namespace
