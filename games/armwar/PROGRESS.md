@@ -74,6 +74,10 @@ What it lacks for the fourth, in src/four.cpp (none of it does anything with two
   12C958): all four walked off the picture to the corner of the stage and the scene's talk waited for them. With four
   and no spots: three's for the first three, the fourth in the lane below them, in the middle (SpotFour). 12 tables
   are zeros for every count (not used, or placed some other way).
+- The arrow over a player who comes back in after a continue (0E167A, an object made at 008D2A): its frame from the
+  list at 230D34 by the player (1P, 2P, 3P: pictures 546C, 546E, 5470), whose fourth offset is 0, so the list itself
+  was taken as a frame and the first's "1P" came after it. The board has a "4P" (5472) that nothing names: with four
+  it is the fourth's.
 - The enemy at 0E3DE8 with one or two in (0E3E00, 0E3EB6) looked at the first three only: a fourth left in alone, or
   as one of two, was never gone for. With four the fourth takes the third's place where the third is not in.
 - 03742A adds up the health of those in of the first three against marks for their number (037466: low 00DD14,

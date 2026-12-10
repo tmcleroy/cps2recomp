@@ -26,6 +26,7 @@
 //   too, with four's marks (HealthMarksFour).
 // - A scene's spots for the players to walk to (009FFC): four tables have none for four, and the fourth's are made
 //   from three's (SpotFour).
+// - The arrow over a player who comes back in (0E167A): the fourth's showed "1P"; the board's own "4P" (ArrowFour).
 // - The button code held before a stage (003C5C: two buttons and a stick held for a second, 01ECFA sets its count to
 //   0x3C) for the fourth too (CodeCountFour, CodeFour).
 // - A coin chute each (the cabinet setting A5+E6 = 6, three chutes): 00118E already gives the fourth its own count
@@ -403,6 +404,22 @@ namespace {
         return true;
     }
 
+    // 0E167A: the arrow over a player who comes back in (an object made at 008D2A: +8 the player, +4A its record; shown
+    // 0xF0 frames). Its frame comes from the list at 230D34 by +8 (005D10: a frame is 0000, the picture, how long):
+    // 1P, 2P, 3P (pictures 546C, 546E, 5470). The fourth's offset is 0: the list itself taken as a frame, then the
+    // first's ("1P") 22 frames on. The board has the fourth's picture, "4P" (5472), which nothing names: with four it
+    // is put as 005D2A puts the others', held past the arrow's time.
+    constexpr uint16_t kFourArrow = 0x5472;
+    bool ArrowFour(M68K &c) { // 0E16DC (005D10 returned)
+        if (!Four() || Ram8(c.a[0] + 8) != 3) {
+            return false;
+        }
+        SetRam16(c.a[0] + 0x40, 0);
+        SetRam16(c.a[0] + 0x48, kFourArrow);
+        SetRam16(c.a[0] + 0x4C, 0x0FFF); // (longer than the arrow lasts: no frame read after it)
+        return false;
+    }
+
     // 00D194 returned (to 00D02C's next): the fourth's part of it, as 00D208-00D242 do the third's (its two objects
     // after it as 00D0A2's part for the fourth has them: 00D158-00D192)
     bool SecondPassFour(M68K &c) {
@@ -445,6 +462,7 @@ void RegisterFour() {
     AddHook(0x086066, "CountFour", CountFour);
     AddHook(0x0BADFE, "LeastFour", LeastFour);
     AddHook(0x00A03C, "SpotFour", SpotFour);
+    AddHook(0x0E16DC, "ArrowFour", ArrowFour);
     AddHook(0x037448, "HealthMarksFour", HealthMarksFour);
     // enemies
     AddHook(0x09645C, "PickFour", PickFour);
