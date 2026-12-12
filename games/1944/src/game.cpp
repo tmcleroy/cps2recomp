@@ -62,13 +62,21 @@ namespace {
 
     // Free play is the game's own: the coin mode 0x12, which it tests each frame (loopmaster.h). It is put in the variable
     // while the game runs; the test menu copies the variable as it opens (and saves what it is left with), so the board's
-    // own goes back as the menu is seen, and the choice is made again when it is left.
+    // own goes back as the menu is seen, and the choice is made again when it is left. Where the menu's Free play is the
+    // board's (game.cfg's board_free_play: the settings memory holds the coin mode), the test menu shows the menu's choice
+    // instead, and off puts the board's default back (the record's copy in RAM is the one the board started with).
     void FreePlay(Machine &machine) {
         const bool test = machine.testSwitch || Ram8(kTestMenu) != 0;
-        const uint8_t own = Ram8(kSettings);
+        uint8_t own = Ram8(kSettings);
+        if (BoardKeepsFreePlay() && own == kCoinModeFreePlay) {
+            own = 0;
+        }
         if (test) {
-            if (!g_mem.wasTest && Ram8(kCoinMode) != own) {
-                SetRam8(kCoinMode, own);
+            if (!g_mem.wasTest) {
+                const uint8_t shown = BoardKeepsFreePlay() && FeatureOn("free_play") ? kCoinModeFreePlay : own;
+                if (Ram8(kCoinMode) != shown) {
+                    SetRam8(kCoinMode, shown);
+                }
             }
         } else if (FeatureOn("free_play") && !ChoicesLeftOut()) {
             SetRam8(kCoinMode, kCoinModeFreePlay);

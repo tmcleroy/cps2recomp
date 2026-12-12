@@ -141,12 +141,16 @@ namespace {
     // own: how the picture is shown and the sound. Off for both: the cheats (a fair match), and the rest (the
     // alternative modes, training, the viewers: kept apart from the save state, or not worked out for two machines
     // yet). Run-ahead is each player's own: its frames are put back, so only the picture this machine shows changes
-    // (Port::RunAhead); a game's own on the Input latency page (Super Turbo's One frame less) changes the game's memory, so is
-    // the host's. A mode marked for matches (kFeatureMatch: tag team) is the host's.
+    // (Port::RunAhead); so is One frame less (each game's src/early_picture.cpp), which changes only the values the game
+    // keeps for the video's registers, left out of the state compared (Game::pictureOnlyRam). Any other of a game's own on
+    // the Input latency page is the host's. A mode marked for matches (kFeatureMatch: tag team) is the host's.
     enum class Share { Host, Own, Off, Keep };
     Share Shared(const Feature &feature) {
         const std::string category = feature.category, name = feature.name;
-        if (name == "keyboard_only" || name == "run_ahead" || name == "early_frame" || name == "rewind" || name == "practice_point") return Share::Own; // (this machine's input devices; its picture)
+        if (feature.flags & kFeatureNotOnline) {
+            return Share::Off; // (never in a match: runtime/game.h)
+        }
+        if (name == "keyboard_only" || name == "run_ahead" || name == "early_frame" || name == "one_frame_less" || name == "rewind" || name == "practice_point") return Share::Own; // (this machine's input devices; its picture)
         if (name == "custom_colours") {
             return Share::Off; // (custom colours: each player's own library, which the other side has not)
         }
@@ -743,6 +747,8 @@ void Netplay::StartAt(int frames) {
     delay = std::clamp(frames, 0, kMostAhead); // (the first `delay` frames: nobody's controls)
     delays.fill(delay);
     aheads.fill(-1);
+    earlies.fill(-1);
+    lesses.fill(-1);
     upTo.fill(static_cast<uint64_t>(delay));
     for (auto &stream : events) stream.clear();
     eventFrom = UINT64_MAX;
@@ -755,6 +761,8 @@ void Netplay::StartAt(int frames) {
 void Netplay::Delays() {
     delays[local] = delay;
     aheads[local] = settings.watching ? -1 : std::clamp(settings.runAhead, 0, 255);
+    earlies[local] = settings.watching ? -1 : settings.earlyFrame ? 1 : 0;
+    lesses[local] = settings.watching ? -1 : settings.oneFrameLess ? 1 : 0;
     for (int machine = 0; machine < kMostMachines; machine++) {
         delays[machine] = std::clamp(delays[machine], 0, kMostAhead);
         upTo[machine] = static_cast<uint64_t>(delays[machine]);
@@ -873,6 +881,8 @@ std::vector<uint8_t> Netplay::Start(int machine) const {
         start.Text(roster[m].name);
         start.U8(static_cast<uint8_t>(delays[m])); // (its input delay)
         start.U8(static_cast<uint8_t>(aheads[m] < 0 ? 255 : aheads[m])); // (its run-ahead; 255: not known)
+        // (its Early frame, 1, and One frame less, 2; 255: not known)
+        start.U8(static_cast<uint8_t>(earlies[m] < 0 ? 255 : earlies[m] | (lesses[m] > 0 ? 2 : 0)));
     }
     return start.out;
 }
@@ -957,6 +967,9 @@ void Netplay::Hello() {
         hello.U32(ticket);
         hello.U8(static_cast<uint8_t>(std::clamp(settings.delay, 0, kMostAhead))); // (this machine's input delay: its own)
         hello.U8(static_cast<uint8_t>(std::clamp(settings.runAhead, 0, 254)));      // (... and its run-ahead)
+        // (... and its flags: 1, Early frame on, and 4, One frame less on, for the others' network readout; 2,
+        // widescreen on: the match is widescreen only when every machine has it on)
+        hello.U8(static_cast<uint8_t>((settings.earlyFrame ? 1 : 0) | (settings.widescreen ? 2 : 0) | (settings.oneFrameLess ? 4 : 0)));
     }
     greeting = hello.out;
 }
@@ -1385,6 +1398,10 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
             // (a player invited from the waiting room: ids, hex digits)
             if (!settings.invite.empty()) {
                 listed += ",\"invite\":\"" + settings.invite + "\",\"from\":\"" + settings.from + "\"";
+                // (the match's set, for the invitation to say: "Casual", "FT3"... letters and digits only)
+                if (!settings.set.empty() && settings.set.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ") == std::string::npos) {
+                    listed += ",\"set\":\"" + settings.set + "\"";
+                }
             }
             // (the players the match is for, and the host's: the service lets in as many more as there is room for)
             toldPlayers = needed;
@@ -1494,6 +1511,11 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
                 }
                 if (invitation.empty()) {
                     invitation = JsonText(answer.body, "invite");
+                    if (invitation == "crossed") {
+                        crossed = JsonText(answer.body, "join");
+                        fprintf(stderr, "online: %s had invited this player too: joining their match %s instead\n",
+                                settings.inviteName.empty() ? "the invited player" : Printable(settings.inviteName, kNameMost).c_str(), crossed.c_str());
+                    }
                 }
                 // (this machine's address changed while nobody had come: the service told, with the same code. Right after
                 // an answer that nobody has joined, as those who had would be forgotten)
@@ -1585,6 +1607,7 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 const uint32_t theirTicket = in.U32();
                 const int theirDelay = std::clamp<int>(in.U8(), 0, kMostAhead);
                 const int theirRunAhead = in.U8();
+                const int theirFlags = in.U8(); // (1: Early frame; 2: widescreen; 4: One frame less)
                 // (in a match of two, one at each machine, whatever the other machine's People at this machine says)
                 const int bringing = needed > 2 ? theirPeople : 1;
                 std::string why;
@@ -1620,6 +1643,16 @@ int Netplay::Waiting(Port &port, std::string &error) {
                             port.MatchComing();
                             Settle(true, {});
                         }
+                        // (widescreen only when every machine has it on: it changes where the fighters can go in some
+                        // games, and both must see the same. A match of more than two is welcomed before all have come: 4:3)
+                        // (the setting as it was before, put back for a match after one that turned it off: Port::Again)
+                        widescreenOff = settings.widescreen && (!(theirFlags & 2) || needed > 2);
+                        if (settings.widescreen) {
+                            SetFeatureForNow("widescreen", widescreenOff ? 0 : settings.widescreen);
+                        }
+                        if (widescreenOff) {
+                            fprintf(stderr, "online: widescreen off for the match: %s\n", needed > 2 ? "a match of more than two" : "the other player has it off");
+                        }
                         Welcome(port);
                     }
                     links.emplace_back();
@@ -1643,6 +1676,8 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 link->lastHeard = now;
                 link->delay = theirDelay;
                 link->runAhead = theirRunAhead;
+                link->early = theirFlags & 1;
+                link->oneLess = (theirFlags >> 2) & 1;
                 if (link->chunksHad == 0) {
                     SendTo(link->address, greeting);
                     link->greeted = now;
@@ -1695,6 +1730,8 @@ int Netplay::Waiting(Port &port, std::string &error) {
             for (const Link &link : links) {
                 delays[link.machine] = link.delay;
                 aheads[link.machine] = link.runAhead;
+                earlies[link.machine] = link.early;
+                lesses[link.machine] = link.oneLess;
             }
             Delays();
             for (Link &link : links) {
@@ -1860,6 +1897,9 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 std::array<int, kMostMachines> theirDelays{};
                 std::array<int, kMostMachines> theirAheads{};
                 theirAheads.fill(-1);
+                std::array<int, kMostMachines> theirEarlies{}, theirLesses{};
+                theirEarlies.fill(-1);
+                theirLesses.fill(-1);
                 bool taken[Machine::kMaxPlayers] = {};
                 bool sense = count >= 2 && count <= kMostMachines && which >= 1 && which < count;
                 for (int m = 0; sense && m < count; m++) {
@@ -1878,6 +1918,9 @@ int Netplay::Waiting(Port &port, std::string &error) {
                     sense = sense && theirDelays[m] <= kMostAhead;
                     const int ahead = in.U8();
                     theirAheads[m] = ahead == 255 ? -1 : ahead;
+                    const int early = in.U8();
+                    theirEarlies[m] = early == 255 ? -1 : early & 1;
+                    theirLesses[m] = early == 255 ? -1 : (early >> 1) & 1;
                 }
                 if (!sense || !in.ok || std::count(std::begin(taken), std::end(taken), true) != needed) {
                     error = "The host's start did not make sense.";
@@ -1888,6 +1931,8 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 roster = seats;
                 delays = theirDelays;
                 aheads = theirAheads;
+                earlies = theirEarlies;
+                lesses = theirLesses;
                 Delays();
                 code.clear();
                 links[0].lastHeard = now;
@@ -1937,6 +1982,8 @@ int Netplay::Waiting(Port &port, std::string &error) {
                 mine += (mine.empty() ? "" : ",") + std::string(row) + "=" + std::to_string(FeatureSetting(row));
             }
         }
+        // (widescreen on here and off in the host's: the match is 4:3, as one of them has it)
+        widescreenOff = settings.widescreen && !host.count("widescreen");
         Settle(false, host);
         Command("hello," + mine); // ("hello": not said on the screen, Port::HearEvents)
         stateSize = in.U32();
@@ -2232,6 +2279,7 @@ void Netplay::SendInputs(Link &link) {
         }
     }
     out.U16(static_cast<uint16_t>(std::min(farthest, 65535)));
+    out.U8(static_cast<uint8_t>(std::min<size_t>(settings.hosting ? viewers.size() : 0, 255))); // (hosting: the spectators)
     SendTo(link.address, out.out);
 }
 
@@ -2405,6 +2453,7 @@ void Netplay::Take(Link &link, const uint8_t *data, size_t size) {
     const uint32_t hash = in.U32();
     const uint32_t sentAt = in.U32(), echoed = in.U32(), held = in.U32();
     const int farthest = in.U16();
+    const int spectators = in.U8();
     if (!in.ok) {
         return;
     }
@@ -2454,6 +2503,7 @@ void Netplay::Take(Link &link, const uint8_t *data, size_t size) {
     }
     if (!settings.hosting) {
         link.farthest = farthest;
+        spectatorsSaid = spectators;
     }
 }
 

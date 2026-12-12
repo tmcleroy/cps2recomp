@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 128 of Capcom's and 46 patched ones, and 2 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 129 of Capcom's, 1 community game, 47 patched ones, and 2 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -102,6 +102,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [1941 Counter Attack](../games/1941/README.md) | `1941u` (USA 900227) | – |
 | [1944: The Loop Master](../games/1944/README.md) | `1944u` (USA 000620) | `1944` (Europe 000620), `1944j` (Japan 000620) |
 | [Alien vs. Predator](../games/avsp/README.md) | `avspu` (USA 940520) | `avsp` (Europe 940520), `avspj` (Japan 940520), `avspa` (Asia 940520), `avsph` (Hispanic 940520) |
+| [Armored Warriors](../games/armwar/README.md) | `armwar` (Europe 941024) | – |
 | [Cadillacs and Dinosaurs](../games/dino/README.md) | `dino` (World 930201) | – |
 | [Cadillacs and Dinosaurs Japan](../games/dinoj/README.md) | `dinoj` (Japan 930201) | – |
 | [Captain Commando](../games/captcomm/README.md) | `captcomm` (World 911202) | `captcommj` (Japan 911202) |
@@ -109,6 +110,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [Cyberbots: Fullmetal Madness Japan](../games/cybotsj/README.md) | `cybotsj` (Japan 950420) | – |
 | [Dimahoo](../games/dimahoo/README.md) | `dimahoou` (USA 000121) | `dimahoo` (Europe 000121), `gmahou` (Japan 000121) |
 | [Final Fight](../games/ffight/README.md) | `ffight` (World, set 1) | `ffightj` (Japan) |
+| [Final Fight Anniversary Edition](../games/ffightae/README.md) | `ffightae_cps2` (CPS-2) | – |
 | [Ghouls n Ghosts](../games/ghouls/README.md) | `ghouls` (World) | – |
 | [Ghouls n Ghosts Japan](../games/daimakair/README.md) | `daimakair` (Japan Resale Ver.) | – |
 | [Giga Wing](../games/gigawing/README.md) | `gigawing` (USA 990222) | `gigawinga` (Asia 990222), `gigawingh` (Hispanic 990222), `gigawingb` (Brazil 990222), `gigawingj` (Japan 990223) |
@@ -123,8 +125,9 @@ regions: they run on the same program, and play as the board plays in that regio
 
 ## Patches
 
-All of these are by Steve Gordon (strygo), from [arcadepatches.com](https://arcadepatches.com/). Get the kit from the patch's page
-and make the set from your own ROM set, as its readme says. Then show the launcher the zip it makes, with the original
+Steve Gordon (strygo) made most of these, at [arcadepatches.com](https://arcadepatches.com/). The Patch column links
+to each patch's page. Get the kit or the patch files from that page, and make the set from your own ROM set as the
+patch's readme says. Then show the launcher the zip it makes, with the original
 game's zip beside it. Only the version in the table works: an earlier or later one has other files.
 
 ### Darkstalkers patches
@@ -135,17 +138,17 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Vampire EX (Japan)](https://arcadepatches.com/dstlk-ex/) | `dstlkexj` | rc1 | The same, in Japanese | `vampj` |
 | [Darkstalkers English Restoration](https://arcadepatches.com/dstlk-restoration/) | `vamprest` | rc2 | The Japanese game in English | `vampj` |
 | [Night Warriors English Restoration](https://arcadepatches.com/nwarr-restoration/) | `nwarrru` | rc2 | The Japanese game in English | `vhuntj` |
-| [Vampire Hunter 2 English Translation](https://arcadepatches.com/vhunt2-english/) | `vhunt2s01` | rc3 | The Japan-only game in English, as Night Warriors 2 | `vhunt2` |
-| [Night Warriors 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s02` | rc5 | The arranged Vampire Hunter 2 of the PlayStation 2 collection as an arcade set, with Jedah, Lilith, Q-Bee, B.B. Hood and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
-| [Vampire Hunter 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s03` | rc5 | `vhunt2s02` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
-| [Vampire Savior English Restoration](https://arcadepatches.com/vsav-restoration/) | `vsavru` | rc2 | The Japanese game in English | `vsavj` |
-| [Vampire Savior Arrange](https://arcadepatches.com/vsav-arrange/) | `vsavs01` | rc6 | The arranged Vampire Savior of the PlayStation 2 collection as an arcade set, with Donovan, Huitzil, Pyron and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
-| [Vampire Savior Arrange (Japan)](https://arcadepatches.com/vsav-arrange/) | `vsavs02` | rc6 | `vsavs01` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
+| [Vampire Hunter 2 English Translation](https://arcadepatches.com/vhunt2-english/) | `vhunt2s01` | rc4 | The Japan-only game in English, as Night Warriors 2 | `vhunt2` |
+| [Night Warriors 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s02` | rc6 | The arranged Vampire Hunter 2 of the PlayStation 2 collection as an arcade set, with Jedah, Lilith, Q-Bee, B.B. Hood and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Hunter 2 Arrange](https://arcadepatches.com/vhunt2-arrange/) | `vhunt2s03` | rc6 | `vhunt2s02` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Savior English Restoration](https://arcadepatches.com/vsav-restoration/) | `vsavru` | rc3 | The Japanese game in English | `vsavj` |
+| [Vampire Savior Arrange](https://arcadepatches.com/vsav-arrange/) | `vsavs01` | rc7 | The arranged Vampire Savior of the PlayStation 2 collection as an arcade set, with Donovan, Huitzil, Pyron and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
+| [Vampire Savior Arrange (Japan)](https://arcadepatches.com/vsav-arrange/) | `vsavs02` | rc7 | `vsavs01` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vsavj` and `vsav2` |
 | [Darkstalkers Chronicle EX](https://arcadepatches.com/darkstalkers-chronicle-ex/) | `dstlkcex` | rc1 | Darkstalkers, Night Warriors, Vampire Savior, Vampire Savior 2 and Vampire Hunter 2 as the five modes of one game, with all 19 fighters to choose in each | `vsav2`, `vsavj`, `vsav`, `vhunt2`, `vhuntj` and `vampj`, Vampire: Darkstalkers Collection disc (PlayStation 2, Japan) and Vampire Chronicle: The Chaos Tower disc (PSP, Japan) |
 | [Vampire Chronicle EX (Japan)](https://arcadepatches.com/darkstalkers-chronicle-ex/) | `dstlkcexj` | rc1 | `dstlkcex` in Japanese | `vsav2`, `vsavj`, `vsav`, `vhunt2`, `vhuntj` and `vampj`, Vampire: Darkstalkers Collection disc (PlayStation 2, Japan) and Vampire Chronicle: The Chaos Tower disc (PSP, Japan) |
-| [Vampire Savior 2 English Translation](https://arcadepatches.com/vsav2-english/) | `vsav2s04` | rc3 | The Japan-only game in English | `vsav2` |
-| [Vampire Savior 2 Arrange](https://arcadepatches.com/vsav2-arrange/) | `vsav2s05` | rc5 | The arranged Vampire Savior 2 of the PlayStation 2 collection as an arcade set, with Jon Talbain, Rikuo, Sasquatch and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
-| [Vampire Savior 2 Arrange (Japan)](https://arcadepatches.com/vsav2-arrange/) | `vsav2s06` | rc5 | `vsav2s05` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Savior 2 English Translation](https://arcadepatches.com/vsav2-english/) | `vsav2s04` | rc4 | The Japan-only game in English | `vsav2` |
+| [Vampire Savior 2 Arrange](https://arcadepatches.com/vsav2-arrange/) | `vsav2s05` | rc6 | The arranged Vampire Savior 2 of the PlayStation 2 collection as an arcade set, with Jon Talbain, Rikuo, Sasquatch and Dee to choose | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
+| [Vampire Savior 2 Arrange (Japan)](https://arcadepatches.com/vsav2-arrange/) | `vsav2s06` | rc6 | `vsav2s05` in Japanese | Vampire: Darkstalkers Collection disc (PlayStation 2, Japan), `vhunt2`, `vsav2` and `vsavj` |
 
 ### Marvel patches
 
@@ -173,7 +176,7 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Street Fighter Alpha 2 English Restoration](https://arcadepatches.com/sfa2-restoration/) | `sfa2ru` | rc2 | The Japanese game in English | `sfz2j` |
 | [Street Fighter Zero 2 English Restoration (Asia)](https://arcadepatches.com/sfa2-restoration/) | `sfz2ra` | rc2 | In English, with the Zero title | `sfz2j` |
 | [Street Fighter Zero 2 Restoration (Japan)](https://arcadepatches.com/sfa2-restoration/) | `sfz2rj` | rc2 | The Japanese text, with its fixes | `sfz2j` |
-| [Street Fighter Alpha 3 MAX](https://arcadepatches.com/sfa3-double-upper-cps2/) | `sfa3max` | rc1 | The PSP's Alpha 3 MAX as an arcade set, with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan), Zero 3 Upper GD-ROM (NAOMI) and Alpha 3 MAX disc (PSP, USA) |
+| [Street Fighter Alpha 3 MAX](https://arcadepatches.com/sfa3-double-upper-cps2/) | `sfa3max` | rc2 | The PSP's Alpha 3 MAX as an arcade set, with Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid | `sfa3`, `sfa3u`, `sfz3j` and `qsound`, Alpha Anthology disc (PlayStation 2, USA), Zero Fighter's Generation disc (PlayStation 2, Japan), Zero 3 Upper GD-ROM (NAOMI) and Alpha 3 MAX disc (PSP, USA) |
 | [Street Fighter Alpha 3 English Restoration](https://arcadepatches.com/sfa3-restoration/) | `sfa3ru` | rc7 | The Japanese game in English | `sfz3j` |
 | [Street Fighter Zero 3 Restoration (Japan)](https://arcadepatches.com/sfa3-restoration/) | `sfz3rj` | rc7 | The Japanese text, with its fixes | `sfz3j` |
 | [Street Fighter Alpha 2 EX](https://arcadepatches.com/sfa2-ex/) | `sfa2ex` | rc5 | Alpha 2 Gold with a console mode, its own training and more | `sfz2al` and Street Fighter Alpha Anthology disc (PlayStation 2, USA) |
@@ -197,6 +200,7 @@ game's zip beside it. Only the version in the table works: an earlier or later o
 | [Cyberbots EX](https://arcadepatches.com/cybots-ex/) | `cybotsex` | rc1 | The arcade game with everything the Saturn and PlayStation versions added, in English: a console mode, and Devilotte, Chiyomaru & Tessan, Shade and Zero Akuma to play | `cybotsj`, Cyberbots Saturn disc and Cyberbots PlayStation disc (Japan) |
 | [Cyberbots EX (Japan)](https://arcadepatches.com/cybots-ex/) | `cybotsexj` | rc1 | The same, in Japanese | `cybotsj`, Cyberbots Saturn disc and Cyberbots PlayStation disc (Japan) |
 | [Cyberbots English Restoration](https://arcadepatches.com/cybots-restoration/) | `cybotsru` | rc1 | The Japanese game in English | `cybotsj` |
+| [Super Puzzle Fighter II X'](https://github.com/KScl/puzzle-fighter-x-prime) | `spf2xpri` | v1 | The X' balance of Super Puzzle Fighter II Turbo HD Remix on the arcade game: new drop patterns, other attack strengths for some characters, a diamond that always sends 80%, and Devilot, Akuma and Dan on the character select | `spf2t` |
 
 ## Mods with a program of their own
 

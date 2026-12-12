@@ -321,6 +321,21 @@ bit range is inclusive and values are hexadecimal, shifted into that range. A si
 Choice zero, "As the board is set", preserves the `dip` defaults. The board decides when it reads its switches;
 some games need Reset. Keep the board's factory values and switch meanings in its game.cfg.
 
+`board_free_play` makes the menu's Free play the board's own free play (issue #712), so the menu and the game's
+test menu show the same. On a CPS-2, or a CPS-1 with QSound, it is the operator's coin mode in the settings memory:
+`eeprom 0x00 0x30 | 0x12 | 0x00 [| mask]` gives the record's byte at each place the board keeps it (or `BYTE=ON/OFF`, a
+place with values of its own: Cadillacs' free play flag beside its coin mode) (a CPS-2 keeps
+its record twice, most 0x30 bytes apart, Super Street Fighter II's 0x40; byte n is word n/2's high byte when n
+is even; on the 8-bit memory, simply byte n), free
+play's value, and the set's own default, put back when free play goes off and the board had nothing else before.
+The port writes the menu's choice there when the game starts and when it changes (offline, with the player's own
+settings memory only: not online, in a replay or a movie), and free play chosen in the game's test menu switches the
+menu's Free play to match. On an older CPS-1 it is a DIP switch, `dip C:2 | 1 | 0`, set before every frame while Free
+play is on, as a board option is. `BoardKeepsFreePlay()` (runtime/game.h) tells a game's sources so: with it, Free
+play off takes the game's own free play out at once (the operator's coin mode no longer puts it in behind the menu's
+back); the sources give the game's own free play at once when it is on, as the board's start would for that mode. A
+set whose board has no free play (some Japanese sets) has no line and keeps its sources' own way.
+
 A cheat is `name | title | description | On: FF0000.b=01`; this address is an example, not a game's cheat.
 Writes use `.b`, `.w` or `.l`, hexadecimal addresses/values, in aligned work RAM FF0000-FFFFFF only.
 Multiple labelled choices are allowed. An optional `when FF0002.w=000D` (or `!=`) gates the writes to an

@@ -248,6 +248,14 @@ void Machine::RunFrame() {
 }
 
 void Machine::RunLine() {
+    // (Board::outputMirror: the object registers as the program last wrote them at FFFFF0-FFFFFB, where work RAM
+    // keeps them; a write to 400000 is put there too, WriteRegister). This feeds only the board model's objectRegs, not
+    // NativeVideo's.
+    if (m_roms.board.outputMirror) {
+        for (int n = 0; n < 6; n++) {
+            objectRegs[n] = Word(&ram[0xFFF0 + n * 2]);
+        }
+    }
     // The video chip's two line counters count down each line (and start again at the top of the frame);
     // one reaching zero asks for a raster interrupt, which comes as far into the line as the third says
     bool raster = false;
@@ -803,7 +811,10 @@ void Machine::WriteRegister(uint32_t address, uint16_t value, uint16_t mask) {
         }
     };
     if (address >= 0x400000 && address < 0x40000C) {
-        combine(objectRegs[(address - 0x400000) / 2]);
+        const uint16_t now = combine(objectRegs[(address - 0x400000) / 2]);
+        if (m_roms.board.outputMirror) {
+            SetWord(&ram[0xFFF0 + (address - 0x400000)], now);
+        }
         return;
     }
     if (address >= 0x618000 && address < 0x61A000) {
@@ -1156,7 +1167,8 @@ bool Machine::LeaveSoundRequest(const uint8_t request[16]) {
 
 // The classic CPS-1's Z80 map (as MAME's CPS-1 driver records it): ROM, a bank of it, its RAM, the YM2151, the OKI
 // and the 68000's two latches
-// Only the multiplier operands and a QSound CPS-1's settings memory (which answers a bit at a time, as it is clocked: a
+// Only the multiplier operands (the CPS-B's on a CPS-1, at 800140 on; a CPS-2's at 804140, the same registers) and a
+// QSound CPS-1's settings memory (which answers a bit at a time, as it is clocked: a
 // block that writes its lines and reads the bit needs it to) need trial side effects. RAM writes stay in the checker's overlay;
 // sound requests, video writes and other I/O are applied once by the reference interpreter.
 void Machine::BeginCheck() {
@@ -1167,10 +1179,9 @@ void Machine::BeginCheck() {
     }
 }
 void Machine::CheckWrite(uint32_t address, unsigned size, uint32_t value) {
-    if (!m_cps1) return;
     const unsigned bytes = 1u << size;
     for (unsigned i = 0; i < bytes; ++i) {
-        if (((address + i) & 0xFFFFFF) == 0xF1C007) {
+        if (m_cps1 && ((address + i) & 0xFFFFFF) == 0xF1C007) {
             const uint8_t lines = static_cast<uint8_t>(value >> (8 * (bytes - 1 - i)));
             eeprom.SetLines(lines & 0x80, lines & 0x40, lines & 0x01);
         }

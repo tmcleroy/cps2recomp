@@ -57,13 +57,25 @@ namespace {
         }
     }
 
-    void FreePlay() {
-        if (FeatureOn("free_play") && !ChoicesLeftOut()) {
+    // Free play is the board's own: the coin mode (kCoinMode) says it, and the game's flag follows it as the settings
+    // routine has it. Where the menu's Free play is the board's (game.cfg's board_free_play: the settings memory holds
+    // the coin mode, and the test menu shows it), the coin mode variable follows the menu's choice outside the test menu,
+    // which copies it as it opens and saves what it is left with; off, the flag is cleared as well, as the board's
+    // start would not have set it.
+    void FreePlay(bool test) {
+        const bool on = FeatureOn("free_play") && !ChoicesLeftOut();
+        if (BoardKeepsFreePlay() && !test) {
+            if (FeatureOn("free_play")) {
+                SetRam8(kCoinMode, kCoinModeFreePlay);
+            } else if (Ram8(kCoinMode) == kCoinModeFreePlay) {
+                SetRam8(kCoinMode, 0);
+            }
+        }
+        if (on) {
             SetRam8(kFreePlay, 1);
             return;
         }
-        // (off: the game's own, from the coin mode, as its settings routine has it)
-        const uint8_t own = Ram8(kCoinMode) == kCoinModeFreePlay ? 1 : 0;
+        const uint8_t own = !BoardKeepsFreePlay() && Ram8(kCoinMode) == kCoinModeFreePlay ? 1 : 0;
         if ((Ram8(kFreePlay) != 0) != (own != 0)) {
             SetRam8(kFreePlay, own);
         }
@@ -135,7 +147,7 @@ namespace {
     void Frame(Machine &machine) {
         BoardFrame(machine);
         ModesFrame(machine);
-        FreePlay();
+        FreePlay(machine.testSwitch || Ram8(kGameOn) == kGameOnTest);
         if (CheatsWork()) {
             Cheats(); // (free play and the cheats are not the board's own game)
         }

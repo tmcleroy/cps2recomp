@@ -158,6 +158,7 @@ constexpr uint32_t kGuarded = 0x49; // byte: set when the hit landing on the pla
 constexpr uint32_t kInAir = 0x181;  // byte: not zero while in the air
 constexpr uint32_t kAttacking = 0x18B; // byte: 1 while an attack is out (normal, special or in a jump)
 constexpr uint32_t kSuperGauge = 0x2B4; // byte: the super combo gauge, 0x30 full (FBNeo's script)
+constexpr uint8_t kSuperGaugeFull = 0x30; // (the MAME cheat collection's "Infinite Super": FF8702 = 30, player 2 FF8B02, for the ssf2t sets)
 constexpr uint32_t kChosen = family::kChosen;  // byte: 1 once the player has chosen a character (RAM dumps as each chose; 00E93A)
 constexpr uint32_t kSide = family::kSide;    // byte: 0 player 1, 1 player 2
 constexpr uint32_t kPerson = family::kPerson;  // byte: 1 for a person, 0 the computer (RAM dumps of a one- and a two-player game)

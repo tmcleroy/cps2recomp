@@ -320,6 +320,9 @@ struct NetplayTest {
                     Require(reader.U8() == host.DelayOf(machine), "serialized machine delay differs");
                     const int ahead = reader.U8();
                     Require((ahead == 255 ? -1 : ahead) == host.AheadOf(machine), "serialized machine run-ahead differs");
+                    const int early = reader.U8();
+                    Require((early == 255 ? -1 : early & 1) == host.EarlyOf(machine), "serialized machine Early frame differs");
+                    Require((early == 255 ? -1 : (early >> 1) & 1) == host.OneLessOf(machine), "serialized machine One frame less differs");
                 }
                 Require(reader.ok && reader.at == reader.end, "malformed start roster");
             }
@@ -518,6 +521,7 @@ struct NetplayTest {
             w.U8(2); w.U32(0); w.U32(ack);
             w.U16(ahead * 100); w.U32(0); w.U32(0);
             w.U32(timestamp); w.U32(0); w.U32(0); w.U16(40 + ahead);
+            w.U8(3); // the host's spectators
             peer.Take(link, w.out.data(), w.out.size());
         };
         deliver(UINT32_MAX - 3, 1, 1);
@@ -525,6 +529,7 @@ struct NetplayTest {
         deliver(UINT32_MAX - 1, 3, 7); // old packet arriving late
         Require(link.theirAhead == 2 && link.farthest == 42 && link.echo == 2 && link.has[1] == 3,
                 "late timing sample reset pacing or dropped a useful acknowledgement");
+        Require(peer.SpectatorCount() == 3, "the host's spectator count was not taken from its controls");
         deliver(2, 3, 7); // duplicate timestamp
         Require(link.theirAhead == 2, "duplicate timing sample changed the pacing estimate");
 

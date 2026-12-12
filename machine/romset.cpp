@@ -214,6 +214,11 @@ namespace {
         set.key[0] = (static_cast<uint32_t>(decoded[0]) << 16) | decoded[1];
         set.key[1] = (static_cast<uint32_t>(decoded[2]) << 16) | decoded[3];
         set.encryptedEnd = (((~decoded[9] & 0x3FFu) << 14) | 0x3FFF) + 1;
+        // A "phoenix" (dead or suicided board's) key, every bit set: MAME takes the enciphered range as FF0000-FFFFFF,
+        // past the program ROM, so nothing in it is enciphered (the community's CPS-2 sets made from scratch use one)
+        if (decoded[9] == 0xFFFF) {
+            set.encryptedEnd = 0;
+        }
         return true;
     }
 } // namespace
@@ -302,6 +307,9 @@ RomList ParseRomList(const char *program, const char *graphics, const char *soun
         while (words >> word) {
             if (word.rfind("pairs=", 0) == 0) {
                 list.board.programPairs = atoi(word.c_str() + 6);
+            }
+            if (word == "output_mirror") {
+                list.board.outputMirror = true;
             }
             // (hex register offsets, commas between: Board::multiply and players34)
             auto offsets = [&word](const char *key, uint8_t *to, int count) {

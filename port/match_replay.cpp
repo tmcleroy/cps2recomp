@@ -96,7 +96,7 @@ namespace {
             category == "Arcade monitor" || category == kBesidePage || (category == "Display" && name.rfind("widescreen", 0) != 0)) {
             return false;
         }
-        static const char *const kOwn[] = {"run_ahead", "early_frame", "rewind", "practice_point", "rapid_fire", "socd", "keyboard_only",
+        static const char *const kOwn[] = {"run_ahead", "early_frame", "one_frame_less", "rewind", "practice_point", "rapid_fire", "socd", "keyboard_only",
                                            "custom_soundtrack", "match_replays"};
         return std::none_of(std::begin(kOwn), std::end(kOwn), [&name](const char *own) { return name == own; });
     }

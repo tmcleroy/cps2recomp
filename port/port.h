@@ -23,6 +23,7 @@
 #include "video_record.h"
 #include "zoom.h"
 #include "../recomp-common/scene_page.h"
+#include "../runtime/score_table.h"
 
 #include <array>
 #include <cstdint>
@@ -286,6 +287,16 @@ struct Port {
         int ticks = 0;       // (how long it has been held, for the notice)
     } rewind;
     bool rewindHeld = false; // (set by the window each tick; tests: 'w' switches it)
+    // The ranking kept (runtime/score_table.h, game.cfg's score_table): scores.bin beside the EEPROM's file. Only in
+    // the player's own play: never online, in a match replay, a movie or a test of rollback (ScoresOn); a score made
+    // with a cheat on or in one of the port's modes is not kept (ScoresFair)
+    cps2recomp::ScoreTable scores;
+    std::string scoresPath;
+    bool scoresWereOn = true;
+    bool ScoresOn() const;
+    bool ScoresFair() const;
+    void SaveScores(bool atEnd);
+    void ScoresPutOver(); // (after a state put back that the player chose: a save state, rewind, the practice point)
     bool RewindOn() const;
     void RewindKeep(const uint16_t *pressed); // (each frame, before it runs)
     bool RewindTick();                        // (a tick while held: false if there was nothing to go back to)
@@ -510,6 +521,14 @@ struct Port {
     uint64_t hostNoteUntil = 0;
     std::set<uint64_t> boardNoted;          // (online: the frames whose board events were said in the chat, once each)
     bool boardNote = false;                 // (a board setting changed in the menu: said in hostNote once it closes)
+    // Free play as the board keeps it in its settings memory (game.cfg's board_free_play): the menu's Free play as it was
+    // last put there, and whether the test switch has been used since the player last switched it (a change of the board's own is the test menu's
+    // then; else the game putting its defaults in, which the menu's choice goes over)
+    struct BoardFreePlay {
+        bool put = false, test = false;
+        int off = -1; // (the board's coin mode when free play was last off: -1, none seen)
+    } boardFreePlay;
+    void SyncBoardFreePlay(bool start);
     // Esc's question answered yes: the match left, and the game with it unless it was hosted from the menu
     void LeaveOnline();
     // Online, the modes played in a match (Netplay::Command): an event of `player`'s, run on both sides before the

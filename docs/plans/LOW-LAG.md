@@ -115,7 +115,8 @@ default (the user, 2026-12-01).
     logic and cycles are unchanged; work RAM matches but for the handover's own bytes over 20000 frames. Text sprites,
     tile animations and some palette fades keep the original timing.
   - **Done for Super Turbo, Hyper Fighting (and its CSL mods) and Vampire Savior (2026-12-08, PR #680):** "One frame
-    less (experimental)" on the Game page's Input latency page, off by default and the host's online. A frame less in
+    less (experimental)" on the Game page's Input latency page, off by default and the host's online (each player's own
+    since 2026-12-10: LATENCY.md, check_own.sh). A frame less in
     each (the lag search: 3 frames to 2 for a punch, a crouch and a walk), the game the same byte for byte but for the
     scroll values it keeps, rollback passes. How it works per game, how it is measured (the lag search, the window
     probe's milliseconds, the check of the picture against the board's next) and the results:

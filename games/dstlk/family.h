@@ -76,6 +76,9 @@ inline constexpr int32_t kChoosingBits = 0x7417;
 // its +00 is 1)
 inline constexpr uint32_t kInFight = 0;
 inline constexpr uint8_t kInFightValue = 1;
+// The special gauge: a byte, the bar (kGaugeBarFull full), and a byte, its stocks (0: this game has none); the MAME cheat collection's "Infinite Special" for dstlk: FF855F = 8E, player 2 FF895F
+inline constexpr uint32_t kGaugeBar = 0x1D7, kGaugeStocks = 0;
+inline constexpr uint8_t kGaugeBarFull = 0x8E, kGaugeStocksFull = 0;
 // What a player handed to the computer mid-fight is given first (training.cpp): all of what a player made for the computer gets (029C2E's 06B252 in Night Warriors: a random draw, +2E9, +277, then the scripts)
 inline constexpr uint32_t kComputerStarts = 0x058606;
 // One frame less (src/early_picture.cpp, game.cfg's watches): the interrupt's first write to the scroll registers' kept

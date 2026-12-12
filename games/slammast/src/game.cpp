@@ -45,7 +45,11 @@ namespace {
         if (machine.frame < kBootFrames || machine.testSwitch) {
             return;
         }
-        const uint8_t own = (Ram8(kSettingsC) >> 2) & 1;
+        // (the board's own: its settings' third byte says free play, as the test menu's coin choice FREE PLAY leaves it, and
+        // the board's start works kFreePlay out from that. Where the menu's Free play is that setting (game.cfg's
+        // board_free_play) it is the menu's alone: the byte in memory may still say free play from before the menu's choice,
+        // until the board is reset)
+        const uint8_t own = BoardKeepsFreePlay() ? 0 : (Ram8(kSettingsC) >> 2) & 1;
         const uint8_t want = FeatureOn("free_play") ? 1 : own;
         if (Ram8(kFreePlay) != want) {
             SetRam8(kFreePlay, want);

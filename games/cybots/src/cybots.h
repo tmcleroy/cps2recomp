@@ -67,6 +67,9 @@ inline uint32_t Player(int n) {
 }
 constexpr uint32_t kHealth = 0x44, kHealthShown = 0x46;
 constexpr uint16_t kHealthFull = 0x98;
+// The power gauge (a byte, 0x3F full): the MAME cheat collection's "Infinite Power" for cybots, FF8534 = 3F, player 2 FF8934
+constexpr uint32_t kPower = 0x394;
+constexpr uint8_t kPowerFull = 0x3F;
 
 // Every place the game takes health off a player (lst.py -r 'sub.*0x44\(a'), each with the register the victim is in
 // and the one holding the damage. Health below nothing after it is a knockout (the game sets it to FFFF), so one-hit

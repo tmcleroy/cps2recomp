@@ -61,10 +61,16 @@ namespace {
         return FeatureOn("free_play") && !ChoicesLeftOut();
     }
 
-    // 16053E and 1606BA: the coin mode just read (D0), as Start is taken and as the coins are counted: free play's
+    // 16053E and 1606BA: the coin mode just read (D0), as Start is taken and as the coins are counted: free play's while
+    // Free play is on. Where the board keeps the menu's Free play (the settings memory, game.cfg's board_free_play) the
+    // coin mode in RAM is the board's own, so with Free play off a free play mode left in RAM goes back to the set's own
+    // default (0, 1 coin 1 credit) at once, as it is on the next start.
     bool CoinModeRead(M68K &c) {
         if (FreePlay()) {
             c.d[0] = (c.d[0] & 0xFFFF0000u) | kCoinModeFreePlay;
+        } else if (BoardKeepsFreePlay() && !FeatureOn("free_play") && Ram8(kCoinMode) == kCoinModeFreePlay) {
+            SetRam8(kCoinMode, 0);
+            c.d[0] &= 0xFFFF0000u;
         }
         return false;
     }

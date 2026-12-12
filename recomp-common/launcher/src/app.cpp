@@ -543,6 +543,19 @@ static std::string stopped_meaning(int code, const std::string& reason) {
 
 // A lobby match's ping, to add to its line: the service's guess from how far apart the two players are (its "~"
 // says so), or nothing when it couldn't tell where one of them is
+// What an invitation says of its match's set (launcher::Invitation::set), after "invites you to GAME": "a casual
+// match", "a first-to-3 set"; "" when it doesn't say
+static std::string set_said(const std::string& set) {
+    if (set == "Casual") {
+        return Tr("a casual match");
+    }
+    // ("FT3": a first-to-3 set)
+    if (set.size() > 2 && set.compare(0, 2, "FT") == 0 && set.find_first_not_of("0123456789", 2) == std::string::npos) {
+        return TrFormat("a first-to-{} set", {set.substr(2)});
+    }
+    return set;
+}
+
 static std::string ping_text(const launcher::OpenMatch& match) {
     return match.ping < 0 ? std::string() : TrFormat(". Ping ~{} ms", {std::to_string(match.ping)});
 }
@@ -2664,6 +2677,7 @@ void App::begin_pad_setup(SDL_JoystickID id) {
             SDL_free(now);
         }
     }
+    pad_setup_.Ask(about_.pad_setup_buttons);
     pad_setup_.Begin(joystick);
     SDL_CloseJoystick(joystick);  // (the gamepad stays open, and the raw events come with it)
     pad_setup_on_ = true;
@@ -4577,7 +4591,9 @@ void App::invitations_card(float width) {
             file = !slots_[which]->checking && slots_[which]->file.usable();
         }
         const std::string game = known ? slots_[which]->name : invitation->title;
-        const std::string title = TrFormat("{} invites you to {}", {invitation->name, game});
+        const std::string set = set_said(invitation->set);
+        const std::string title = set.empty() ? TrFormat("{} invites you to {}", {invitation->name, game})
+                                              : TrFormat("{} invites you to {} of {}", {invitation->name, set, game});
         const std::string detail = !known ? TrFormat("Your version of {} hasn't {}: update to play it.", {LAUNCHER_GAME_NAME, game})
                                    : file ? Tr("Accept starts the game and joins their match.")
                                           : TrFormat("Add your {} {} to accept.", {game, Tr(collection_ ? collection_->file_name : "game files")});
@@ -4695,31 +4711,41 @@ void App::room_card(float width, const std::vector<size_t>& playable) {
             detail = TrFormat("Version {}", {version}) +
                      (other ? TrFormat(" (you have {}): both need the same version.", {own_version()}) : detail.empty() ? "" : " · " + detail);
         }
+        // (the service's guess from how far apart the two are, as with a lobby's match: its "~" says so)
+        if (player.ping >= 0) {
+            detail = TrFormat("Ping ~{} ms", {std::to_string(player.ping)}) + (detail.empty() ? "" : " · " + detail);
+        }
         const int country = launcher::flags::find(player.country);
         if (country >= 0) {
             detail = std::string(Tr(launcher::kCountryFlags[country].name)) + (detail.empty() ? "" : " · " + detail);
         }
         const launcher::Online* online = which < slots_.size() ? &slots_[which]->about->online : nullptr;
         // (a collection's: the games they have, those this player can play too first and marked, so as to know what to
-        // invite them to)
-        std::vector<ui::Piece> theirs;
+        // invite them to; clicking one both players have selects it in the Invite to dropdown)
+        struct TheirGame {
+            ui::Piece piece;
+            size_t slot = 0;
+        };
+        std::vector<TheirGame> theirs;
         size_t both = 0;
         if (collection_ && !player.games.empty()) {
-            std::vector<ui::Piece> others;
+            std::vector<TheirGame> others;
             for (const std::string& id : player.games) {
                 std::string name = id;
                 bool mine = false;
+                size_t found = slots_.size();
                 for (size_t slot = 0; slot < slots_.size(); slot++) {
                     if (room_game(slot) == id) {
                         name = slots_[slot]->name;
                         mine = std::find(playable.begin(), playable.end(), slot) != playable.end();
+                        found = slot;
                         break;
                     }
                 }
-                (mine ? theirs : others).push_back({name, mine});
+                (mine ? theirs : others).push_back({{name, mine, mine}, found});
             }
             both = theirs.size();
-            const auto by_name = [](const ui::Piece& a, const ui::Piece& b) { return a.text < b.text; };
+            const auto by_name = [](const TheirGame& a, const TheirGame& b) { return a.piece.text < b.piece.text; };
             std::sort(theirs.begin(), theirs.end(), by_name);
             std::sort(others.begin(), others.end(), by_name);
             theirs.insert(theirs.end(), others.begin(), others.end());
@@ -4742,8 +4768,21 @@ void App::room_card(float width, const std::vector<size_t>& playable) {
             ui::text(count.c_str(), ui::Font::Regular, ui::size::kDetail, p.secondary, text_width);
             if (open || both > 0) {
                 ui::gap(2);
-                const std::vector<ui::Piece> shown(theirs.begin(), open ? theirs.end() : theirs.begin() + static_cast<std::ptrdiff_t>(both));
-                ui::pieces(shown, ", ", ui::size::kDetail, p.secondary, p.accent, text_width);
+                const size_t shown_count = open ? theirs.size() : both;
+                std::vector<ui::Piece> shown;
+                shown.reserve(shown_count);
+                for (size_t i = 0; i < shown_count; i++) {
+                    shown.push_back(theirs[i].piece);
+                }
+                const int clicked = ui::pieces(shown, ", ", ui::size::kDetail, p.secondary, p.accent, text_width);
+                if (clicked >= 0 && static_cast<size_t>(clicked) < shown_count) {
+                    const size_t slot = theirs[static_cast<size_t>(clicked)].slot;
+                    if (slot < slots_.size()) {
+                        prefs_.set("online", "invite_game", slots_[slot]->id);
+                        prefs_.save();
+                        ui::request_frames(2);
+                    }
+                }
             }
             if (folds) {
                 const std::string label = open ? Tr("Show fewer") : TrFormat("Show all {}", {total});
@@ -4764,7 +4803,22 @@ void App::room_card(float width, const std::vector<size_t>& playable) {
             launcher::flags::draw(SDL_GetRenderer(window_), player.country, 22.0f);
             ImGui::SetCursorScreenPos(ImVec2(at.x + px(44), at.y));
             if (ui::button("Invite", Kind::Secondary, 130.0f, !other && named && online && online->invite_argument && !room_.id.empty() && can_play(which))) {
-                play(which, invite_arguments(*online, player));
+                // (they have invited this player to the same game already, the invitation not answered: theirs joined,
+                // not a second match hosted, which would leave both waiting for each other. Invitations made at the
+                // same moment, before either has seen the other's, the service puts together: online/)
+                const launcher::Invitation* theirs = nullptr;
+                for (const launcher::Invitation& invitation : room_.invitations) {
+                    if (invitation.from == player.id && invitation.game == room_game(which) &&
+                        std::find(room_answered_.begin(), room_answered_.end(), invitation.code) == room_answered_.end()) {
+                        theirs = &invitation;
+                    }
+                }
+                if (theirs) {
+                    room_answered_.push_back(theirs->code);
+                    play(which, join_arguments(*online, theirs->code));
+                } else {
+                    play(which, invite_arguments(*online, player));
+                }
             }
             ImGui::SameLine(0.0f, px(10));
             if (ui::button("Block", Kind::Secondary, 100.0f)) {
@@ -7895,7 +7949,7 @@ void App::controllers_page(float width) {
         const bool setting_up = pad_setup_on_ && pad_setup_.id() == pads[i];
         if (setting_up) {
             pad_setup_shown_ = true;
-            const std::string asking = std::string(Tr("Press")) + ": " + Tr(recomp::kPadSteps[pad_setup_.step()].name);
+            const std::string asking = std::string(Tr("Press")) + ": " + Tr(pad_setup_.asking());
             const std::string detail = std::string(Tr("Step")) + " " + std::to_string(pad_setup_.step() + 1) + "/" + std::to_string(recomp::kPadStepCount) +
                                        "  ·  " + Tr("Esc cancels, Space skips; or wait 10 seconds.");
             row(width, asking.c_str(), detail.c_str(), 230.0f, 36.0f, [&] {
@@ -8316,14 +8370,13 @@ void App::top_bar(float width) {
         const float w = text.x + px(32);
         ImGui::SetCursorScreenPos(ImVec2(x, origin.y));
         ImGui::PushID(i + 7000);
+        ImGui::PushStyleColor(ImGuiCol_NavCursor, IM_COL32(0, 0, 0, 0));  // (no box round a tab: its underline is the one mark)
         const bool pressed = ImGui::InvisibleButton("##tab", ImVec2(w, height), ImGuiButtonFlags_EnableNav);
+        ImGui::PopStyleColor();
         const bool hovered = ImGui::IsItemHovered();
         if (focus_sidebar_ && active) {
             ui::focus_item();  // (Back from a page: onto its tab, as the Sidebar layout's rows)
             focus_sidebar_ = false;
-        }
-        if (ImGui::IsItemFocused() && ui::focus_shown()) {
-            list->AddRect(ImVec2(x + px(2), origin.y + px(10)), ImVec2(x + w - px(2), origin.y + height - px(10)), p.accent, px(8), px(2));
         }
         if (pressed && page_ != i) {
             page_ = i;
@@ -9252,7 +9305,7 @@ void App::library_grid(float width) {
         const int columns = std::max(card_size.empty() ? 2 : 1, static_cast<int>((grid - px(12) + gap) / (least + gap)));
         const float tile_w = std::floor((grid - px(12) - gap * (columns - 1)) / columns);
         const float picture_h = std::round(tile_w * (covers ? 1.5f : 0.58f));
-        const float tile_h = picture_h + px(58);
+        const float tile_h = picture_h + px(78);  // (under the picture: its name, its series, how it stands)
         const ImVec2 origin = ImGui::GetCursorScreenPos() + ImVec2(px(4), px(4));
         ImDrawList* draw = ImGui::GetWindowDrawList();
         for (size_t k = 0; k < games.size(); k++) {
@@ -9272,6 +9325,7 @@ void App::library_grid(float width) {
             ImGui::SetCursorScreenPos(at);
             ImGui::PushID(static_cast<int>(which));
             ImGui::PushStyleColor(ImGuiCol_NavCursor, IM_COL32(0, 0, 0, 0));  // (the one ring is ours, drawn below)
+            ImGui::SetNextItemAllowOverlap();  // (the favourite's star is a button over it)
             const bool pressed = ImGui::InvisibleButton("##tile", ImVec2(tile_w, tile_h), ImGuiButtonFlags_EnableNav);
             const bool by_nav = pressed && ImGui::GetCurrentContext()->NavActivateId == ImGui::GetItemID();
             ImGui::PopStyleColor();
@@ -9297,6 +9351,19 @@ void App::library_grid(float width) {
             }
             if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && usable && !one.game.running()) {
                 play(chosen);
+            }
+            // (the star at the picture's top right: a press makes the game a favourite, or no longer one; the mouse's
+            // only, a gamepad has the pane's)
+            // (on a pixel's middle: the disc and the star's lines spread evenly round it)
+            const ImVec2 star_centre(std::round(at.x + tile_w - px(20)) + 0.5f, std::round(at.y + px(20)) + 0.5f);
+            ImGui::SetCursorScreenPos(star_centre - ImVec2(px(16), px(16)));
+            const bool star_pressed = ImGui::InvisibleButton("##star", ImVec2(px(32), px(32)));
+            const bool star_hovered = ImGui::IsItemHovered();
+            if (star_pressed) {
+                set_favorite(which, !favorite(which));
+            }
+            if (star_hovered) {
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
             }
             ImGui::PopID();
             const bool picked = picked_game_ == which;
@@ -9341,16 +9408,21 @@ void App::library_grid(float width) {
                 }
                 const ImVec4 tint = ImColor::HSV(static_cast<float>(hash % 360) / 360.0f, 0.32f, usable ? 0.24f : 0.15f);
                 draw->AddRectFilled(pic_min, pic_max, ImGui::ColorConvertFloat4ToU32(tint), px(12), ImDrawFlags_RoundCornersTop);
-                ImGui::PushClipRect(pic_min, pic_max, true);
-                ImGui::SetCursorScreenPos(pic_min + ImVec2(px(14), px(12)));
-                ui::text(game.name.c_str(), Font::Semibold, 18.0f, usable ? p.text : p.secondary, tile_w - px(28));
-                ImGui::PopClipRect();
             }
-            if (favorite(which)) {
-                // (a favourite: a star on a dark disc at the picture's top right)
-                const ImVec2 centre(pic_max.x - px(20), pic_min.y + px(20));
-                draw->AddCircleFilled(centre, px(14), IM_COL32(8, 10, 14, 200));
-                draw_star(draw, centre + ImVec2(0, px(1)), px(9), IM_COL32(255, 200, 60, 255), true);
+            // (a pill: a label on a dark, see-through ground with round ends, as the picture's tags; its width returned)
+            const auto pill = [&](ImVec2 where, const char* label, ImU32 ink) {
+                const ImVec2 size = ui::text_size(label, Font::Semibold, ui::size::kSmall) + ImVec2(px(14), px(6));
+                draw->AddRectFilled(where, where + size, IM_COL32(8, 10, 14, 200), size.y / 2);
+                ImGui::SetCursorScreenPos(where + ImVec2(px(7), px(3)));
+                ui::text(label, Font::Semibold, ui::size::kSmall, ink);
+                return size.x;
+            };
+            {
+                // (the favourite's star, on a dark disc: filled for a favourite, an outline to make one)
+                const bool on = favorite(which);
+                draw->AddCircleFilled(star_centre, px(14), IM_COL32(8, 10, 14, star_hovered ? 230 : 200));
+                draw_star(draw, star_centre, px(9),
+                          on ? IM_COL32(255, 200, 60, 255) : IM_COL32(255, 255, 255, star_hovered ? 230 : 140), on);
             }
             if (!one.hardware.empty()) {
                 const ImVec2 tag = ui::text_size(one.hardware.c_str(), Font::Semibold, ui::size::kSmall) + ImVec2(px(12), px(6));
@@ -9359,43 +9431,48 @@ void App::library_grid(float width) {
                 ImGui::SetCursorScreenPos(tag_at + ImVec2(px(6), px(3)));
                 ui::text(one.hardware.c_str(), Font::Semibold, ui::size::kSmall, p.secondary);
             }
-            // (a folded tile's versions and mods, counted at its picture's top left: "+1 version · +2 mods")
+            // (how it stands, at the tile's foot, when there is more to say than that it is ready: playing, being
+            // checked, no ROM set, or the version or mod it starts)
+            const std::string status = one.game.running() ? std::string(Tr("Playing…"))
+                                       : one.checking     ? std::string(Tr("Checking…"))
+                                       : !usable          ? std::string(Tr("No ROM set"))
+                                       : fold && chosen != which ? short_name(chosen)
+                                       : mod_base(which) != std::string::npos
+                                           ? TrFormat(one.version ? "Version of {}" : "Mod of {}", {slots_[mod_base(which)]->name})
+                                           : std::string();
+            // (a folded tile's versions and mods at the picture's top left, each a badge of its own)
             if (fold) {
                 int versions = 0, mods = 0;
                 for (size_t other : mods_in_library(which)) {
                     (slots_[other]->version ? versions : mods)++;
                 }
-                std::string badge;
+                float x = px(8);
                 if (versions > 0) {
-                    badge = versions == 1 ? std::string(Tr("+1 version")) : TrFormat("+{} versions", {std::to_string(versions)});
+                    const std::string label = versions == 1 ? std::string(Tr("+1 version")) : TrFormat("+{} versions", {std::to_string(versions)});
+                    x += pill(pic_min + ImVec2(x, px(8)), label.c_str(), p.text) + px(6);
                 }
                 if (mods > 0) {
-                    badge += (badge.empty() ? "" : "  ·  ") + (mods == 1 ? std::string(Tr("+1 mod")) : TrFormat("+{} mods", {std::to_string(mods)}));
-                }
-                if (!badge.empty()) {
-                    const ImVec2 tag = ui::text_size(badge.c_str(), Font::Semibold, ui::size::kSmall) + ImVec2(px(12), px(6));
-                    const ImVec2 tag_at = pic_min + ImVec2(px(8), px(8));
-                    draw->AddRectFilled(tag_at, tag_at + tag, IM_COL32(8, 10, 14, 200), px(6));
-                    ImGui::SetCursorScreenPos(tag_at + ImVec2(px(6), px(3)));
-                    ui::text(badge.c_str(), Font::Semibold, ui::size::kSmall, p.secondary);
+                    const std::string label = mods == 1 ? std::string(Tr("+1 mod")) : TrFormat("+{} mods", {std::to_string(mods)});
+                    pill(pic_min + ImVec2(x, px(8)), label.c_str(), p.text);
                 }
             }
-            // (under the picture its name, which a tile with no picture has on it already, and how it stands)
-            const bool named = texture != nullptr;
-            if (named) {
-                ImGui::SetCursorScreenPos(at + ImVec2(px(12), picture_h + px(10)));
-                ui::text(ui::fit_end(game.name, Font::Semibold, 14.0f, tile_w - px(24)).c_str(), Font::Semibold, 14.0f, usable ? p.text : p.secondary);
+            // Under the picture: its name, its series, and how it stands
+            float y = picture_h + px(10);
+            ImGui::SetCursorScreenPos(at + ImVec2(px(12), y));
+            ui::text(ui::fit_end(game.name, Font::Semibold, 18.0f, tile_w - px(24)).c_str(), Font::Semibold, 18.0f, usable ? p.text : p.secondary);
+            y += ui::text_size("A", Font::Semibold, 18.0f).y + px(6);
+            if (!one.series.empty()) {
+                ImGui::SetCursorScreenPos(at + ImVec2(px(12), y));
+                const std::string series = TrFormat("Series: {}", {one.series});
+                ui::text(ui::fit_end(series, Font::Regular, ui::size::kDetail, tile_w - px(24)).c_str(), Font::Regular, ui::size::kDetail,
+                         usable ? p.secondary : p.tertiary);
+                y += px(22);
             }
-            ImGui::SetCursorScreenPos(at + ImVec2(px(12), picture_h + (named ? px(31) : px(20))));
-            const std::string status = one.game.running() ? std::string(Tr("Playing…"))
-                                       : one.checking     ? std::string(Tr("Checking…"))
-                                       : usable && fold && chosen != which ? short_name(chosen)
-                                       : usable && mod_base(which) != std::string::npos
-                                           ? TrFormat(one.version ? "Version of {}" : "Mod of {}", {slots_[mod_base(which)]->name})
-                                       : usable           ? (one.series.empty() ? std::string(Tr("Ready")) : one.series)
-                                                          : std::string(Tr("No ROM set"));
-            ui::text(ui::fit_end(status, Font::Regular, ui::size::kDetail, tile_w - px(24)).c_str(), Font::Regular, ui::size::kDetail,
-                     usable ? p.secondary : p.tertiary);
+            if (!status.empty()) {
+                ImGui::SetCursorScreenPos(at + ImVec2(px(12), y));
+                ui::text(ui::fit_end(status, Font::Regular, ui::size::kDetail, tile_w - px(24)).c_str(), Font::Regular, ui::size::kDetail,
+                         usable ? p.secondary : p.tertiary);
+            }
             if (picked) {
                 draw->AddRect(at - ImVec2(px(2), px(2)), at + ImVec2(tile_w, tile_h) + ImVec2(px(2), px(2)), p.accent, px(14), px(3));
             } else if (focused) {

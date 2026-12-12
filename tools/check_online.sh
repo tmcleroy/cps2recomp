@@ -248,8 +248,9 @@ if [ -n "$team_order" ]; then
     play="$play,tag_team_order=$team_order"
     guest_set="${guest_set:+$guest_set,}tag_team_order=$((1 - team_order))"
 fi
-# (the match has them but for the cheats, which are off on all sides: the replay is given the same)
-cheats=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' '$2=="Cheats" {print $1}')
+# (the match has them but for the cheats and those never online (kFeatureNotOnline, 2048 in the flags), which are off
+# on all sides: the replay is given the same)
+cheats=$("build/$GAME/$GAME" --list-features 2>&1 | awk -F'\t' '$2=="Cheats" || int($3 / 2048) % 2 == 1 {print $1}')
 match=$(printf '%s\n' "$play" | tr ',' '\n' | grep -vxF "$cheats" | paste -sd, -)
 port=$((7900 + RANDOM % 1000))
 side() { # host | join..., then the program's arguments

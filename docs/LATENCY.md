@@ -8,6 +8,7 @@ and compare. Three tools, from the cheapest to the closest to what a player feel
 |---|---|---|
 | `tools/latency/lag_search.sh` | The game's own lag in frames: from a press to the first picture that shows it | Headless, any system |
 | `tools/latency/check_sooner.sh` | That an option showing the picture sooner leaves the game the same and shows the board's next picture | Headless, any system |
+| `tools/latency/check_own.sh` | That such an option can be each player's own online: the state two machines compare the same with it on and off | Headless, any system |
 | `tools/latency/probe.sh` | Press to screen in milliseconds on a Mac: the game, the port, VSync and the compositor | A Mac, its screen for a few minutes |
 
 None of them measure the controller, USB or the TV. For those, film the stick and the screen together at 240 fps, or
@@ -60,6 +61,20 @@ blanks: tile animations, the floor's row scroll table, palette cycling. The boar
 show them a frame sooner, and the option shows them when the board does. So the share of exact frames depends on the
 stage: a stage with a lot of animation in its tiles, or a fighter whose glow cycles the palette, is never exact as a
 whole frame. Sprites and scrolling should be.
+
+### Each player's own: `check_own.sh`
+
+```sh
+tools/latency/check_own.sh ssf2t
+```
+
+One frame less is each player's own online and in match replays, so one side can have it on and the other off. That
+holds because the state the two machines compare (`Port::StateHash`, as online play has it: no picture, no sound side)
+leaves out what the option changes: the work RAM the game marks as only the picture's (`Game::pictureOnlyRam`, the
+IGNORE ranges below) and the CPS-A's registers (`Game::pictureOnlyRegisters`), which the game can only write. The
+check runs the corners movie twice, off and on, for `FRAMES` (6000 unless said), and wants that hash the same at
+every frame. `FEATURE=slowdown=1` (an option that changes the game's timing) must fail it. For a real match with one
+side on: `HOST_FEATURES=one_frame_less GAME=<id> tools/check_online.sh 6000` (or `JOIN_FEATURES`).
 
 ## 3. Press to screen on a Mac: `probe.sh`
 
@@ -117,9 +132,11 @@ the next vertical blank be worked out now. It needs, per game:
    is the board's. An address that already has a hook can't also take a watch: use the next instruction. Nor can one that game.cfg's
    `video_writes` names: the video's own watch goes there after the game's and replaces it, without a word (an address
    holds one watch). Check the list, and prove each watch runs (a temporary print, removed before committing).
-4. **Check it:** `lag_search.sh` should show a frame less for each press; `check_sooner.sh` should show the game the same
-   but for the kept values, and only animations or palette cycling apart; `tools/check_rollback.sh` with
-   `FEATURES=one_frame_less` should pass. Then measure it with `probe.sh`.
+4. **Mark what it changes:** `TheGame().pictureOnlyRegisters = true`, and each range of kept values (the IGNORE below)
+   in `TheGame().pictureOnlyRam`, in order, so that the option is each player's own online.
+5. **Check it:** `lag_search.sh` should show a frame less for each press; `check_sooner.sh` should show the game the same
+   but for the kept values, and only animations or palette cycling apart; `check_own.sh` should find every frame the
+   same; `tools/check_rollback.sh` with `FEATURES=one_frame_less` should pass. Then measure it with `probe.sh`.
 
 Where each game's code is, and the `IGNORE` ranges for `check_sooner.sh` (the kept values; "none" where the game works
 the same values out again after its writes, so its memory is the same without IGNORE):

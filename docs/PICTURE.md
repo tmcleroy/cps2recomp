@@ -84,3 +84,5 @@ The menu's **Zoom** row (Display page) has these and one more, **By distance**, 
 closer than the whole picture as a round starts, a quarter closer than that as the fighters come together, and out to
 the whole picture as they part (from four fifths of the way to the ends), with both fighters always in it. The health
 bars, the clock and the rest of the game's panel stay where they are and at their size; only the fight is zoomed.
+**Zoom shortcuts** (Display page, off in Pure) turns the gamepad and keyboard zoom shortcuts off so an accidental left
+stick click never zooms or eats a shoulder press, while leaving the menu's **Zoom** row working.

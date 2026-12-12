@@ -127,6 +127,41 @@ at build time (below).
 `recomp-common/launcher/src/countries.h` has their names from it. A release carries the license as
 `licenses/flag-icons-MIT.txt`.
 
+### Super Puzzle Fighter II X' (zlib)
+
+Two parts of `games/puzzle_fighter/` do in C++ what code of
+[Super Puzzle Fighter II X'](https://github.com/KScl/puzzle-fighter-x-prime) does (KScl's patch for Super Puzzle
+Fighter II Turbo). They were written by hand from the patch's source, with this project's names. They are altered
+versions, not the patch's original code:
+
+| Here | After | What |
+| --- | --- | --- |
+| `src/attack.cpp`: `XPrimeFraction`, `XPrimeAttack` | The patch's attack routine (00FDA4 in the X' program) and its `mul_frac` | The X' attack: the order of its steps, and the fraction that each step takes |
+| `src/steer.cpp`: the X' branch of `LandPair` | The patch's diamond code (0119A6) | A diamond always makes the attack 80%, and a wall under the diamond counts as the diamond |
+
+Both run only with the player's own X' set and read the patch's tables from that set. No table, IPS file or other
+data of the patch is in this repository. **zlib**:
+
+```
+Copyright (c) 2021 Katie Sinclaire.
+
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+```
+
 ## Downloaded at build time
 
 None of these is stored in this repository.

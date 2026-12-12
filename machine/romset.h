@@ -51,6 +51,10 @@ struct Board {
     // Pairs of files the program list starts with, each the even bytes then the odd ones of the same words (MAME's
     // ROM_LOAD16_BYTE: game.cfg's `board = cps1 pairs=N`); the rest of the list whole words as usual
     int programPairs = 0;
+    // (a CPS-2) the object registers (base, priority, offsets: 400000-40000B) at FFFFF0-FFFFFB too, as MAME's cps2
+    // maps them, for a program that writes them there (game.cfg's `board = cps2 output_mirror`: Final Fight AE).
+    // Capcom's own games write 400000, and work RAM there is theirs, so only a game that says so has it.
+    bool outputMirror = false;
     // The CPS-B-21's multiplier: the registers of its two factors, then of the product's low and high words (byte
     // offsets: `board = cps1-classic mult=06,04,02,00`; the defaults are the chip's as it comes)
     uint8_t multiply[4] = {0x00, 0x02, 0x04, 0x06};

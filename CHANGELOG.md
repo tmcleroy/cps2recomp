@@ -2,6 +2,82 @@
 
 ## Unreleased
 
+- **Puzzle Fighter: Up drops the pair is off by default**, no longer on in Enhanced, and it never works in online play,
+  where both players play the board's game.
+- **Four players in Alien vs. Predator** (a three-player game): the Board page's Players has "Four, one chute" and
+  "Four, a chute each" (the board's test menu too, in System Configuration, but not in Pure). A fourth panel at the top of the screen,
+  a "4P" cursor at the character select, the fourth's own credits and place in the high scores; the four meet the
+  enemies three would.
+- **Four players in Cadillacs and Dinosaurs** (a three-player game; in `dino`): the Board page's Players has "Four, a
+  chute each" and "Four, one chute". The fourth's panel among the others', its score, lives, continues and place in
+  the best scores, the team attack with any of the others, its own cursor and box at the character select; enemies
+  go for it as for the others, and the four meet the enemies three would.
+- **Shaders beside a Windows build**: `make GAME=<id>` puts `librashader.dll` and `shaders/` beside the game when they
+  are missing, from `tools/librashader.sh`'s folder or another game's build (`tools/shaders_beside.sh`).
+- **Online: invitations made at the same moment connect** (asked on Discord): two players who press Invite on each
+  other at about the same time used to both host and each wait for the other. Now the second one's game joins the
+  first one's match, and Invite on someone who has already invited you joins theirs.
+- **Online: an invitation says Casual or first-to**: "Ann invites you to a first-to-3 set of Super Turbo".
+- **Online: the network stats show each player's Early frame**, and One frame less in the games that have it.
+- **Online: the spectators are counted** at the top right for the players while anyone watches.
+- **Online: widescreen only when both players have it on**; otherwise the match is 4:3, and the chat says why.
+  **Online, both players need this version.**
+
+- **The ranking is kept** (Game page, Keep the ranking: on in Enhanced, off in Pure): every game's high score table,
+  which the board makes anew at each power on, is now kept from one play to the next (`scores.bin` in the game's saves
+  folder) and shows in the attract and the name entry as you left it. A score made with a cheat on, in a training
+  session or in one of the menu's modes (Score attack aside), online, or in a replay is not kept. Every game but Ring of
+  Destruction.
+- **Final Fight Anniversary Edition** (`games/ffightae`, set `ffightae_cps2`): Arcade Atavism's CPS-2 remake of Final
+  Fight ([patreon.com/arcade_atavism](https://www.patreon.com/arcade_atavism)), made by its installer from the player's
+  own `ffight` and `sfa3` sets. Three players, QSound, AE's settings screen; the port adds Final Fight's free play,
+  straight to the title, a stage to start at, attract mode show selection, score attack, the stage viewer, the Board
+  page (its settings over the EEPROM's), cheats, side art and a named custom soundtrack. The toolkit reads a "phoenix"
+  key as no cipher, and `board = cps2 output_mirror` gives the object registers at FFFFF0 as well as 400000, as AE
+  writes them.
+- **Online: every waiting room player's ping** (asked on Discord): each player in the waiting room shows "Ping ~38 ms"
+  beside their flag, the same guess as for a hosted match, so you can pick whom to invite.
+- **Free play is the board's own** (issue #712): the menu's Free play now sets the board's own free play, the coin mode
+  in its settings memory (or, on the older CPS-1 boards, its DIP switch), so the game's test menu shows FREE PLAY and the
+  title says FREE PLAY instead of counting credits. Free play chosen in the test menu turns the menu's Free play on too,
+  and a coin mode chosen there turns it off. Sets whose board has no free play (some Japanese ones) keep the old way.
+- **One frame less is each player's own online** (and in match replays): one player can play with it on and the other
+  with it off. It changes only values the game keeps for the picture, which the two machines no longer compare.
+- **Street Fighter Alpha 3 MAX rc2** (strygo, 2026-12-10): the set the kit makes now, in FBNeo's layout as before, its
+  files now named `sz3max` as the release names them. Its program (1,134 instructions of Alpha 3's own changed, from
+  1,037), graphics and sound program are new; the samples are the same. rc2 takes the tune of one fight from a table of
+  its own (B9A650): the stage viewer's tune is set there too. The rc1 set is no longer played.
+- **strygo's 2026-12-07 releases**: Vampire Savior Arrange rc7, Night Warriors 2 / Vampire Hunter 2 Arrange rc6, Vampire
+  Savior 2 Arrange rc6, Vampire Savior's English Restoration rc3, and Vampire Hunter 2's and Vampire Savior 2's English
+  Translation rc4, the versions the kits make now. Their program ROMs' checksums and the instructions they change are
+  updated (only the program changed); the sets of the releases before are no longer played.
+
+## 2.5.0
+
+**Mars Matrix, Street Fighter Alpha 3 MAX and Darkstalkers Chronicle EX, a frame less input lag in 40 fighting games,
+and each opponent's own stages.** Takumi's shoot-'em-up joins the collection with training mode, score attack and the
+rest, and strygo's Alpha 3 MAX and Darkstalkers Chronicle EX play as versions of Alpha 3 and Vampire Savior 2. One frame
+less (Game › Input latency, off by default) shows each frame a frame sooner than the board does, with the game running
+exactly the same. Online, spectating works through the relay and a relayed match keeps trying to connect directly. The
+launcher reads ROM sets kept as .rar and in folders inside the chosen one. **Online, both players need this version.**
+
+- **One frame less** (experimental, Game › Input latency, off by default): in 40 fighting games (the Street Fighter II,
+  Alpha, Darkstalkers and Marvel games, Gem Fighter and Cyberbots), each frame's sprites are shown as soon as the game
+  has made them instead of a frame later as the board does: one frame (16.7 ms) less input lag, the game running
+  byte for byte the same. Online the host's setting is used for both players.
+- **Darkstalkers Chronicle EX** (by strygo, rc1), USA and Japan, in Vampire Savior 2's Version list: Darkstalkers, Night
+  Warriors, Vampire Savior, Vampire Savior 2 and Vampire Hunter 2 as five modes of one game, all 19 fighters in each.
+  The toolkit now plays its 1 MB CPS+ sound program.
+- **Mars Matrix: the enemies' hit boxes**: the bodies of the enemies that hurt on touch as boxes, those a ship flies
+  through as light blue dots, and the point of every enemy shot, on the Cheats page beside the ship's true hit box.
+- **Super Puzzle Fighter II X'** (by KScl, v1): the X' balance of Super Puzzle Fighter II Turbo HD Remix on the arcade
+  game. The launcher lists it as a mod of Super Puzzle Fighter II Turbo. It has new drop patterns for five characters,
+  other attack strengths for Chun-Li, Devilot and Akuma, and a diamond that always sends 80%. You can choose Devilot,
+  Akuma and Dan on the character select without a code. To make the set, apply the patch's IPS files to your own
+  `spf2t` set. Then show the launcher the zip. With this set, the port's rewrites of the attack, the pair's landing and
+  the character select follow the patch. Training mode, the attack readout and the cheats work in X'.
+- **Free play with a new settings memory**: a blank (0xFF) coin setting is no longer taken as the one to go back to when
+  free play is switched off. It showed with sets whose default settings are free play, like X'.
 - **Mars Matrix** (Takumi, 2000): a new game, the USA set `mmatrix` (and the Asian and Japanese ones). Free play,
   straight to the title, start at stage, invincibility and infinite ships, the Board page, and the shoot-'em-ups'
   training mode (with the ship's true hit box), score attack, caravan, boss rush, stage viewer and attract mode.
@@ -13,6 +89,13 @@
   the others and says why, since a second hosted match could never be reached. To play while you wait, host one game
   with Arcade while waiting on. A game started to host beside another now stops with a clear message instead of
   hosting a match nobody can join.
+- **Armored Warriors** (beta: `games/armwar`, ROM set `armwar`, Europe 941024): Capcom's mech beat-'em-up, for up to
+  three players. The Board page has the board's settings (players and coin chutes, difficulty, extend, lives,
+  continue, demo sound); free play, straight to the title, a stage to start at, attract mode, score attack, the stage
+  and model viewers, infinite health, lives and time, and the music named for a custom soundtrack. Four players, apart: the
+  program has a fourth that none of the board's settings switch on, and the port switches it on and fills in what it
+  lacks (the enemies' choice of whom to go for, the scenes' places to walk to, the bonus counts, the ending, and every
+  panel and line of the screen laid out in four columns).
 - **Japanese win pose** in Marvel vs. Capcom (Game page): Morrigan's and Lilith's win pose with the other let down tied
   up, which only Japanese boards show, in any region's set: with its button held as the round is won, or one time in
   four with none. Off by default, as the set's own region has it.
@@ -32,6 +115,28 @@
 - **ROM sets in .rar**: a set kept as a `.rar` (RAR 4 or RAR 5, solid or not) works as a `.zip` or `.7z` does, in the
   games, the launcher's ROM check and **Add ROM sets…** (read with libarchive, recomp-common #169). Encrypted rars and
   rars in parts are not read.
+
+- **Online: spectating works through the relay**, on a network where the match needs it. The spectator could not
+  reach the host there before.
+- **Online: a relayed match keeps trying the direct way**, and leaves the relay as soon as a packet gets through.
+- **Online: a connection report**: ten seconds into a match each side tells the service how it connected (no
+  addresses or names), to find out why matches go through the relay more than on Fightcade.
+  `CPS2RECOMP_NET_NO_REPORT=1` turns it off.
+- **Fix: online sets count rounds as the game does.** In Hyper Fighting a drawn round counted to both players, so a set
+  could be given to one while the game played on; the Street Fighter II games now count from their own rounds won.
+- **Match replays save without a message on the picture** after every match (recording a video by hand still says so).
+- **Look in a folder also looks in the folders inside it** (three levels down), for sets sorted into folders of their own.
+- **Shoulder buttons change tabs** (Controllers page, on by default): off, LB and RB no longer change tabs in the
+  launcher and the in-game menu, for sticks and cabinets with game buttons wired there. Q and E still do.
+- **The launcher rests** while a game runs and on the Controllers page, instead of drawing every frame (it took a third
+  of a GPU on Windows).
+- **Launcher**: the Settings page's search is at the top, Buttons comes right after Connected on the Controllers page,
+  and the long descriptions are a sentence or two. Fix: the fighting games' Slowdown could not be changed.
+- **68000**: a divide by zero takes the board's time, and ILLEGAL and privileged instructions in user mode take their
+  exceptions, as a real 68000 does.
+- **Fix: Android's Download covers** downloaded none ("Stopped: the answer was 0").
+- **Shaders in a build from source**: `make collection` builds librashader and puts it and the presets beside the
+  games, and the Display page's Shader says when a build has none.
 
 ## 2.4.0
 

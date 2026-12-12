@@ -259,7 +259,7 @@ in the Version list. Version rc7 is the one supported.
 3 MAX as an arcade set: Guile, Fei Long, Dee Jay, T. Hawk, Evil Ryu, Shin Akuma, Eagle, Maki, Yun and Ingrid join the
 fighters, with Balrog, Juli and Juni on the character screen, and their stages, story scenes and endings. It plays on its
 own board, strygo's CPS+, which the port has. Its kit makes `sfa3max.zip` from your own Alpha 3 sets and discs, as its
-page says. Show the launcher that zip; it is then in the Version list. Version rc1 is the one supported. The training
+page says. Show the launcher that zip; it is then in the Version list. Version rc2 is the one supported. The training
 mode, the Alternative modes and the menus' character lists have the new fighters; the colour editor has Alpha 3's own.
 
 ![Alpha 3 MAX's character screen](../../docs/screenshots/sfa3/max-select.png)

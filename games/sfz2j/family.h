@@ -362,7 +362,9 @@ inline constexpr Place kPlaceList[] = {
     {0xFF8068, 0xFF8068}, // a variable the code names so (3/3)
     {0xFF806A, 0xFF806A}, // a variable the code names so (3/3)
     {0xFF8071, 0xFF8071}, // a variable the code names so (3/3)
+    {0xFF8072, 0xFF8072}, // the coin words the board's start sets (src/sfa2.h) by hand
     {0xFF8076, 0xFF8076}, // a variable the code names so (6/6)
+    {0xFF807A, 0xFF807A}, // the coin words the board's start sets (src/sfa2.h) by hand
     {0xFF8080, 0xFF8080}, // a variable the code names so (10/10)
     {0xFF8085, 0xFF8085}, // a variable the code names so (4/4)
     {0xFF8087, 0xFF8087}, // a variable the code names so (6/6)
@@ -373,8 +375,10 @@ inline constexpr Place kPlaceList[] = {
     {0xFF8094, 0xFF8094}, // One frame less: the object bank, by hand
     {0xFF8095, 0xFF8095}, // One frame less: the flip noted, by hand
     {0xFF8096, 0xFF8096}, // a variable the code names so (9/9)
+    {0xFF8097, 0xFF8097}, // the coin mode and free play the board's start sets (src/sfa2.h) by hand
     {0xFF8098, 0xFF8098}, // a variable the code names so (17/17)
     {0xFF8099, 0xFF8099}, // a variable the code names so (9/9)
+    {0xFF809C, 0xFF809C}, // the coin mode and free play the board's start sets (src/sfa2.h) by hand
     {0xFF80A0, 0xFF80A0}, // a variable the code names so (9/10)
     {0xFF80A1, 0xFF80A1}, // a variable the code names so (14/14)
     {0xFF80A2, 0xFF80A2}, // a variable the code names so (10/10)
