@@ -1023,6 +1023,8 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"Game time", "Tempo de jogo"},
     {"Start timer", "Iniciar cronômetro"},
     {"Starts the speedrun timer from the time it shows (in real time, if Speedrun timer was off); this row again (Stop timer) stops it with its time kept. Also F4.", "Inicia o cronômetro de speedrun a partir do tempo que ele mostra (em tempo real, se Cronômetro de speedrun estava desligado); esta linha de novo (Parar cronômetro) o para, mantendo o tempo. Também F4."},
+    {"Timer", "Cronômetro"},
+    {"A stopwatch on the picture, for timing a run.", "Um cronômetro na imagem, para marcar o tempo de uma run."},
     {"Stop timer", "Parar cronômetro"},
     {"Stops the speedrun timer with its time kept on the picture.", "Para o cronômetro de speedrun, mantendo o tempo na imagem."},
     {"Reset timer", "Zerar cronômetro"},

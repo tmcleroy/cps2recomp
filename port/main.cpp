@@ -1034,19 +1034,20 @@ void RegisterPortFeatures() {
                                   "screen's 59.6). Fewer means this machine is not keeping up (run-ahead's frames, a heavy shader, "
                                   "a slow processor). The game's own slowdown is not counted here (the board's screen goes on at "
                                   "its rate); slow motion and fast forward are said at the bottom."});
-    // (speedrun_timer: Port::TimerStartStop, run_timer.h)
-    TheGame().features.push_back({"speedrun_timer", "Display", "Speedrun timer",
+    // (speedrun_timer: Port::TimerStartStop, run_timer.h; its own page under Display, off until chosen there)
+    TheGame().pages.push_back({"Speedrun timer", "Display", "A stopwatch on the picture, for timing a run."});
+    TheGame().features.push_back({"speedrun_timer", "Speedrun timer", "Timer",
                                   "A stopwatch at the top right of the picture, for timing a run: F4 (or Start timer below) "
                                   "starts and stops it, Shift+F4 (Reset timer) sets it back to 0:00.00. Real time: the clock on "
                                   "the wall, which goes on while the game is stopped, slowed or in this menu. Game time: the "
                                   "frames the game has run, at the board's 59.6 a second, so the same play gives the same time on "
                                   "any machine. It is in screenshots and recorded videos too, and changes nothing of the game.",
                                   0, {"Off", "Real time", "Game time"}});
-    TheGame().commands.push_back({"timer_start", "Display", "Start timer",
+    TheGame().commands.push_back({"timer_start", "Speedrun timer", "Start timer",
                                   "Starts the speedrun timer from the time it shows (in real time, if Speedrun timer was off); "
                                   "this row again (Stop timer) stops it with its time kept. Also F4.",
                                   nullptr});
-    TheGame().commands.push_back({"timer_reset", "Display", "Reset timer",
+    TheGame().commands.push_back({"timer_reset", "Speedrun timer", "Reset timer",
                                   "Stops the speedrun timer and sets it back to 0:00.00. Also Shift+F4.", nullptr});
     // (online play's readout, each player's own: Port::Shown)
     TheGame().features.push_back({"online_ping", "Online", "Ping",
