@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Online sets kept whole, with their score**: an online first-to set (FT3, FT5, FT10) is now one replay from its
+  first round to the last, instead of a file for each stretch of play, and its replay shows the set's score along the
+  top as online play does (names, FT5, the score as it stood at that moment). The Replays tab and the launcher's Tools
+  tab list it with the score it ended at ("FT5 5-3"). Casual play still keeps a file for each stretch of play, with its
+  score.
 - **Puzzle Fighter: Up drops the pair is off by default**, no longer on in Enhanced, and it never works in online play,
   where both players play the board's game.
 - **Four players in Alien vs. Predator** (a three-player game): the Board page's Players has "Four, one chute" and

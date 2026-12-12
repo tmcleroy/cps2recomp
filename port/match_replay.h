@@ -16,6 +16,8 @@
 // the picture to stop and play, the wheel a frame back and on.
 //
 // A match (Game::fighting says when a round is fought) begins with its first round and ends a while after its last;
+// online, a first-to set is kept whole instead (its quiet moments too, between its matches), ended once it is won, with
+// its score (port/first_to.h's, the matches won as it counted them), which the replay shows along the top as online play does;
 // offline, the frames are the port's own (Port::RunFrame), online the frames both sides have the real controls for
 // (Netplay), from the state the match starts with on both. A replay is of the build that made it: a state is only
 // this build's (the version and the state's version are kept, and another's is not played), and a hash of the game
@@ -55,6 +57,7 @@ struct MatchReplay {
     static constexpr uint32_t kTail = 240;      // ... and how many of them are kept
     static constexpr uint32_t kLeast = 600;     // a match of fewer fought frames is not kept (nor one with next to no input)
     static constexpr uint32_t kLongest = 60 * 60 * 40;
+    static constexpr uint32_t kLongestSet = 60 * 60 * 90; // (an online set is one file, until it is won: this long at most)
     static constexpr uint32_t kHashEvery = 300;
     static constexpr uint32_t kKeepEvery = 240; // (playing: a state kept this often, packed, to go back to from anywhere)
     static constexpr size_t kRingMost = 900, kRingMostBytes = size_t{160} << 20; // (... and every frame's, the last 15 s)
@@ -83,6 +86,7 @@ struct MatchReplay {
     Data made;
     uint32_t lastFought = 0;
     Pads lastHeld{};
+    int wonNow = -1; // (online: a match the set counted on the confirmed frame being kept, Port::MatchWon)
 
     // --- a replay being played ---
     bool playing = false;

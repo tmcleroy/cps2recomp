@@ -17,7 +17,7 @@
 namespace port {
 
 constexpr char kReplayMagic[4] = {'C', '2', 'R', 'P'};
-constexpr uint32_t kReplayFormat = 1;
+constexpr uint32_t kReplayFormat = 2; // (2: an online set's score; 1's are still listed)
 constexpr const char *kReplayExtension = ".c2r";
 constexpr size_t kReplayHeadMost = 65536; // (a head is never longer)
 
@@ -29,6 +29,28 @@ struct ReplayHead {
     bool online = false;
     std::vector<std::pair<std::string, int>> features;
     std::set<uint32_t> rounds; // the frames rounds began at
+    // Online, a fighting game's set (port/first_to.h) as the replay saw it: its first-to (0: Casual), the players'
+    // names, the score as the replay began, and the matches won in it (the frame the set counted each, and whose)
+    struct Set {
+        bool known = false;
+        int target = 0;
+        std::string names[2];
+        int from[2] = {0, 0};
+        std::vector<std::pair<uint32_t, int>> wins;
+        int Score(int side, uint32_t at) const { // (as it stood after `at` frames)
+            int score = from[side];
+            for (const auto &[frame, won] : wins) {
+                score += frame <= at && won == side;
+            }
+            return score;
+        }
+        int Final(int side) const {
+            return Score(side, UINT32_MAX);
+        }
+        std::string Format() const { // "FT5", or "Casual"
+            return target ? "FT" + std::to_string(target) : "Casual";
+        }
+    } set;
 };
 
 struct ReplayIn {
@@ -74,7 +96,8 @@ struct ReplayIn {
 inline bool ReadReplayHead(ReplayIn &in, ReplayHead &head, std::string &error) {
     char magic[4] = {};
     in.Raw(magic, 4);
-    if (!in.ok || memcmp(magic, kReplayMagic, 4) != 0 || in.U32() != kReplayFormat) {
+    const uint32_t format = in.ok && memcmp(magic, kReplayMagic, 4) == 0 ? in.U32() : 0;
+    if (!in.ok || format < 1 || format > kReplayFormat) {
         error = "Not a replay this version reads.";
         return false;
     }
@@ -97,6 +120,20 @@ inline bool ReadReplayHead(ReplayIn &in, ReplayHead &head, std::string &error) {
         std::string name = in.Text();
         head.features.push_back({std::move(name), static_cast<int>(in.U32())});
     }
+    if (format >= 2 && in.U32() != 0) {
+        ReplayHead::Set &set = head.set;
+        set.known = true;
+        set.target = static_cast<int>(in.U32());
+        set.names[0] = in.Text();
+        set.names[1] = in.Text();
+        set.from[0] = static_cast<int>(in.U32());
+        set.from[1] = static_cast<int>(in.U32());
+        const uint32_t wins = in.U32();
+        for (uint32_t n = 0; n < wins && in.ok && n < 1000; n++) {
+            const uint32_t frame = in.U32();
+            set.wins.push_back({frame, static_cast<int>(in.U32())});
+        }
+    }
     if (!in.ok) {
         error = "The replay's file is cut short.";
     }
@@ -110,7 +147,7 @@ inline std::string ReplayLength(uint32_t frames) { // "1:35"
     return text;
 }
 
-// "Dec 03 21:40  1:35  Online vs Ann  3 rounds"
+// "Dec 03 21:40  1:35  Online vs Ann  FT5 5-3  14 rounds"
 inline std::string ReplayTitle(const ReplayHead &head) {
     char stamp[32] = "";
     const std::time_t when = static_cast<std::time_t>(head.when);
@@ -118,7 +155,10 @@ inline std::string ReplayTitle(const ReplayHead &head) {
         std::strftime(stamp, sizeof(stamp), "%b %d %H:%M", local);
     }
     const size_t rounds = head.rounds.size();
-    return std::string(stamp) + "  " + ReplayLength(head.frames) + (head.label.empty() ? "" : "  " + head.label) +
+    const std::string score = head.set.known ? "  " + head.set.Format() + " " + std::to_string(head.set.Final(0)) + "-" +
+                                                    std::to_string(head.set.Final(1))
+                                              : "";
+    return std::string(stamp) + "  " + ReplayLength(head.frames) + (head.label.empty() ? "" : "  " + head.label) + score +
            (rounds ? "  " + std::to_string(rounds) + (rounds == 1 ? " round" : " rounds") : "");
 }
 

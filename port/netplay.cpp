@@ -2834,6 +2834,7 @@ void Netplay::Frame(Port &port, const uint16_t *controls, bool hold) {
             // at this confirmed frame)
             set.Restart();
             fprintf(stderr, "online: seats changed at frame %llu: the set starts again\n", static_cast<unsigned long long>(at));
+            port.MatchSetRestarted(); // (a replay of the set so far ends here)
         }
         if (settings.hosting && settings.spectators) {
             WatchInput &watch = watchInputs[at % kWatchFrames];

@@ -132,6 +132,7 @@ stop, a frame on or back, rewind, fast forward, slow motion, the round before or
 The mouse works it too: click the buttons, or drag along the timeline.
 **Take over either player** from any frame and play on against what the other did, and reset to that point as
 often as you like.
+An online first-to set is kept whole, as one replay, with the set's score along the top as it stood at each moment.
 The launcher's **Tools** tab lists them too: **Export** makes one into an MP4 video of the game alone, with none of the
 replay's controls or readouts in it.
 

@@ -405,6 +405,7 @@ struct Port {
     void MatchBegin(const std::vector<uint8_t> *from = nullptr); // (from: the state it begins with, online; else the game now)
     void MatchFrame(const uint16_t *pressed, bool fighting);     // (a frame of it: its controls, and the round's marks)
     bool MatchRanOut() const;
+    void MatchSetRestarted();
     void MatchEnd(bool keep = true);
     void MatchConfirmed(const ConfirmedFrame &f);
     void MatchBefore(uint16_t *pressed);

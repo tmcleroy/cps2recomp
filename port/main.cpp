@@ -2493,6 +2493,18 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     DrawHud(px, W, H, panels, hudParts, &onlineOpacity);
     if (hudParts & port::kHudText) {
         MatchBar(px, W, H); // (a match replay being watched: where it is, and its controls)
+        // (... and a replay of an online set: its score as it stood at this frame, as online play drew it)
+        if (matches.playing && matches.play.set.known && !net) {
+            const ReplayHead::Set &set = matches.play.set;
+            std::string names[2];
+            if (!FeatureOn("online_hide_names")) {
+                for (int side = 0; side < 2; ++side) {
+                    names[side] = SmallHudName(set.names[side]);
+                    if (names[side].empty()) names[side] = "Player " + std::to_string(side + 1);
+                }
+            }
+            DrawSetStrip(px, W, H, onlineOpacity, set.Score(0, matches.at), set.target, set.Score(1, matches.at), names, panels);
+        }
         if (!caption.empty()) {
             // (--keys T: a caption, for videos of features)
             const recomp::text::Canvas canvas{px, W, H};
@@ -2689,50 +2701,17 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         // (the score: a set's, or in Casual the games each side has won, in a fighting game: FirstTo::Counting)
         const bool strip = net->Set().Counting();
         if (strip) {
-            // Keep the score centred even when the players' names have different lengths.
-            constexpr float size = 1;
-            // Whole font dots stay sharp; the small letters keep the strip clear of the life bars.
-            auto smallText = [&](float x, const std::string &text, recomp::text::Color colour) {
-                colour.a = onlineOpacity.ink;
-                canvas.SmallText(std::floor(x), 1, size, colour, text.c_str());
-            };
-            const std::string left = std::to_string(net->Set().Score(0));
-            const std::string format = net->Set().Target() ? "FT" + std::to_string(net->Set().Target()) : "-";
-            const std::string right = std::to_string(net->Set().Score(1));
-            const float leftWidth = recomp::text::SmallTextWidth(left.c_str(), size);
-            const float formatWidth = recomp::text::SmallTextWidth(format.c_str(), size);
-            const float rightWidth = recomp::text::SmallTextWidth(right.c_str(), size);
-            const float centre = (W - formatWidth) / 2.0f;
-            const float leftAt = centre - 6 - leftWidth;
-            const float rightAt = centre + formatWidth + 6;
-            float stripLeft = leftAt, stripRight = rightAt + rightWidth;
             std::string names[2];
-            float nameX[2] = {};
             if (!teams && !hidden) {
                 for (int side = 0; side < 2; ++side) {
                     names[side] = SmallHudName(net->Name(side));
                     if (names[side].empty()) names[side] = "Player " + std::to_string(side + 1);
-                    const float space = side == 0 ? leftAt - 12 : W - rightAt - rightWidth - 12;
-                    names[side].resize(recomp::text::Bytes(names[side].data(), names[side].size(),
-                            static_cast<size_t>(std::max(0.0f, space) / recomp::text::kSmallCharWidth)));
-                    const float width = recomp::text::SmallTextWidth(names[side].c_str(), size);
-                    nameX[side] = side == 0 ? leftAt - 9 - width : rightAt + rightWidth + 9;
-                    stripLeft = std::min(stripLeft, nameX[side]);
-                    stripRight = std::max(stripRight, nameX[side] + width);
                 }
             }
-            const int x0 = std::max(0, static_cast<int>(std::floor(stripLeft)) - 3);
-            const int x1 = std::min(W, static_cast<int>(std::ceil(stripRight)) + 3);
+            const auto [x0, x1] = DrawSetStrip(px, W, H, onlineOpacity, net->Set().Score(0), net->Set().Target(), net->Set().Score(1),
+                                               names, panels);
             room[0] = x0;
             room[1] = W - x1;
-            canvas.Fill(x0, 0, x1 - x0, kNamesHeight, {20, 22, 30, onlineOpacity.panel});
-            smallText(leftAt, left, {0, 220, 220, 255});
-            smallText(centre, format, {255, 210, 80, 255});
-            smallText(rightAt, right, {0, 220, 220, 255});
-            for (int side = 0; side < 2; ++side) {
-                if (!names[side].empty()) smallText(nameX[side], names[side], {255, 255, 255, 255});
-            }
-            if (panels) panels->push_back({x0, 0, x1 - x0, kNamesHeight});
         }
         // (each side's names, where the score's strip hasn't them, and its win streak: one line a side along the top)
         for (int side = 0; side < 2 && !hidden; side++) {
@@ -4740,6 +4719,9 @@ void Port::MatchWon(int side) {
     }
     streak[side]++;
     streak[1 - side] = 0;
+    if (matches.recording) {
+        matches.wonNow = side; // (the replay being kept counts it on this confirmed frame: MatchConfirmed)
+    }
     if (net->Players() > 2) {
         fprintf(stderr, "online: %s team won the match (%d in a row)\n", side ? "right" : "left", streak[side]);
     } else {
