@@ -578,7 +578,9 @@ inline constexpr Place kPlaceList[] = {
     {0xFF805E, 0xFF805E}, // a variable the code names so (6/6)
     {0xFF8060, 0xFF8060}, // a variable the code names so (16/16)
     {0xFF8064, 0xFF8064}, // a variable the code names so (7/7)
+    {0xFF8072, 0xFF8072}, // the coin words the board's start sets (src/vsav.h) by hand
     {0xFF8076, 0xFF8076}, // a variable the code names so (7/7)
+    {0xFF807A, 0xFF807A}, // the coin words the board's start sets (src/vsav.h) by hand
     {0xFF8085, 0xFF8085}, // a variable the code names so (5/5)
     {0xFF8087, 0xFF8087}, // a variable the code names so (6/6)
     {0xFF808A, 0xFF808A}, // a variable the code names so (38/38)
@@ -586,8 +588,10 @@ inline constexpr Place kPlaceList[] = {
     {0xFF808D, 0xFF808D}, // a variable the code names so (16/16)
     {0xFF808F, 0xFF808F}, // a variable the code names so (42/42)
     {0xFF8090, 0xFF8090}, // a variable the code names so (114/114)
+    {0xFF8097, 0xFF8097}, // the coin mode the board's start keeps (src/vsav.h) by hand
     {0xFF8098, 0xFF8098}, // a variable the code names so (19/19)
     {0xFF8099, 0xFF8099}, // a variable the code names so (9/9)
+    {0xFF809C, 0xFF809C}, // the free play flag the board's start sets (src/vsav.h) by hand
     {0xFF80A0, 0xFF80A0}, // a variable the code names so (11/11)
     {0xFF80A1, 0xFF80A1}, // a variable the code names so (10/10)
     {0xFF80A2, 0xFF80A2}, // a variable the code names so (10/10)

@@ -39,7 +39,8 @@ namespace {
     constexpr uint32_t kHelpText = 0xFF0C94;        // word: the line of help shown (kNoHelp: none)
     constexpr uint16_t kNoHelp = 0xFFFF;
     constexpr uint32_t kLadderMark = 0xFF0C96;      // long: where a beaten opponent's mark goes
-    // What each player has on the screen: the character, the cursor's place (0-7), the handicap level (0-4)
+    // What each player has on the screen: the character, the cursor's place (0-7; 0x08-0x1A with X'), the handicap
+    // level (0-4)
     constexpr uint32_t kChosen[2] = {0xFF0C82, 0xFF0C86};
     constexpr uint32_t kCursor = 1, kHandicapChosen = 2;
     constexpr uint32_t kOrder = 0xFF0CA6;           // the ladder's order: a character a stage (match.cpp)
@@ -380,7 +381,7 @@ namespace {
             }
             SetRam32(task + 0x32, kChosen[n]);
         }
-        SetRam8(kChosen[n] + kCursor, Mem8(c, kPlaceOf + Ram8(kChosen[n])));
+        SetRam8(kChosen[n] + kCursor, Mem8(c, (XPrime() ? kXPrimePlaceOf : kPlaceOf) + Ram8(kChosen[n])));
         SetAct(c, character, Ram8(kPlaying) & (1 << n) ? kActChosen : kActWaiting);
         SetColours(c, character);
     }
@@ -519,6 +520,15 @@ namespace {
             }
             const uint16_t pressed = Pressed(character);
             kick = HiddenFor(n) ? pressed & kKicks : 0;
+            if (!(pressed & kButtons) && !kick && XPrime()) {
+                // X' moves the cursor its own way and has a row for the hidden characters. The game's routine, as X'
+                // changes it, moves the cursor.
+                c.d[2] = pressed;
+                c.a[4] = chosen;
+                c.a[6] = character;
+                Call(c, kXPrimeMoveCursor);
+                return;
+            }
             if (!(pressed & kButtons) && !kick) {
                 // The cursor moves, but not off the end of a row of four on to the other row
                 const int8_t move = static_cast<int8_t>(Code8(c, kCursorMoves + (pressed & kStick)));

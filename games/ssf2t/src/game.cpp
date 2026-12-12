@@ -13,6 +13,7 @@ namespace cps2recomp {
 
 void RegisterCoins(); // coins.cpp
 void CoinsFrame(Machine &machine);
+void CheatsFrame(Machine &machine); // cheats.cpp
 void CoinsBeforeFrame(Machine &machine);
 void RegisterCheats(); // cheats.cpp
 void RegisterTitle(); // title.cpp
@@ -88,6 +89,7 @@ void RegisterGame() {
         TitleFrame(machine);
         RowScrollFrame(machine);
         CoinsFrame(machine);
+        CheatsFrame(machine);
     };
     // (run-ahead: not in the modes, whose workings a save state does not wholly hold)
     TheGame().noRunAhead = [] { return modes::AttractMode() || modes::StageViewer() || BattleNoRunAhead() || ModelViewer(); };

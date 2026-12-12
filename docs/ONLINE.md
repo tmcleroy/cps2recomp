@@ -21,8 +21,10 @@ Each player needs the game and its ROM set. The launcher's **Online** page (in t
 - **Waiting room**: you first, saying whether the others see you (ready to play, once you have a name), then the other
   players whose Online page is open now, under their names. Choose a game and press
   **Invite** next to someone: your game starts and hosts a match, and they see the invitation on their Online page,
-  naming you and the game, with **Accept** and **Decline** (and **Add…** if they haven't that game's ROM set). Accept
-  starts their game and joins yours; your game's wait says if they declined. You're in the waiting room while your
+  naming you, the game and the match's set (a casual match, or a first-to-3, 5 or 10 set: your **Set format**), with
+  **Accept** and **Decline** (and **Add…** if they haven't that game's ROM set). Accept starts their game and joins
+  yours; your game's wait says if they declined. If you both press Invite on each other for the same game at about the
+  same moment, the second one's game joins the first one's match instead of hosting its own, so the two connect. You're in the waiting room while your
   Online page is open and you've set **Your name**, unless you switch off **Let others invite me**. An invitation never
   interrupts a game: it waits on the Online page. **Block** (on a player or an invitation) hides the two of you from
   each other; **Unblock all** undoes it. Nobody's address is shown, only names.
@@ -40,7 +42,8 @@ Each player needs the game and its ROM set. The launcher's **Online** page (in t
   into your game as it is and press Start to challenge you. Esc asks whether to stop hosting.
 
 All players and viewers need the **same version and build** of CPS-2 Recomp; the launcher shows its version at the
-top of the sidebar. This version uses protocol 16 (each player's run-ahead said for the network stats, and Casual's score). All playing
+top of the sidebar. This version uses protocol 30 (each player's Early frame said for the network stats, the host's spectators counted
+for the players, and widescreen only when everyone has it on). All playing
 machines and viewers need the same build even when two downloads display the same release number.
 A match on another version is greyed in Online matches, and a code for one says so. Your ROM sets can be different
 regions of the same game (`mvscj` against `mvsc`, say): the match is played as the host's region. That is best
@@ -239,9 +242,10 @@ build/mvsc/mvsc --rom rom/mvsc --join 127.0.0.1:7845 --net-service off   # (the 
 ```
 
 **Online > Network stats** puts the match's numbers at the top right, under the strip: the ping and its jitter (how far
-each packet's time there and back is from the usual, on average), each machine's players with its input delay and
-run-ahead (said in the hello, protocol 16), and the rollbacks of the last whole second: the most frames one went back,
-and how many.
+each packet's time there and back is from the usual, on average), each machine's players with its input delay,
+run-ahead and Early frame (said in the hello; ? until known), with **1F LESS** on or off in the games with One frame
+less (each player's own), and the rollbacks of the last whole second: the most frames one went back, and how many.
+When anyone is watching, **N SPECTATORS** shows at the top right for the players, Network stats or not.
 
 ## How it connects
 
@@ -274,8 +278,9 @@ and how many.
   (the Display page, the shader, the custom soundtrack). There's no zoom online: both see the whole picture, as the
   board shows it. The match takes the host's board settings
   (difficulty, timer, rounds, the Marvel games' game speed and turbo...) and the host's features that change play (free
-  play, the slowdown, widescreen, hidden characters, the stage chosen on the menu's Stage page...), for the match
-  only: the other player's own are left as they are. The host chooses them before hosting (the launcher's pages, or the in-game menu before choosing Host); during
+  play, the slowdown, hidden characters, the stage chosen on the menu's Stage page...), for the match
+  only (widescreen only when every player has it on: otherwise the match is 4:3, and the chat says so at the start; a
+  match of more than two machines is 4:3): the other player's own are left as they are. The host chooses them before hosting (the launcher's pages, or the in-game menu before choosing Host); during
   the match the in-game menu shows them as the match has them and doesn't change them.
 - **Four players** (the tag-team games: X-Men vs. Street Fighter, Marvel Super Heroes vs. Street Fighter, Marvel vs.
   Capcom): with **Tag team** at **2 vs 2** on the host (Alternative modes), a match is four people, on two, three or

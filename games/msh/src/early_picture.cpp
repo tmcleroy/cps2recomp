@@ -100,13 +100,15 @@ void RegisterEarlyPicture() {
     }
     Machine::objectBankShown = BankShown;
     AddWatch(family::kEarlyFrameWork, "EarlyFrameWork", FrameWork);
-    // (online and in match replays the host's for both: the kept values are the game's memory)
+    // (each player's own, online and in match replays: the game's memory is the same at the end of the interrupt, and
+    // the video's registers it sets sooner are left out of the state two machines compare: Game::pictureOnlyRegisters)
+    TheGame().pictureOnlyRegisters = true;
     TheGame().features.push_back({"one_frame_less", kInputLatencyPage, "One frame less (experimental)",
                                   "The game holds each frame's picture back a frame before the board shows it. On, "
                                   "it is shown at once: a frame (16.8 ms) less input lag, and the game plays "
                                   "exactly the same. What the game draws straight into the board's video memory or "
                                   "palette (some stage animations, a floor, a glow) is shown when the board shows "
-                                  "it, so it can be a frame apart from the rest. Online, the host's for both.",
+                                  "it, so it can be a frame apart from the rest. Online, each player's own.",
                                   kFeatureOwn});
 }
 

@@ -184,6 +184,7 @@ inline constexpr Entry kSpanish[] = {
     {"waiting {} min", "esperando {} min"},
     {". Version {}", ". Versión {}"},
     {". Ping ~{} ms", ". Ping ~{} ms"},
+    {"Ping ~{} ms", "Ping ~{} ms"},
     {" (you have {}): both need the same version to play.", "(tienes {}): ambos necesitan la misma versión para jugar."},
     {". Add your {} {} to join.", ". Añade tu {} {} para unirte."},
     {"Add…", "Añadir…"},
@@ -211,6 +212,9 @@ inline constexpr Entry kSpanish[] = {
     {"IN A MATCH", "EN UNA PARTIDA"},
     {"INVITATIONS", "INVITACIONES"},
     {"{} invites you to {}", "{} te invita a {}"},
+    {"{} invites you to {} of {}", "{} te invita a {} de {}"},
+    {"a casual match", "una partida casual"},
+    {"a first-to-{} set", "una serie a {} victorias"},
     {"Your version of {} hasn't {}: update to play it.", "Tu versión de {} no tiene {}: actualiza para jugarlo."},
     {"Accept starts the game and joins their match.", "Aceptar inicia el juego y te une a su partida."},
     {"Add your {} {} to accept.", "Añade tu {} {} para aceptar."},
@@ -690,6 +694,7 @@ inline constexpr Entry kSpanish[] = {
     {"For every game", "Para todos los juegos"},
     {"Everything on this page is shared by all {} games. A game's own settings are in the THIS GAME ONLY box beside it in the Library, and in its in-game menu.", "Todo lo de esta página es común a los {} juegos. Los ajustes propios de un juego están en el recuadro SOLO ESTE JUEGO a su lado en la Biblioteca, y en su menú del juego."},
     {"Training, cheats, stages, the modes and every other option are in the game's own menu while playing (Esc, or the menu button on a gamepad), and what you change there is kept for this game.", "Entrenamiento, trucos, escenarios, los modos y todas las demás opciones están en el menú del propio juego mientras juegas (Esc, o el botón de menú del mando), y lo que cambies allí se guarda para este juego."},
+    {"Series: {}", "Serie: {}"},
 };
 
 } // namespace recomp::i18n

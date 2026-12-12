@@ -48,6 +48,13 @@ run by one object, the manager, always at FF4978 (FF009A holds its address).
 - **The boss's clock**: the seconds on the panel (BCD word, manager +7C, FF49F4), made by 1603EA, which each boss's code
   calls every frame or two while it is fought (found by its countdown on the panel, every 64 frames). The port watches
   the call: a boss is fought while it was made in the last 8 frames.
+- **The enemies' hit boxes**: the shots are a ring of objects from the one FF000C points at (each a point, +8 across
+  and +C up), which 36210 tests against a ship's box. The bodies are boxes in a grid in the video memory (900000: a
+  word for each 32 x 32 square, links from 900202), cleared each frame at 31CD4 and filled by 119898; 1199FA tests a
+  ship's place against its square's boxes, and 11EE58 counts one only when its object's byte +8 has bits 6 and 1 (the
+  few enemies that hurt on touch, drawn as boxes; the rest, which a ship flies through, are drawn as a dot at the box's
+  middle, the ships' own left out). Checked by drawing both from RAM dumps over pictures of the
+  ladder movie (stage 1's boss's orbs, the bullets' heads).
 
 ## What the port adds
 
@@ -55,7 +62,7 @@ Free play (the coin mode read as free play's), straight to the title (the board'
 as the show begins), start at stage (160180), the cheats (invincibility by skipping the hit at 11EE2E and 11EE76;
 infinite ships kept at two while a ship is in play), the Board page (difficulty and ships put in their copies before
 every frame, the continue answered at 162772), and the shoot-'em-up modes of the toolkit's `shmup/` (training mode and
-its aids, the ship's true hit box, score attack, caravan, boss rush, stage viewer, attract mode).
+its aids, the hit boxes, score attack, caravan, boss rush, stage viewer, attract mode).
 
 ## Checks (2026-12-10)
 
@@ -74,7 +81,7 @@ its aids, the ship's true hit box, score attack, caravan, boss rush, stage viewe
 ## Not done yet
 
 - The stage viewer still draws the panel: its scroll screen is not found yet (`viewLayers` is the default, every one).
-- The enemies' bodies and shots as hit boxes (only the ships' are drawn), the music's names (songs.txt), the side
+- The music's names (songs.txt), the side
   art's pictures, `video_writes` for the native video, a versus movie for two players, `check-blocks`, `check-sound`.
 - Nobody has played it by hand: not the controls' feel, not the modes in a window (headless runs only), not the sound
   (never listened to), not online play between two machines.

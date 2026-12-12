@@ -89,6 +89,24 @@ constexpr uint32_t kShipX = 0x12, kShipY = 0x16, kShipHitFlag = 0x52;
 constexpr int kShipBoxLeft = 3, kShipBoxUp = 4, kShipBoxWidth = 6, kShipBoxHeight = 8;
 constexpr uint32_t kShotHit = 0x11EE2E, kBodyHit = 0x11EE76, kBodyHitDone = 0x11EE7C;
 
+// --- the enemies' shots and bodies ---
+
+// The enemies' shots: a ring of objects (each's word +0 the next's place) from the one FF000C points at, back to it.
+// Each shot is a point: +8 word across, +C word up. 36210 hits a ship whose box holds the point.
+constexpr uint32_t kShots = 0xFF000C, kShotX = 0x08, kShotY = 0x0C;
+// The bodies: a grid in the video memory (900000), cleared each frame (31CD4 calls 11983C) and filled as the objects
+// run (119898). 900000 holds 16 x 16 words, one for each 32 x 32 square of places (word (y & 1E0) + (x & 1E0) / 16):
+// each the first of the square's links (FFFF: none). Each link, at 900202 + its word, is a word giving its box's offset
+// from 900202 and a word giving the next link's (negative: the last). A box: +0 long the object, +4 word across, +6 word
+// up, +8 width, +A height. 1199FA tests a ship's place against the boxes in its square, and 11EE58 counts a box as a
+// body that hits when its object's byte +8 has bits 6 and 1 set. The others are the ships' own and the enemies a
+// ship flies through (most of them: 20 the ground's, 60 the others; 10 the ships').
+constexpr uint32_t kGrid = 0x900000, kGridLinks = 0x900202;
+constexpr int kGridSquares = 256;
+constexpr uint32_t kBoxObject = 0x00, kBoxX = 0x04, kBoxY = 0x06, kBoxWidth = 0x08, kBoxHeight = 0x0A;
+constexpr uint32_t kObjectFlags = 0x08;
+constexpr uint8_t kObjectHurts = 0x42;
+
 // --- the stages ---
 
 // The stage (word, FF0BA2: 0-5). A game's start puts it at 0 (160126 clears it, then 160180 calls 14C464 with D0 = 0,

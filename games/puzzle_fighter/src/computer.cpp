@@ -135,7 +135,7 @@ namespace {
                 return;
             }
         }
-        if (FeatureOn("hard_drop")) {
+        if (HardDropOn()) {
             // ("Up drops the pair", not the game's: where it would push the pair down it drops it at once, as a
             // person can; SteerPair's HardDrop takes the push of the stick up at the next frame)
             SetRam16(player + kPad, kStickUpBit);

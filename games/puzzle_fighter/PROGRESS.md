@@ -97,7 +97,7 @@ the parent set. The other regions (`spf2tu` USA 960620, `spf2xj` Japan 960531, `
   - **Crash gems** in every pair, or none; **A diamond next**; **Pairs fall** as at the round's start
     throughout, or slowly; **Empty my field**. The first three are lines in `MakeNextPair` and
     `SetFallSpeed`.
-- **Up drops the pair** (`hard_drop`, Game page; on in Enhanced; `steer.cpp`, HardDrop in SteerPair): a
+- **Up drops the pair** (`hard_drop`, Game page; off unless chosen, never online; `steer.cpp`, HardDrop in SteerPair): a
   person's push of the stick up takes the pair down to what is under it and gives it a rest in its last
   frame, so the game's own landing follows in the same frame. Checked headless with a movie that only
   presses up (the pairs stack in the entry column); not played by hand.

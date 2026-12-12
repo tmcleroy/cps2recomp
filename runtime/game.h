@@ -64,6 +64,9 @@ enum : unsigned {
     // Set on the launcher: the in-game menu shows it and can only put it back to its first choice (off). For a
     // monitor's resolution, where a mode the monitor cannot take, chosen while playing, could harm it
     kFeatureLauncherOnly = 1024,
+    // Off on both machines in online play, whatever page it is on (port/netplay.cpp: Shared), and so in the match's
+    // record and its replay: a help the board never had that would make the match unfair (Puzzle Fighter's up drop)
+    kFeatureNotOnline = 2048,
 };
 
 // The category of a game's Advanced options: rare, narrow ones (a fix for one game's own board fault, say), set once on
@@ -116,6 +119,12 @@ struct Game {
     void (*beforeFrame)(Machine &machine) = nullptr; // with the players' input set, before the game runs a frame
     void (*frame)(Machine &machine) = nullptr;       // after every frame the game ran
     void (*state)(Archive &ar) = nullptr;            // the game sources' own state, for save states
+    // Work RAM that only the picture uses (inclusive ranges, FFxxxx, in order): values the game keeps for the video's registers,
+    // which an option that shows the picture sooner changes (One frame less: each game's src/early_picture.cpp) and the
+    // game never reads for its play. Port::StateHash leaves them out, so two machines
+    // whose pictures are set apart (online, a match replay) still agree on the game
+    std::vector<std::pair<uint32_t, uint32_t>> pictureOnlyRam;
+    bool pictureOnlyRegisters = false; // (... and the CPS-A's registers left out too: such an option sets them sooner)
     // For a game whose sources can ask for a wider picture (video.h, Video::wide): how many columns the
     // widest will have with the player's choices as they are, so that the window starts in its shape
     int (*widestPicture)() = nullptr;
@@ -186,6 +195,12 @@ struct Game {
     std::vector<Song> songs;
 };
 Game &TheGame();
+// Tiles of the game sources' own: a function given the graphics just as they are read (16 x 16 tiles of 128 bytes,
+// video/video.cpp), before anything draws from them, to add tiles after them or change some. Set from a static
+// initializer of the game's sources (the graphics are read before RegisterGame); the port calls AdjustGraphics.
+using GraphicsFn = void (*)(std::vector<uint8_t> &graphics);
+bool SetGraphicsAdjust(GraphicsFn fn);
+void AdjustGraphics(std::vector<uint8_t> &graphics);
 // The patched set played ("" for the game's own or another region's; docs/TOOLKIT.md): said before RegisterGame, so that
 // the game's sources can offer what the patch adds
 const std::string &PatchedSet();
@@ -228,6 +243,11 @@ int FeatureSetting(const char *name);
 // input display, frame data and its meter, hit boxes) work then too, as the Replay viewer page's switches say
 void SetWatching(bool on);
 bool Watching();
+// The menu's Free play is the board's own (game.cfg's board_free_play, issue #712): the port writes it in the board's
+// settings memory or DIP switches, and a change in the game's test menu comes back to the menu. A game's sources then
+// take free play out when it is off, whatever the operator's coin mode had (else they leave the operator's alone)
+void SetBoardKeepsFreePlay(bool on);
+bool BoardKeepsFreePlay();
 // The game's sources mark features of theirs as training aids (kFeatureTraining), by name
 void TrainingAids(std::initializer_list<const char *> names);
 // ... and as their own (kFeatureOwn), by name

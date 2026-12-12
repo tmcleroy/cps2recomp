@@ -14,6 +14,7 @@ namespace cps2recomp {
 
 void RegisterCoins(); // coins.cpp
 void CoinsFrame(Machine &machine);
+void CheatsFrame(Machine &machine); // cheats.cpp
 void CoinsState(Archive &ar);
 void RegisterCheats(); // cheats.cpp
 void RegisterTitle(); // title.cpp
@@ -72,6 +73,7 @@ void RegisterGame() {
         ModelFrame(machine);
         TitleFrame(machine);
         CoinsFrame(machine);
+        CheatsFrame(machine);
     };
     // (what the sources keep between frames, with save states and run-ahead's frames taken back)
     TheGame().state = [](Archive &ar) {

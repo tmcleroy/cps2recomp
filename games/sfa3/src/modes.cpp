@@ -163,11 +163,12 @@ void RegisterModes() {
     AddHook(HookAt(At(0x0090B8)), "StageTaken", StageTaken);
     AddHook(HookAt(At(0x003AB2)), "FightTune", FightTune);
     // (Alpha 3 MAX takes the tune from a table of its own, F9180, and comes back at F918E, the same place one on: new
-    // code, the interpreter's. The place is not written where tools/recomp.py looks for hooks, which would translate the
-    // game's own program there, blank ROM)
+    // code, the interpreter's. Since rc2 it goes first to B9A650, which takes the tune of fight 0x29 from another table
+    // and comes back at B9A66C, the same place again, and sends the rest to F9180. The places are not written where
+    // tools/recomp.py looks for hooks, which would translate the game's own program there, blank ROM)
     if (MaxSet()) {
-        const uint32_t at = 0x0F9180 + 0x0E;
-        AddHook(at, "FightTune", FightTune);
+        AddHook(0x0F9180 + 0x0E, "FightTune", FightTune);
+        AddHook(0xB9A650 + 0x1C, "FightTune", FightTune);
     }
 }
 

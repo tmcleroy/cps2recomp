@@ -74,8 +74,10 @@ namespace {
             SetRam8(kFreePlay, 1);
             return;
         }
-        // (off: the game's own, from the coin mode, as its coin set-up has it)
-        const uint8_t own = Ram8(kCoinMode) >= kCoinModeFreePlay ? 1 : 0;
+        // (off: the game's own, from the coin mode as its coin set-up has it; where the menu's Free play is the board's coin
+        // mode (game.cfg's board_free_play) it is the menu's alone: the coin mode in memory may still say free play from
+        // before the menu's choice, until the board is reset)
+        const uint8_t own = !BoardKeepsFreePlay() && Ram8(kCoinMode) >= kCoinModeFreePlay ? 1 : 0;
         if ((Ram8(kFreePlay) != 0) != (own != 0)) {
             SetRam8(kFreePlay, own);
         }

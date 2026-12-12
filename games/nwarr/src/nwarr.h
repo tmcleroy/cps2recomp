@@ -33,6 +33,16 @@ enum : uint16_t { kBootLast = 0x10, kShowTitle = family::kShowTitle, kShowTitleS
 // to start with 1 to continue (stepped through, eighteen in all).
 constexpr uint32_t kCredits = At(0xFF81B2);
 
+// Free play, in the sets whose test menu has it (a coin mode, the System page's first option, after the eighteen of
+// credits: Vampire Hunter's Japanese set, vhuntj; the others have none). The board's start reads the settings record
+// and keeps the coin mode in kCoinMode (the menu's choice times two: 24 free play, 00 one coin a credit) and the
+// record's byte 0x26, which the test menu sets with free play, in kFreePlay. The code that takes a credit as Start is
+// pressed (021450 on) takes none while kFreePlay is set. Set alone, kFreePlay is the whole of free play: the screens say
+// FREE PLAY. Found by RAM dumps with the test menu's choice saved, and --watch-writes.
+// (vhuntj's own addresses, as found there: the sets without free play never use them)
+constexpr uint32_t kCoinMode = 0xFF8235, kFreePlay = 0xFF81F8;
+constexpr uint8_t kCoinFreePlay = 0x24;
+
 // The round's clock: seconds left, a BCD byte (99 at a round's start, 00876C; a second off at 0087AC, sbcd), and the
 // frames left of the second (FF8E15, counted down at 008798 and set again from FF8E17, which the timer speed sets).
 // Found with --watch through a fight (a second every 42 frames at the board's own speed).

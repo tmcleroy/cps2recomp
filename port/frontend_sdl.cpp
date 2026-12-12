@@ -152,9 +152,12 @@ namespace {
     // The camera's zoom (zoom.h) is the left stick's click held and a shoulder pressed: left for player 1, right for
     // player 2, the right stick's click for both fighters at once; the d-pad (or the stick) moves the camera. While the
     // click is held (and is not the game's), the shoulders and the directions are not the game's. On the keyboard,
-    // Left Shift held, Q, E and W, and the arrows.
+    // Left Shift held, Q, E and W, and the arrows. All of those only while Display -> Zoom shortcuts is on.
+    bool ZoomShortcutsOn() {
+        return Zoom::Possible() && FeatureOn("zoom_shortcuts");
+    }
     bool ZoomHeld(SDL_Gamepad *gp) {
-        return Zoom::Possible() && gp && !ButtonBound(SDL_GAMEPAD_BUTTON_LEFT_STICK) && SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_LEFT_STICK);
+        return ZoomShortcutsOn() && gp && !ButtonBound(SDL_GAMEPAD_BUTTON_LEFT_STICK) && SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_LEFT_STICK);
     }
     bool Shoulder(int button) {
         return button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER;
@@ -164,7 +167,7 @@ namespace {
                button == SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
     }
     bool KeyZoomHeld(const bool *keys) {
-        return Zoom::Possible() && keys[SDL_SCANCODE_LSHIFT] && !KeyBound(SDL_SCANCODE_LSHIFT);
+        return ZoomShortcutsOn() && keys[SDL_SCANCODE_LSHIFT] && !KeyBound(SDL_SCANCODE_LSHIFT);
     }
 
     uint16_t ReadGamepad(SDL_Gamepad *gp, int player) {
@@ -594,8 +597,8 @@ int RunWindowed(Port &port) {
     // (where the menu's picture was last shown, in the window's pixels, for the mouse: recomp-common/menu_sdl.h)
     recomp::sdl::MenuPlace menuPlace;
     recomp::sdl::MenuPlace gamePlace; // (and the game's picture, for a match replay's bar)
-    // (with a zoom to work, the left stick's click opens the menu when it is let go, unless a shoulder was pressed
-    // while it was held: then it was the zoom's)
+    // (with the zoom's shortcuts on, the left stick's click opens the menu when it is let go, unless a shoulder was
+    // pressed while it was held: then it was the zoom's)
     bool stickWaiting = false;
     auto syncGamepads = [&] {
         if (controllers.SetEnabled(!FeatureOn("keyboard_only"))) {
@@ -992,7 +995,7 @@ int RunWindowed(Port &port) {
                     stickWaiting = false;
                 } else if (ButtonBound(static_cast<SDL_GamepadButton>(ev.gbutton.button))) {
                     // (a button the player has given to the game does only that)
-                } else if (ev.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_STICK && Zoom::Possible() && !port.menu.IsOpen()) {
+                } else if (ev.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_STICK && ZoomShortcutsOn() && !port.menu.IsOpen()) {
                     stickWaiting = true;
                 } else if (recomp::sdl::MenuButton(static_cast<SDL_GamepadButton>(ev.gbutton.button))) {
                     toggleMenu();

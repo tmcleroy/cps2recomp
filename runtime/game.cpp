@@ -29,6 +29,22 @@ Game &TheGame() {
 }
 
 namespace {
+    GraphicsFn &GraphicsAdjust() {
+        static GraphicsFn fn = nullptr;
+        return fn;
+    }
+} // namespace
+bool SetGraphicsAdjust(GraphicsFn fn) {
+    GraphicsAdjust() = fn;
+    return true;
+}
+void AdjustGraphics(std::vector<uint8_t> &graphics) {
+    if (GraphicsAdjust()) {
+        GraphicsAdjust()(graphics);
+    }
+}
+
+namespace {
     uint8_t *g_ram = nullptr;
     uint8_t *g_videoRam = nullptr;
 } // namespace
@@ -260,6 +276,16 @@ void SetWatching(bool on) {
 }
 bool Watching() {
     return g_watching;
+}
+
+namespace {
+    bool g_boardKeepsFreePlay = false;
+}
+void SetBoardKeepsFreePlay(bool on) {
+    g_boardKeepsFreePlay = on;
+}
+bool BoardKeepsFreePlay() {
+    return g_boardKeepsFreePlay;
 }
 
 void TrainingAids(std::initializer_list<const char *> names) {

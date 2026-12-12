@@ -126,7 +126,7 @@ public:
     static constexpr int kDefaultPort = 7845;
     // The packets' layout (2: the host's state sent at the start); two copies must have the same to play, and the
     // lobby shows only matches of this one (the launcher asks with it too)
-    static constexpr int kProtocol = 29; // (3: the version said in the hello and to the service; 4: the welcome's flags;
+    static constexpr int kProtocol = 30; // (3: the version said in the hello and to the service; 4: the welcome's flags;
                                         // 5: the welcome's program words, so two regions' sets play together;
                                         // 6: each player's name in the hello and the welcome, and the chat;
                                         // 7: two players at each machine, as the welcome says, and each one's controls;
@@ -155,7 +155,10 @@ public:
                                         // 27: a CPS-2's timing as a board's is measured: not with the timing before;
                                         // 28: Straight to the title from the board's reset run at once on each
                                         // machine, the match begun at the title: Port::OnlineSkipIntro;
-                                        // 29: the set's score in the welcome with the game's own rounds won)
+                                        // 29: the set's score in the welcome with the game's own rounds won;
+                                        // 30: each machine's Early frame, One frame less and widescreen in the
+                                        // hello, its Early frame and One frame less in the start; the host's
+                                        // spectators counted in its controls)
     static constexpr int kMostSeats = 2;    // players at one machine
     static constexpr int kMostMachines = 4; // machines in a match: the host's, and up to three joining
     static constexpr int kMostAhead = 8;    // frames run on guessed controls at most
@@ -187,6 +190,10 @@ public:
         bool forward = true;
         int delay = kDefaultDelay;
         int runAhead = 0; // (this machine's run-ahead, as the others' network readout shows it: its own)
+        bool earlyFrame = false; // (... and its Early frame)
+        bool oneFrameLess = false; // (... and its One frame less, in the games that have it)
+        int widescreen = 0;      // (this machine's widescreen setting, 0 off: the match is widescreen only when all have it on)
+        std::string set;         // (hosting: the match's set, as the Set format's choice says it, "Casual", "FT3"...: for an invitation)
         std::string service = Service(); // (--net-service URL; "off": none, the host's address only)
         std::string renewCode, renewSecret; // (hosting again after a player left: the code they know, kept)
         bool listed = false;  // (--net-list) the match in the lobby: on the Online card's list of open matches
@@ -242,6 +249,11 @@ public:
     const std::string &Invitation() const {
         return invitation;
     }
+    // (hosting, --net-invite) the invited player had invited this one to the same game at about the same moment: the
+    // code of their match, which this side joins instead of hosting its own (Port::Tick); "" otherwise
+    const std::string &Crossed() const {
+        return crossed;
+    }
     bool Arcade() const {
         return settings.hosting && settings.arcade;
     }
@@ -270,6 +282,23 @@ public:
     // ... and a machine's run-ahead, as it said as the match began (-1: not known)
     int AheadOf(int machine) const {
         return machine >= 0 && machine < kMostMachines ? aheads[machine] : -1;
+    }
+    // ... and whether it has Early frame on, as it said as the match began (-1: not known)
+    int EarlyOf(int machine) const {
+        return machine >= 0 && machine < kMostMachines ? earlies[machine] : -1;
+    }
+    // ... and its One frame less (each player's own: port/netplay.cpp's Shared), -1: not known
+    int OneLessOf(int machine) const {
+        return machine >= 0 && machine < kMostMachines ? lesses[machine] : -1;
+    }
+    // The spectators watching the match: the host's own count, or as the host last said it
+    int SpectatorCount() const {
+        return settings.hosting ? static_cast<int>(viewers.size()) : spectatorsSaid;
+    }
+    // Whether widescreen was turned off for the match because another player has it off (each must have it on for
+    // the match to be widescreen: it changes where the fighters can go in some games)
+    bool WidescreenOff() const {
+        return widescreenOff;
     }
     // How steady the packets' time there and back is (ms: how far each differs from the usual, on average; the most of
     // any machine this one plays with); and the rollbacks of the last whole second: how many, and the most frames one
@@ -478,6 +507,7 @@ private:
     uint64_t codeAt = 0; // (hosting: when the code was had, for how often it is asked about: Introduce)
     std::string secret;
     std::string invitation; // (hosting, --net-invite) what the service said came of it: Invitation()
+    std::string crossed;    // (... "crossed": the code of the invited player's match to join instead: Crossed())
     std::vector<NetAddress> candidates; // (joining: the host's addresses; hosting: those of each who joined by the code)
     std::vector<std::string> told;      // (hosting: the addresses of those, as the service said them)
     // (hosting: the service's numbers for those who joined by the code, and when each was first said, or that it came
@@ -532,6 +562,10 @@ private:
     int delay = kDefaultDelay;
     std::array<int, kMostMachines> delays{}; // (each machine's input delay: DelayOf)
     std::array<int, kMostMachines> aheads{}; // (each machine's run-ahead: AheadOf)
+    std::array<int, kMostMachines> earlies{}; // (... and its Early frame: EarlyOf)
+    std::array<int, kMostMachines> lesses{};  // (... and its One frame less: OneLessOf)
+    int spectatorsSaid = 0;     // (joining: the host's spectators, as its controls last said: SpectatorCount)
+    bool widescreenOff = false; // (hosting: widescreen off for the match, a joining machine having it off: WidescreenOff)
     uint64_t rollbackSecond = 0;              // (Rollbacks: the second counted, its rollbacks and their most frames,
     int rollbackCount = 0, rollbackMost = 0;  //  and the last whole second's)
     int rollbackLastCount = 0, rollbackLastMost = 0;
@@ -552,6 +586,8 @@ private:
         uint32_t ticket = 0;
         int delay = kDefaultDelay; // (its input delay, as its hello said)
         int runAhead = -1;         // (... and its run-ahead)
+        int early = -1;            // (... and its Early frame)
+        int oneLess = -1;          // (... and its One frame less)
         uint64_t lastHeard = 0, greeted = 0;
         uint32_t chunksHad = 0;  // (hosting: the pieces of the state it has)
         int setTarget = 0;

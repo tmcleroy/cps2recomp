@@ -16,7 +16,7 @@ OUT = os.path.join(ROOT, "docs", "VERSIONS.md")
 
 HEAD = """# Regions and patches
 
-Every ROM set CPS-2 Recomp plays: %(sets)d of Capcom's and %(patches)d patched ones, and %(mods)d mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: %(sets)d of Capcom's, %(community)d community game%(plural)s, %(patches)d patched ones, and %(mods)d mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -49,8 +49,9 @@ regions: they run on the same program, and play as the board plays in that regio
 PATCHES = """
 ## Patches
 
-All of these are by Steve Gordon (strygo), from [arcadepatches.com](https://arcadepatches.com/). Get the kit from the patch's page
-and make the set from your own ROM set, as its readme says. Then show the launcher the zip it makes, with the original
+Steve Gordon (strygo) made most of these, at [arcadepatches.com](https://arcadepatches.com/). The Patch column links
+to each patch's page. Get the kit or the patch files from that page, and make the set from your own ROM set as the
+patch's readme says. Then show the launcher the zip it makes, with the original
 game's zip beside it. Only the version in the table works: an earlier or later one has other files.
 """
 
@@ -88,8 +89,8 @@ def region(rom_name):
 
 def about(path, comment):
     """A patched set's description and what it is made from, out of its file's opening comment"""
-    text = re.search(r"by Steve Gordon \(strygo\): (.*?)\. (?:A patch|The player makes)", comment)
-    source = re.search(r"their own (.*?)(?:,? whose | \(Street|;)", comment)
+    text = re.search(r"by [^:]+: (.*?)\. (?:A patch|The player makes)", comment)
+    source = re.search(r"their own (.*?)(?:,? whose | \(Street|;|\. )", comment)
     if not text or not source:
         sys.exit("versions.py: %s: its opening comment does not say what it is and what it is made from" % path)
     what = text.group(1)
@@ -117,7 +118,7 @@ def page():
         name = series(base)
         return (name == "Other games", name, one(games[base], "name"), base != game)
 
-    regions, patches, mods, sets = {}, {}, [], set()
+    regions, patches, mods, sets, community = {}, {}, [], set(), set()
     for game in sorted(games, key=order):
         keys = games[game]
         group = series(one(keys, "version_of") or game)
@@ -129,15 +130,16 @@ def page():
         if one(keys, "extra_set"):
             own += ", with `%s`" % one(keys, "extra_set").split()[0]
         others = [[part.strip() for part in other.split("|")] for other in keys.get("other_set", [])]
-        sets.update([one(keys, "rom_set")] + [o[0] for o in others])
+        # (a community game, Arcade Atavism's Final Fight remake, is not one of Capcom's sets)
+        (community if one(keys, "mod_author") else sets).update([one(keys, "rom_set")] + [o[0] for o in others])
         regions.setdefault(group, []).append([link, own, ", ".join("`%s` (%s)" % (o[0], region(o[1])) for o in others) or "–"])
         for path in sorted(glob.glob(os.path.join(ROOT, "games", game, "patched", "*.cfg"))):
             patch, comment = read(path)
             what, made = about(path, comment)
-            version = re.search(r"\brc\d+\b", one(patch, "rom_name"))
+            version = re.search(r"\b(?:rc|v)\d+\b", one(patch, "rom_name"))
             patches.setdefault(group, []).append(["[%s](%s)" % (one(patch, "name"), one(patch, "mod_url")), "`%s`" % one(patch, "rom_set"),
                                                   version.group(0) if version else "–", what, made])
-    count = {"sets": len(sets), "mods": len(mods), "patches": sum(len(rows) for rows in patches.values())}
+    count = {"sets": len(sets), "community": len(community), "plural": "" if len(community) == 1 else "s", "mods": len(mods), "patches": sum(len(rows) for rows in patches.values())}
     text = HEAD % count + REGIONS
     for group, rows in regions.items():
         text += "\n### %s\n\n" % group + table(["Game", "Made from", "Also plays"], rows)

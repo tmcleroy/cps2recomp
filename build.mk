@@ -124,6 +124,7 @@ configure:
 
 port: gen configure
 	@ninja -C $(B) $(GAME)
+	@sh $(CR)/tools/shaders_beside.sh $(B)
 	@if [ -z "$(NO_ROM)" ] && { [ ! -f $(PROGRAM).z80 ] || { [ -n "$(EXTRA_SET)" ] && [ ! -f $(PROGRAM).extra ]; }; }; then \
 		$(PORT) --rom "$(ROM)" --dump-program $(PROGRAM) && $(MAKE) --no-print-directory port; fi
 

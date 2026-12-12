@@ -4,6 +4,7 @@
 // Night Warriors: cheats (optional features: the launcher's Features page and the in-game menu switch them). Made-up
 // play needs them to go up the ladder to its end ('make explore', game.cfg's explore features). As Pocket Fighter's.
 #include "nwarr.h"
+#include "alternative.h"
 #include "session.h"
 
 namespace cps2recomp {
@@ -91,6 +92,23 @@ namespace {
     }
 } // namespace
 
+// After every frame: the gauges kept full (in a round only: the records hold other things outside one)
+void CheatsFrame(Machine &) {
+    if (!modes::RoundFought()) {
+        return;
+    }
+    static const char *const kFullGauge[2] = {"full_gauge", "full_gauge_2"};
+    for (int n = 0; n < 2; n++) {
+        if (!FeatureOn(kFullGauge[n]) || Ram8(Player(n) + family::kInFight) != family::kInFightValue) {
+            continue;
+        }
+        SetRam8(Player(n) + family::kGaugeBar, family::kGaugeBarFull);
+        if (family::kGaugeStocks) {
+            SetRam8(Player(n) + family::kGaugeStocks, family::kGaugeStocksFull);
+        }
+    }
+}
+
 void RegisterCheats() {
     for (const Site &site : kSites) {
         if (site.address) {
@@ -109,6 +127,8 @@ void RegisterCheats() {
     game.features.push_back({"no_damage", "Cheats", "No damage", "Player 1's health does not go down."});
     game.features.push_back({"no_damage_2", "Cheats", "No damage, player 2", "Player 2's health does not go down (the opponent's, in a one-player game)."});
     game.features.push_back({"one_hit", "Cheats", "One-hit knockouts", "Player 2 (the opponent, in a one-player game) goes down with the first hit."});
+    game.features.push_back({"full_gauge", "Cheats", "Full gauge", "Player 1's special gauge is always full."});
+    game.features.push_back({"full_gauge_2", "Cheats", "Full gauge, player 2", "Player 2's special gauge is always full."});
     game.features.push_back({"infinite_time", "Cheats", "Infinite time", "The round's clock stands still."});
 }
 

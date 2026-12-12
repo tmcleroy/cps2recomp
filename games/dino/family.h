@@ -15,6 +15,9 @@ struct Place {
 };
 inline constexpr std::array<Place, 0> kPlaces = {};
 
+// Whether the fourth player (src/four.cpp) is offered: its places are this release's
+inline constexpr bool kFour = true;
+
 // The count at FF8035 (src/dino.h, kShow) as the board's start is over: the title is drawn, about frame 312
 inline constexpr uint8_t kShowTitle = 0x50;
 

@@ -65,6 +65,15 @@ constexpr uint32_t kSoundQueue = At(0xFF0E0E), kSoundQueueEnd = At(0xFF1E0E);
 constexpr uint32_t kAttractFight = At(0xFF1E2A);
 // Coins paid for and not yet used
 constexpr uint32_t kCredits = At(0xFF8076);
+// The game's own free play, one of the operator's coin modes (the test menu's settings page, its system page, the first
+// option; 12 free play). The board's start (0019D6 on) reads the settings record into kCoinMode; for free play it sets
+// kFreePlay and the two coin words (the coins a credit take, 0101 for one coin a credit), which the code that lets a
+// player in tests in place of the credits. Set alone, kFreePlay is the whole of free play: the title says FREE PLAY.
+// Found by RAM dumps with the mode written in the settings memory, and --watch-writes.
+constexpr uint32_t kCoinMode = At(0xFF8097), kFreePlay = At(0xFF809C);
+constexpr uint32_t kCoinsPerCredit1 = At(0xFF8072), kCoinsPerCredit2 = At(0xFF807A); // (words)
+constexpr uint8_t kCoinFreePlay = 0x12;
+constexpr uint16_t kFreePlayCoins = 0x0101;
 // The round's clock: seconds left (99 at most), and the part of a second
 constexpr uint32_t kClock = At(0xFF8109);
 constexpr uint8_t kClockFull = 99;

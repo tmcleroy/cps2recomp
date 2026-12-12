@@ -186,7 +186,11 @@ def build(check, roms):
     # (a file is named as MAME names it in that set, where game.cfg's name is another: the port finds a file by its CRC,
     # and a ROM manager should not rename a set's files that MAME reads)
     # (several files of a set may have one CRC: a name of the CRC's not taken already)
+    # (not a patched set's, which MAME does not have: its config names its files as its release does, and the list as it
+    # is would keep the names of an earlier release)
     for name, one in found.items():
+        if one["author"]:
+            continue
         named = {}
         for attrs in listed.get(name, {}).get("roms", []):
             named.setdefault(attrs["crc"], []).append(attrs["name"])
@@ -223,7 +227,9 @@ def build(check, roms):
         if parent:
             head += ' cloneof="%s" romof="%s"' % (esc(parent), esc(parent))
         lines.append(head + ">")
-        lines.append("\t\t<description>%s</description>" % esc(machine.get("description") or one["description"]))
+        # (a patched set's from its config, as its release names it)
+        description = one["description"] if one["author"] else machine.get("description") or one["description"]
+        lines.append("\t\t<description>%s</description>" % esc(description))
         year = machine.get("year", "")
         maker = machine.get("manufacturer") or one["author"]
         if year:

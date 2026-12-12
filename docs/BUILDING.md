@@ -55,6 +55,8 @@ the build tells you which one is missing or different.
 | [1941: Counter Attack](../games/1941/README.md) | `1941` | `1941u` (USA 900227) |
 | [19XX](../games/x19xx/README.md) | `x19xx` | `19xxu` (USA 951207) |
 | [1944: The Loop Master](../games/1944/README.md) | `1944` | `1944u` (USA 000620) |
+| [Armored Warriors](../games/armwar/README.md) | `armwar` | `armwar` (Europe 941024) |
+| [Final Fight Anniversary Edition](../games/ffightae/README.md) | `ffightae` | `ffightae_cps2` (made by its installer) |
 | [Cadillacs and Dinosaurs (Japan)](../games/dinoj/README.md) | `dinoj` | `dinoj` (Japan 930201) |
 | [The Punisher (Japan)](../games/punisherj/README.md) | `punisherj` | `punisherj` (Japan 930422) |
 | [Ghouls'n Ghosts (Japan)](../games/daimakair/README.md) | `daimakair` | `daimakair` (Japan, the resale version) |
@@ -84,6 +86,8 @@ while working on it.
 The Display page's shaders need librashader and the presets in the app: `brew install rustup && rustup default
 stable` once, and `tools/librashader.sh` (which the app bundles and `tools/release/macos.sh` run) builds
 librashader from its source into `build/deps/librashader/` and copies the presets beside it, the first time only.
+`make collection` runs it too and puts the library and the presets beside the games in `build/collection/` (on
+every system; `NO_SHADERS=1` leaves them out). Without them the Display page's Shader says so.
 Without Rust a quick bundle has no shaders (and says so); the release needs them. To try a preset from a build
 folder, put `librashader.dylib` beside the game and run it with `--shader FILE.slangp`.
 
@@ -100,7 +104,7 @@ CMAKE_PREFIX_PATH=$HOME/sdl3 make GAME=sfa2
 
 Then the same targets as on macOS (not the app bundles). For the shaders, Rust (rustup.rs; the release image has
 it) and `tools/librashader.sh`, which makes `librashader.so` and the presets in `build/deps/librashader-linux-<processor>/`:
-put both beside the game.
+`make collection` puts both beside the games; for a single game's build, put them beside it yourself.
 
 ## Windows
 
@@ -108,7 +112,8 @@ Built by cross-compiling with MinGW-w64 on Linux (`tools/release/windows.sh`), o
 `mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,python,sdl3,zlib}` and the same targets. Microsoft's compiler has not
 been tried. For the shaders, `rustup target add x86_64-pc-windows-gnu` and `tools/librashader.sh --windows`
 (`tools/release/windows.sh` runs it), which makes `librashader.dll` and the presets in
-`build/deps/librashader-windows-x64/`: put both beside the game.
+`build/deps/librashader-windows-x64/`: `make collection` puts both beside the games; for a single game's build, put
+them beside it yourself.
 
 ## The checks
 
