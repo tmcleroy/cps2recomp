@@ -38,6 +38,7 @@ no name for yet by number.
 - [Super Puzzle Fighter II Turbo](#super-puzzle-fighter-ii-turbo) (24)
 - [Super Street Fighter II](#super-street-fighter-ii) (41)
 - [Super Street Fighter II Turbo](#super-street-fighter-ii-turbo) (42)
+- [The King of Dragons](#the-king-of-dragons) (29)
 - [The Punisher](#the-punisher) (22)
 - [Vampire Hunter 2](#vampire-hunter-2) (61)
 - [Vampire Savior](#vampire-savior) (78)
@@ -847,6 +848,40 @@ The same songs as [Street Fighter Alpha 2](#street-fighter-alpha-2).
 | `ranking` | `3A` | Score ranking (played once) |
 | `ryu_ending` | `23` | Ryu's ending |
 | `staff_roll` | `3C` | Staff roll |
+
+## The King of Dragons
+
+| File name | Number | What it is |
+|---|---|---|
+| `title_opening` | `17` | Title (Opening) (played once) |
+| `title` | `18` | Title |
+| `story` | `1D` | Story |
+| `characters` | `1F` | The Characters |
+| `player_select` | `0C` | Player Select |
+| `stage_start` | `1C` | Stage Start (played once) |
+| `stage_1` | `0B` | Stages 1 and 16 |
+| `stage_2` | `02` | Stages 2 and 9 |
+| `stage_3` | `03` | Stages 3, 6 and 13 |
+| `stage_4` | `04` | Stages 4 and 14 |
+| `stage_5` | `09` | Stages 5 and 11 |
+| `stage_7` | `00` | Stages 7, 10 and 15 |
+| `stage_8` | `01` | Stages 8 and 12 |
+| `boss` | `06` | Boss |
+| `boss_beaten` | `15` | Boss Beaten (played once) |
+| `stage_clear` | `13` | Stage Clear (played once) |
+| `theme_0d` | `0D` | Theme 0D |
+| `theme_05` | `05` | Theme 05 |
+| `theme_07` | `07` | Theme 07 |
+| `theme_08` | `08` | Theme 08 |
+| `theme_0a` | `0A` | Theme 0A |
+| `theme_0e` | `0E` | Theme 0E |
+| `theme_0f` | `0F` | Theme 0F |
+| `theme_10` | `10` | Theme 10 |
+| `theme_11` | `11` | Theme 11 |
+| `theme_12` | `12` | Theme 12 |
+| `theme_14` | `14` | Theme 14 |
+| `theme_16` | `16` | Theme 16 |
+| `theme_19` | `19` | Theme 19 |
 
 ## The Punisher
 

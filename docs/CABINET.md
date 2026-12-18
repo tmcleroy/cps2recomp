@@ -113,6 +113,7 @@ the in-game menu.
 | Super Street Fighter II | `ssf2` |
 | Super Street Fighter II Turbo | `ssf2t` |
 | Super Street Fighter II Turbo USA | `ssf2tur1` |
+| The King of Dragons | `kod` |
 | The Punisher | `punisher` |
 | The Punisher Japan | `punisherj` |
 | Vampire Hunter 2 | `vhunt2` |

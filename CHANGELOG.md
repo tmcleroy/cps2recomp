@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The King of Dragons** (early; `games/kod`, set `kod`, World 910805, and `kodj`, Japan 910805): Capcom's 1991
+  fantasy beat-'em-up on the classic CPS-1, for up to three players at one machine or online, or four with the port's own
+  fourth player (the Board page's Players: its panel among four of 12 columns, the title's four chutes), with the Elf,
+  the Wizard, the Fighter, the Cleric and the Dwarf. Free play (the board's own), straight to the title, a start at any of the
+  sixteen stages, cheats (infinite health, lives and time), score attack, attract mode (all of it, or only the title,
+  the demonstrations, the story and the characters, or the ranking), a stage viewer for every stage, the custom
+  soundtrack, the ranking kept from one play to the next and the board's DIP switches on the Board page.
 - **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
   stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
   for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends
