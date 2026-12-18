@@ -1104,7 +1104,9 @@ int RunWindowed(Port &port) {
                 } else if (port.menu.IsOpen()) {
                     break;
                 } else if (ev.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK) {
-                    if (port.net) {
+                    if (!RightStickShortcut()) {
+                        // (the player's choice: the click does nothing)
+                    } else if (port.net) {
                         chatOpen(!port.typing);
                     } else {
                         port.Key('p');

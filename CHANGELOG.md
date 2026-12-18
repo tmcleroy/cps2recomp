@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Right stick click** (the launcher's Controllers page): a click of a gamepad's right stick pauses the game, or opens
+  the chat online, which a click by accident did too. Set to Nothing, it does neither. As it was unless changed.
 - **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
   stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
   for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends

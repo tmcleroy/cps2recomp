@@ -151,7 +151,7 @@ namespace {
         if (feature.flags & kFeatureNotOnline) {
             return Share::Off; // (never in a match: runtime/game.h)
         }
-        if (name == "keyboard_only" || name == "run_ahead" || name == "early_frame" || name == "one_frame_less" || name == "rewind" || name == "rewind_countdown" || name == "practice_point") return Share::Own; // (this machine's input devices; its picture)
+        if (name == "keyboard_only" || name == "right_stick_click" || name == "run_ahead" || name == "early_frame" || name == "one_frame_less" || name == "rewind" || name == "rewind_countdown" || name == "practice_point") return Share::Own; // (this machine's input devices; its picture)
         if (name == "custom_colours") {
             return Share::Off; // (custom colours: each player's own library, which the other side has not)
         }

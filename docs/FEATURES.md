@@ -143,6 +143,10 @@ For JoyToKey or another controller-to-keyboard mapper, turn on **Game → Keyboa
 keys and ignores native gamepad buttons, sticks and shortcuts, including right-stick chat. Online it is your machine's
 own, as set before the match. Turn it off to use your gamepad bindings again.
 
+The right stick's click, when no game button is set to it, pauses the game, or opens the chat online. The launcher's
+Controllers page has **Right stick click** (`right_stick_click`) to make it do nothing, for a click by accident; the
+zoom's shortcut with it and a hotkey given to it still work.
+
 A controller SDL doesn't know as a gamepad (an arcade panel that isn't an XInput one, issue #213) is given its
 mapping by a `gamecontrollerdb.txt` in [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)'s form:
 beside the programs, in the launcher's folder, or (the game only) in the game's own. The launcher and the game read it

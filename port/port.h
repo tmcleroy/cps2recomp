@@ -715,6 +715,12 @@ std::filesystem::path LauncherFolder();
 void StartOnAndroid();
 #endif
 
+// Whether a click of a gamepad's right stick pauses the game, or opens the chat online (the Controllers page's
+// right_stick_click: 1, nothing); no gamepad is heard with Keyboard only
+inline bool RightStickShortcut() {
+    return !cps2recomp::FeatureOn("keyboard_only") && cps2recomp::FeatureValue("right_stick_click") == 0;
+}
+
 // The Display page's choices (the port's display_* and window_size features): how the picture is fitted to
 // the window, and how many times the board's lines the window opens
 Scaling DisplayScaling();

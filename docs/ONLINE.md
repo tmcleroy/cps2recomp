@@ -333,7 +333,7 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   names and streak on one line, clear of the life bars and a game's second bars (Hide names, on the Online page, hides
   them and the streaks).
 - **Chat**: press T on the keyboard, a gamepad's right stick click, or the touch screen's Chat button, type a line and
-  press Enter (Esc, or the click again, puts it away). The Steam Deck and phones show their own on-screen keyboard.
+  press Enter (Esc, or the click again, puts it away; the launcher's Controllers page can turn the click off). The Steam Deck and phones show their own on-screen keyboard.
   The last few lines show at the bottom left for a few seconds, and under them how to chat (as a match begins) and
   how to send or put away the line you're typing. Chat goes straight from one game to the other, as the
   controls do (through the host's to the others, with more machines): nothing of it passes through our service. While you type, the keyboard is the chat's, so a keyboard
