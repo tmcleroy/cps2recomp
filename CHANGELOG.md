@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Capcom Sports Club: soccer co-op's switching, simpler**: a pass by one player hands its receiver to the other
+  the moment it is kicked, and Switch (the fourth button) takes the teammate nearest the ball; the defending
+  auto-switch is gone. By Chanh Allaux.
 - **Arcade sticks: the lever on the Controls pages**: a stick in its PC or analog mode sends its lever as the left
   stick, and in 2.7.0 neither the in-game menu's new Controls tab nor the launcher's Controllers page heard it pushed
   for Up, Down, Left or Right, so the directions "wouldn't set". Pushed the way the direction goes, the lever now ends

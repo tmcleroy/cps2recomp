@@ -42,9 +42,11 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   a third panel on the mode select (the 2P VS panel again, labelled "CO-OP", palettes 0x14-0x17 of its own), played as
   1P PLAY (the tournament) with player 2 on player 1's team. The port says which of team 0's characters each player
   controls (+02), in place of the game's switching for team 0: the one with the ball plays as usual, the other moves,
-  volleys (B1) and switches (the fourth button: the teammate in the direction held, a 90-degree cone, else the one
-  nearest the ball). A CPU teammate who gets the ball (a pass, a loose ball) goes to the other player than the one who last had it (the passer keeps his own); the keeper holding it, to the
-  player nearer him. Kickoffs: the first of each match alternates (player 1 first), after a goal the player who did not
+  volleys (B1) and switches (the fourth button: the teammate nearest the ball, never the other player's, the ball's
+  holder or the keeper, nor the one he is on, the next nearest then; nothing while he has the ball). A pass by a player
+  gives its receiver to the other player as it is kicked, so he runs onto it (the passer keeps his own). A CPU teammate
+  who gets the ball otherwise (a loose ball, an interception) goes to the other player than the one who last had it;
+  the keeper holding it, to the player nearer him. Nothing switches by itself while defending: the Switch button does. Kickoffs: the first of each match alternates (player 1 first), after a goal the player who did not
   last have the ball; the kicker on field player 4, the other player on 3 (the kickoff's pass goes to him). A pass (ground or lob) to the other player is aimed as it is kicked: at its own speed (kept),
   straight at where the receiver will be as it gets there (his place, and his run of the last frame that many frames on,
   as far as 2 seconds); on its way it turns after that point at most a degree a frame and 15 in all (then straight on),
@@ -57,10 +59,9 @@ are named in [src/csclub.h](src/csclub.h), which the sources use.
   top right prompt's object takes it, `004C86`, and the co-op match was left for 2P VS's team select; `001EA2`'s join,
   hooked at first, is not the way it goes). A new game ends co-op left over from the one before, with every sport
   (`002700`: with All three, a 1P game after a co-op one kept it). All in integers (online).
-  Defending (the CPU's team holding the ball): a CPU teammate within 32 pixels of the ball for 1.5 seconds (90 frames)
-  is taken by the player whose character is farther from the ball (not one on the keeper, nor in a kickoff's wait):
-  `TakeNearBall`. In the idle test matches no CPU teammate stayed that close that long (they tackle or move off), so it
-  was checked with a test build at 80 pixels and 20 frames: four takes, each by the farther player.
+  (Until 2026-12, a CPU teammate within 32 pixels of the ball for 1.5 seconds while defending was taken by the player
+  farther from the ball, and Switch went to the teammate in the direction held, a 90-degree cone: both gone for the two
+  simple rules above, the pass's relay and Switch's nearest to the ball. Save states: CSC3.)
   The team select's cursor (and the tournament's bracket, the same pieces in its blue) reads "CO-OP" in co-op, not
   "1P": its top-left piece (tile `5406`, 2 x 1, palette 0x0E: the tab, "1P" in pen 1 on a box of pen 0, rows 3-12)
   and the frame's top edge right of it (`5408`) copied by the port as the graphics load (tiles `FA80`-`FA82`, bank 0):

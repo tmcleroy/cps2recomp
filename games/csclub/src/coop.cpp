@@ -7,15 +7,13 @@
 // game's switching for team 0:
 //
 // - The one with the ball plays as usual. The other moves, volleys (B1) and switches (the fourth button): to the
-//   teammate in the direction held (a 90-degree cone, the nearest), or with none there or none held the one nearest the
-//   ball; never the ball's holder, the other player's, or the keeper. Defending or with the ball loose, both play fully
-//   and both switch; nothing switches by itself.
-// - A CPU teammate who gets the ball (a pass to him, or a loose ball) is taken by the other player, not the one who
-// last
-//   had it (he keeps his own; the other's goes to the CPU); the keeper holding it, by the player nearer him, who goes
-//   back to his own as the keeper lets it go.
-// - Defending (the CPU's team holding the ball): a CPU teammate within 32 pixels of the ball for 1.5 seconds is taken
-//   by a player, the one whose character is farther from the ball (not one on the keeper, nor during a kickoff's wait).
+//   teammate nearest the ball, never the ball's holder, the other player's, the keeper, nor the one he is on (the next
+//   nearest then); nothing while he has the ball. Defending or with the ball loose, both play fully and both switch;
+//   nothing switches by itself.
+// - A pass by a player: its receiver is the other player's from the kick on (he runs onto it; the passer keeps his
+//   own, the other's goes to the CPU).
+// - A CPU teammate who gets the ball otherwise (a loose ball, an interception) is taken by the other player, not the one
+//   who last had it; the keeper holding it, by the player nearer him, who goes back to his own as the keeper lets it go.
 // - Kickoffs: the first of each match alternates, player 1 first; after a goal, the player who did not last have the
 //   ball kicks off (from field player 4), and the other receives its pass (on 3).
 // - A pass (ground or lob) to the other player is aimed as it is kicked: at its own speed, straight at where the
@@ -66,15 +64,11 @@ namespace {
         int32_t homingSpeed = 0;  // the pass's speed as it was kicked (kept: the ground's friction does not slow it)
         int32_t lastX[kTeamSize] = {}, lastY[kTeamSize] = {}; // team 0's places the frame before (their runs)
         int8_t tryAgainUp = 0; // player 1's TRY AGAIN seen this frame or the last
-        int16_t nearBall[kTeamSize] = {}; // defending: frames each CPU teammate has been near the ball
         uint8_t heldBack[kPlayers] = {};  // B2 and B3 held but held back last frame (ControlsCopy)
     } g_mem;
 
-    // (defending: near the ball, in 1/256 pixels, and how long till a player takes him)
-    constexpr int64_t kNearBall = 32 * 256;
     // (the fourth button, a player's Switch: the port's bit for it)
     constexpr uint16_t kSwitchButton = kKick1;
-    constexpr int16_t kNearFrames = 90;
     constexpr int32_t kMostTurn = 1000, kMostTurned = 15000; // thousandths of a degree
     constexpr int16_t kMostHoming = 180;                     // 3 seconds
     // cos and sin of 1 degree, as 16.16
@@ -187,36 +181,10 @@ namespace {
         return best;
     }
 
-    // The fourth button: the teammate in the direction held (a 90-degree cone from the player's character, the
-    // nearest), else the one nearest the ball
+    // The fourth button: the teammate nearest the ball (never the other player's, the ball's holder or the keeper, and
+    // not the one he is on: the next nearest then)
     void Switch(int p) {
-        const int now = g_mem.human[p];
-        const uint8_t stick = Ram8(p == 0 ? kControlsP1 : kControlsP2) & 0x0F;
-        const int64_t sx = ((stick & kStickRight) ? 1 : 0) - ((stick & kStickLeft) ? 1 : 0);
-        const int64_t sy = ((stick & kStickDown) ? 1 : 0) - ((stick & kStickUp) ? 1 : 0);
-        int pick = kNone;
-        if ((sx != 0 || sy != 0) && now != kNone) {
-            int64_t bestDistance = 0;
-            for (int i = 1; i < kTeamSize; i++) {
-                if (i == now || !FieldFree(i, p)) {
-                    continue;
-                }
-                const int64_t dx = (PosX(Char(i)) - PosX(Char(now))) >> 8, dy = (PosY(Char(i)) - PosY(Char(now))) >> 8;
-                // (within 45 degrees of the stick: the angle's cosine at least 1/sqrt(2))
-                const int64_t dot = dx * sx + dy * sy;
-                if (dot <= 0 || 2 * dot * dot < (dx * dx + dy * dy) * (sx * sx + sy * sy)) {
-                    continue;
-                }
-                const int64_t d = dx * dx + dy * dy;
-                if (pick == kNone || d < bestDistance) {
-                    pick = i;
-                    bestDistance = d;
-                }
-            }
-        }
-        if (pick == kNone) {
-            pick = NearestFree(kBall, p, now);
-        }
+        const int pick = NearestFree(kBall, p, g_mem.human[p]);
         if (pick != kNone) {
             g_mem.human[p] = static_cast<int8_t>(pick);
         }
@@ -261,36 +229,6 @@ namespace {
                 g_mem.human[other] = static_cast<int8_t>(holder);
                 g_mem.lastHolder = static_cast<int8_t>(other);
             }
-        }
-    }
-
-    // Defending: a CPU teammate near the ball long enough taken by the player whose character is farther from it
-    void TakeNearBall() {
-        const uint32_t owner = 0xFF0000u | (Ram16(kBall + kBallOwner) & 0xFFFF);
-        const bool defending = BallState() == kBallHeldState && Ram8(kBall + kBallHeld) != 0 && owner >= kTeam1 &&
-                               owner < kTeam1 + kTeamSize * kCharSize;
-        for (int i = 0; i < kTeamSize; i++) {
-            const bool cpu = i >= 1 && i != g_mem.human[0] && i != g_mem.human[1] && Ram8(Char(i) + kChrActive) != 0;
-            const bool near = defending && cpu && g_mem.kicker == kNone && Ram16(kMatchMode) != kModeKickoffWait &&
-                              Distance2(Char(i), kBall) <= kNearBall * kNearBall; // (not in the CPU's kickoff's wait)
-            g_mem.nearBall[i] = near ? static_cast<int16_t>(g_mem.nearBall[i] + 1) : 0;
-            if (g_mem.nearBall[i] < kNearFrames) {
-                continue;
-            }
-            int p = kNone;
-            for (int q = 0; q < kPlayers; q++) {
-                if (g_mem.keeperBy == q) {
-                    continue;
-                }
-                if (p == kNone || g_mem.human[q] == kNone ||
-                    (g_mem.human[p] != kNone && Distance2(Char(g_mem.human[q]), kBall) > Distance2(Char(g_mem.human[p]), kBall))) {
-                    p = q;
-                }
-            }
-            if (p != kNone) {
-                g_mem.human[p] = static_cast<int8_t>(i);
-            }
-            g_mem.nearBall[i] = 0;
         }
     }
 
@@ -406,9 +344,11 @@ namespace {
         const int to = CharIndex(Ram16(kBall + kBallOwner));
         const int passer = g_mem.lastHolder;
         // (a kickoff's pass is the game's: it reaches player 3 as play begins, the receiver frozen till then)
-        if (to == kNone || to == 0 || g_mem.human[1 - passer] != to || Ram16(kMatchMode) != kModePlay) {
+        if (to == kNone || to == 0 || to == g_mem.human[passer] || Ram16(kMatchMode) != kModePlay) {
             return;
         }
+        // The receiver is the other player's from the kick on, to run onto it (his own goes to the CPU)
+        g_mem.human[1 - passer] = static_cast<int8_t>(to);
         g_mem.homing = true;
         g_mem.target = static_cast<int8_t>(to);
         g_mem.passer = static_cast<int8_t>(passer);
@@ -882,7 +822,6 @@ void CoopFrame() {
     }
     Kickoff();
     Possession();
-    TakeNearBall();
     Magnet();
     const int holder = Team0Holder();
     for (int p = 0; p < kPlayers; p++) {
@@ -897,7 +836,7 @@ void CoopFrame() {
 }
 
 void CoopState(Archive &ar) {
-    ar.Mark(0x43534332); // CSC2 (the buttons held back kept since CSCO)
+    ar.Mark(0x43534333); // CSC3 (no defending count since CSC2; the buttons held back kept since CSCO)
     ar.Pod(g_mem);
 }
 
