@@ -112,6 +112,8 @@ sooner). The shoot-'em-ups have their own Slowdown row, the same choice with Non
     place (about N - 3). In about 85 seconds of 60 fps arcade footage of the stage the jump isn't seen.
   - Not known: how many lines after a write the board shows it. Four is taken because it leaves every split where it was.
     Moving the interrupt alone put a stray row in X-Men vs. Street Fighter's demo.
+  - What else it changes: a counter written in lines 258-261 now waits for the next frame. Marvel Super Heroes' demo turns
+    its split off at line 260 as a scene ends, so the ground stays one frame longer there. Whether a board does is not known.
 
 What the port's own code does in place of the game's (the readable rewrites, `runtime/lift.h`) takes the time its
 original takes without the board's waits; and a rewrite that calls into the game's code runs it to the end at once.
