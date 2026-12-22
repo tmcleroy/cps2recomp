@@ -5,6 +5,10 @@
 - **Super Turbo, Cammy's stage**: the lower background no longer jumps sideways for a frame now and then. A CPS-2's
   mid-screen interrupts come four lines earlier, as its video chip has them (docs/TIMING.md). Online, both players need this
   version.
+- **CPS+ 2.0 soundtracks** (by strygo, arcadepatches.com): put a game's `.cpk` packs in `soundtracks/` beside `settings.ini`, then
+  choose the recording and its volume on the Sound page. The board still plays the effects.
+- **The QSound games are quieter, as the board is**: their sound came out about 6 dB too loud. A custom soundtrack is louder
+  beside the effects than it was: `volume` in `soundtrack.ini` turns it down.
 - **Battle Circuit** (early; `games/batcir`, set `batcir`, Europe 970319), by TimeLincoln: Capcom's 1997 beat-'em-up for up
   to four players at one machine or online (four on one chute in Enhanced), with Cyber Blue, Captain Silver, Yellow Iris,
   Alien Green and Pink Ostrich. Free play (the board's own, kept in its settings memory), straight to the title, cheats

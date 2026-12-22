@@ -151,8 +151,10 @@ void QSound::Step(int16_t out[2]) {
             const int place = std::clamp<int>(static_cast<int>(m_pan[n]) - kPanBase, 0, 32);
             sum += voiceOut[n] * kPan.left[ch == 0 ? place : 32 - place];
         }
+        // The DSP's output stage: the saturated sum (voice x pan, 0x4000 = all of a voice) back to 16 bits, rounded
+        // to the nearest step (MAME: qsound_hle_device::state_normal_update, (output + 0x2000) & ~0x3fff, >> 14)
         sum = std::clamp<int32_t>(sum, -0x1FFFFFFF, 0x1FFFFFFF);
-        out[ch] = static_cast<int16_t>(std::clamp<int32_t>((sum + 0x1000) >> 13, -0x7FFF, 0x7FFF));
+        out[ch] = static_cast<int16_t>(std::clamp<int32_t>((sum + 0x2000) >> 14, -0x7FFF, 0x7FFF));
     }
 
     if (++m_counter > 5) {

@@ -41,4 +41,12 @@ the menu, slow motion, a save state and run-ahead leave it where the game is (a 
 while the game is held). The game plays exactly the same with
 or without it.
 
+## CPS+ soundtrack packs
+
+A CPS+ 2.0 pack (`.cpk`, made by the kits at [arcadepatches.com](https://arcadepatches.com/cps-plus-audio/)) is a whole
+soundtrack for a game in one file. Put it in the `soundtracks` folder beside the game's `settings.ini`, or in your custom
+soundtrack folder, and start the game: the in-game menu's Sound tab then has **CPS+ soundtrack** (Original, or one of the
+packs for that game) and **Pack volume**. Your custom soundtrack plays while **Original** is chosen. Packs are off
+during online play. A save state doesn't change which soundtrack is chosen.
+
 No music is included, and this project can't help you get any: use files you made from discs you own.

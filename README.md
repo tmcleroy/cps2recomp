@@ -232,6 +232,9 @@ Linux, the Steam Deck and Windows can play each other.
 - **Run-ahead** (Auto picks as many frames as this machine can afford, never past the game's own lag) **Early frame** (experimental: a press starts the next frame at once: about 6 ms less lag) and, in the fighting games (not the Slam Masters ones), **One frame less** (experimental: the picture the game holds back a frame shown at once: 16 ms less lag, the game the same; [how it is measured](docs/LATENCY.md)), the board's operator settings, free play, rapid fire, and straight to the title at start-up.
 - **Your high scores kept**: the ranking stays from one play to the next (the board forgets it at power off).
 - **A custom soundtrack**: your own music files in place of the board's music ([how](docs/SOUNDTRACK.md)).
+- **CPS+ 2.0 soundtracks**. Put the `.cpk` files in `soundtracks/` beside `settings.ini` or in your custom soundtrack
+  folder. For a supported game, choose **CPS+ soundtrack** and **Pack volume** on the Sound page. **Original** lets
+  you use the board's music or your custom soundtrack. Packs are off during online play.
 - **Multi game**: play several games one after another, such as an endless battle through every stage of each
   ([more](docs/MODES.md#multi-game)).
 - **A launcher in the in-game menu's look**: your games as a grid of their last screens, title screens or covers

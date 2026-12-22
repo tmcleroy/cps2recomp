@@ -4,6 +4,7 @@
 #include "machine.h"
 
 #include "../runtime/state.h"
+#include "../third_party/cpsplus2_audio.h"
 
 #include <algorithm>
 #include <map>
@@ -131,6 +132,15 @@ void Machine::Reset() {
     memset(soundRam, 0, sizeof(soundRam));
     memset(soundRam2, 0, sizeof(soundRam2));
     soundtrack.Reset();
+    if (cpsplus) {
+        cpsplus->reset(); // (the host and the device start again; the player's choice stays)
+    }
+    m_cpsplusLines = 0;
+    if (!musicTo) {
+        m_music.clear();
+        m_musicMarks.clear();
+        m_musicFrameAt = 0;
+    }
     memset(cpsA, 0, sizeof(cpsA));
     memset(cpsB, 0, sizeof(cpsB));
     memset(objectRegs, 0, sizeof(objectRegs));
@@ -205,6 +215,10 @@ int (*Machine::objectBankShown)(Machine &) = nullptr;
 const uint8_t *(*Machine::objectListShown)(Machine &) = nullptr;
 
 void Machine::RunFrame() {
+    if (HasPackMusic() && !musicTo) {
+        TrimMusic();
+        m_musicFrameAt = m_music.size();
+    }
     // (the picture's width is the frame's: what is asked for while it runs is for the next)
     // (for tools: CPS2RECOMP_WIDE=n draws n more columns on each side whatever the game's sources ask, to see
     // what a game has beyond its picture's edges)
@@ -237,6 +251,9 @@ void Machine::RunFrame() {
     } while (m_line != kBlankingLine);
     m_panelDrawn = m_panelDrawing;
     soundtrack.Frame();
+    if (cpsplus) {
+        cpsplus->frame();
+    }
     frame++;
     // (CPS2RECOMP_BUS_LOG=FILE: each frame's bus waits and DMA clocks, with the board's timing; docs/TIMING.md)
     static FILE *busLog = getenv("CPS2RECOMP_BUS_LOG") ? fopen(getenv("CPS2RECOMP_BUS_LOG"), "w") : nullptr;
@@ -370,6 +387,9 @@ void Machine::RunLine() {
     cpu.Run(m_lineStart, cpuMode);
 
     RunSound(kSoundCyclesPerLine);
+    if (HasPackMusic()) {
+        CpsPlusLine();
+    }
 
     // (a CPS-2's picture is drawn as far ahead as its raster interrupts come, so that what one writes shows from the line
     // the game asked for: docs/TIMING.md, "A CPS-2's raster interrupts")
@@ -588,6 +608,9 @@ uint16_t Machine::Fetch16(uint32_t address) {
     if (const int64_t at = WindowAt(address); at >= 0) {
         return Word(&m_roms.window[static_cast<size_t>(at)]);
     }
+    if (address >= 0xFF0000) {
+        return Word(&ram[address & 0xFFFE]); // (an instruction fetched is not the CPS+ device's detector: Read16)
+    }
     return Read16(address); // (code in RAM is not enciphered)
 }
 
@@ -649,6 +672,18 @@ int Machine::LineCycles() const {
 }
 
 uint16_t Machine::Read16(uint32_t address) {
+    if (m_cpsplusDevice) {
+        // (CPS+ 2.0's Audio 1.x device: its detector at FF0000, which is work RAM to everything else, and its registers;
+        // translated code leaves FF0000's word to the bus for it, runtime/native.h)
+        if (address == 0xFF0000) {
+            bool answered = false;
+            const uint16_t value = cpsplus->device.probe(false, 0, 2, &answered);
+            return answered ? value : Word(&ram[0]);
+        }
+        if (address - 0x680000 < 0x20) {
+            return cpsplus->device.read(address - 0x680000, 2);
+        }
+    }
     if (address >= 0xFF0000) {
         return Word(&ram[address & 0xFFFE]);
     }
@@ -669,6 +704,13 @@ uint16_t Machine::Read16(uint32_t address) {
 }
 
 uint8_t Machine::Read8(uint32_t address) {
+    if (m_cpsplusDevice) {
+        if (address - 0xFF0000 < 2) {
+            cpsplus->device.probe(false, 0, 1);
+        } else if (address - 0x680000 < 0x20) {
+            return static_cast<uint8_t>(cpsplus->device.read(address - 0x680000, 1));
+        }
+    }
     if (address >= 0xFF0000) {
         return ram[address & 0xFFFF];
     }
@@ -690,6 +732,14 @@ uint8_t Machine::Read8(uint32_t address) {
 }
 
 void Machine::Write16(uint32_t address, uint16_t value) {
+    if (m_cpsplusDevice) {
+        if (address == 0xFF0000) {
+            cpsplus->device.probe(true, value, 2);
+        } else if (address - 0x680000 < 0x20) {
+            cpsplus->device.write(address - 0x680000, value, 2);
+            return;
+        }
+    }
     if (address >= 0xFF0000) {
         SetWord(&ram[address & 0xFFFE], value);
         return;
@@ -712,6 +762,14 @@ void Machine::TellVideo(uint32_t address, uint16_t value, bool byte) {
 }
 
 void Machine::Write8(uint32_t address, uint8_t value) {
+    if (m_cpsplusDevice) {
+        if (address - 0xFF0000 < 2) {
+            cpsplus->device.probe(true, value, 1);
+        } else if (address - 0x680000 < 0x20) {
+            cpsplus->device.write(address - 0x680000, value, 1);
+            return;
+        }
+    }
     if (address >= 0xFF0000) {
         ram[address & 0xFFFF] = value;
         return;
@@ -833,10 +891,16 @@ void Machine::WriteRegister(uint32_t address, uint16_t value, uint16_t mask) {
     if (address >= 0x618000 && address < 0x61A000) {
         if (mask & 0x00FF) {
             const uint32_t at = (address - 0x618000) / 2;
+            // (CPS+ 2.0: a write the pack blocks never reaches the sound side; what it injects lands after the store)
+            if (HasPackMusic() && !CpsPlusGameWrite(address + 1, static_cast<uint8_t>(value))) {
+                CpsPlusInject();
+                return;
+            }
             soundRam[at] = static_cast<uint8_t>(value);
             if (extraSound && at >= 0x010) { // (the game's settings and its greeting: the other side's too; not requests)
                 extraSound->Shared(at, static_cast<uint8_t>(value));
             }
+            CpsPlusInject();
             if (at == 0x00F && soundRam[0x00F] != 0xFF) { // (a request is there: soundtrack.h)
                 soundtrack.Request(soundRam, frame);
             }
@@ -1043,7 +1107,12 @@ void Machine::WriteCps1(uint32_t address, uint16_t value, uint16_t mask) {
     if (address >= 0xF18000 && address < 0xF1A000) {
         if (mask & 0x00FF) {
             const uint32_t at = (address - 0xF18000) / 2;
+            if (HasPackMusic() && !CpsPlusGameWrite(address + 1, static_cast<uint8_t>(value))) {
+                CpsPlusInject();
+                return; // (CPS+ 2.0: blocked)
+            }
             soundRam[at] = static_cast<uint8_t>(value);
+            CpsPlusInject();
             if (at == 0x00F && soundRam[0x00F] != 0xFF) { // (a request is there: soundtrack.h)
                 soundtrack.Request(soundRam, frame);
             }
@@ -1067,7 +1136,14 @@ void Machine::WriteCps1(uint32_t address, uint16_t value, uint16_t mask) {
         // which its Z80 reads at F008 and F00A
         if (mask & 0x00FF) {
             // (a request: a custom soundtrack may take it, machine/soundtrack.h)
-            m_latch[address >= 0x800188] = address >= 0x800188 ? static_cast<uint8_t>(value) : soundtrack.RequestClassic(static_cast<uint8_t>(value), frame);
+            if (HasPackMusic() && address < 0x800188) {
+                // (CPS+ 2.0: what the custom soundtrack leaves goes to the session; the Z80 reads the byte the session
+                // gives it, ReadClassic)
+                m_latch[0] = soundtrack.RequestClassic(static_cast<uint8_t>(value), frame);
+                cpsplus->host.game_write(address + 1, m_latch[0]);
+            } else {
+                m_latch[address >= 0x800188] = address >= 0x800188 ? static_cast<uint8_t>(value) : soundtrack.RequestClassic(static_cast<uint8_t>(value), frame);
+            }
             if (m_logClassic) {
                 fprintf(stderr, "68000 latch %d = %02X (frame %llu)\n", address >= 0x800188 ? 2 : 1, value & 0xFF, static_cast<unsigned long long>(frame));
             }
@@ -1123,6 +1199,11 @@ void Machine::Write(uint16_t address, uint8_t value) {
             soundDriver->TakeCommand(); // (the sound program's interrupt has taken a command)
         }
         soundRam[address - 0xC000] = value;
+        if (HasPackMusic()) {
+            // (CPS+ 2.0: the sound program's replies in the mailbox, after they are stored: what the session then
+            // writes for a request of its own goes after them)
+            cpsplus->host.sound_write(cpsplus2::default_mailbox(CpsPlusFamily()) + 2 * (address - 0xC000) + 1, value);
+        }
     } else if (address >= 0xD000 && address <= 0xD002) {
         qsound.Write(address - 0xD000, value);
         if (soundSide == SoundSide::Check) {
@@ -1233,7 +1314,7 @@ uint8_t Machine::ReadClassic(uint16_t address) {
     case 0xF002:
         return m_classic->ReadOki();
     case 0xF008:
-        return m_latch[0];
+        return HasPackMusic() ? cpsplus->host.z80() : m_latch[0];
     case 0xF00A:
         return m_latch[1];
     }
@@ -1378,6 +1459,126 @@ void Machine::Serialize(Archive &ar) {
     if (!ar.Saving() && ar.version != 0 && ar.version < 20 && HasCps1Counters()) {
         m_rasterReload[0] = m_rasterReload[1] = m_rasterReload[2] = 0x1FF;
     }
+    // Keep the same state layout with and without packs. Older states restart the session with the player's choice.
+    constexpr uint32_t kCpsPlusMark = 0x32535043; // ("CPS2")
+    if (ar.Saving() || ar.NextMark(kCpsPlusMark)) {
+        uint8_t state[cpsplus2::Session::STATE_SIZE] = {};
+        if (ar.Saving() && cpsplus) {
+            cpsplus->save(state);
+        }
+        ar.Mark(kCpsPlusMark);
+        ar.Pod(state);
+        ar.Pod(m_cpsplusLines);
+        if (!ar.Saving() && cpsplus && ar.Ok()) {
+            cpsplus->load(state);
+        }
+    } else if (!ar.Saving() && cpsplus) {
+        static const uint8_t none[cpsplus2::Session::STATE_SIZE] = {};
+        cpsplus->load(none);
+    }
+}
+
+void Machine::AttachCpsPlus(cpsplus2::Session *session) {
+    cpsplus = nullptr;
+    m_cpsplusDevice = false;
+    m_music.clear();
+    m_musicMarks.clear();
+    m_cpsplusLines = 0;
+    if (!session || !session->derived) {
+        return;
+    }
+    const uint32_t home = cpsplus2::default_mailbox(CpsPlusFamily());
+    session->host.poke = [this, home](uint32_t address, uint8_t value) {
+        if (m_cpsplusDeciding) {
+            m_cpsplusHeld.push_back({address, value});
+        } else {
+            soundRam[((address - home) >> 1) & 0xFFF] = value;
+        }
+    };
+    cpsplus = session;
+    m_cpsplusDevice = session->has_device();
+}
+
+bool Machine::CpsPlusGameWrite(uint32_t address, uint8_t value) {
+    m_cpsplusDeciding = true;
+    const bool pass = cpsplus->host.game_write(address, value) != 0;
+    m_cpsplusDeciding = false;
+    return pass;
+}
+
+void Machine::CpsPlusInject() {
+    for (const auto &[address, value] : m_cpsplusHeld) {
+        cpsplus->host.poke(address, value);
+    }
+    m_cpsplusHeld.clear();
+}
+
+// The recording for the board's lines: kMusicRate's share of each line's 64 microseconds (512 of the Z80's 8 MHz),
+// rendered after the line ran, so a request the line made is heard from that line's samples on
+bool Machine::HasPackMusic() const {
+    return cpsplus && !cpsplus->host.slots.empty();
+}
+
+int Machine::CpsPlusFamily() const {
+    return !m_cps1 ? cpsplus2::CPS2 : m_classic ? cpsplus2::CPS1 : cpsplus2::CPS15;
+}
+
+void Machine::CpsPlusLine() {
+    const uint64_t before = m_cpsplusLines * kMusicRate * kSoundCyclesPerLine / 8000000;
+    m_cpsplusLines++;
+    const int frames = static_cast<int>(m_cpsplusLines * kMusicRate * kSoundCyclesPerLine / 8000000 - before);
+    if (!musicTo) {
+        TrimMusic();
+    }
+    std::vector<int16_t> &to = musicTo ? *musicTo : m_music;
+    const size_t at = to.size();
+    to.resize(at + static_cast<size_t>(frames) * 2, 0);
+    cpsplus->render(to.data() + at, frames);
+    if (!musicTo) {
+        m_musicMarks.push_back({audio.size(), m_music.size()});
+    }
+}
+
+void Machine::TrimMusic() {
+    while (!m_musicMarks.empty() && m_musicMarks.back().first > audio.size()) {
+        m_musicMarks.pop_back();
+    }
+    m_music.resize(m_musicMarks.empty() ? 0 : std::min(m_music.size(), m_musicMarks.back().second));
+}
+
+void Machine::MixMusic(std::vector<int16_t> &waiting, int gain, int own) {
+    const size_t from = std::min(m_musicFrameAt, m_music.size()), count = m_music.size() - from;
+    if (waiting.size() < count) {
+        waiting.resize(count, 0);
+    }
+    for (size_t i = 0; i < count; i++) {
+        m_music[from + i] = static_cast<int16_t>(std::clamp((m_music[from + i] * own + waiting[i] * gain) / 256, -32768, 32767));
+    }
+    waiting.erase(waiting.begin(), waiting.begin() + static_cast<std::ptrdiff_t>(count));
+}
+
+void Machine::MusicBefore(const std::vector<int16_t> &carried) {
+    if (m_musicMarks.empty()) {
+        return;
+    }
+    const size_t from = std::min(m_musicFrameAt, m_music.size());
+    m_music.insert(m_music.begin() + static_cast<std::ptrdiff_t>(from), carried.begin(), carried.end());
+    for (auto &[sound, music] : m_musicMarks) {
+        music += music > from ? carried.size() : 0;
+    }
+    m_musicFrameAt = from + carried.size();
+}
+
+void Machine::TakeMusic(std::vector<float> &out) {
+    TrimMusic();
+    const size_t n = m_music.size();
+    out.resize(n);
+    for (size_t i = 0; i < n; i++) {
+        out[i] = m_music[i] / 32768.0f;
+    }
+    m_music.clear();
+    m_musicMarks.clear();
+    m_musicFrameAt = 0;
 }
 
 // (CPS2RECOMP_SOUND_GAPS, with --sound check) how long the Z80 took to come to each of its writes and how

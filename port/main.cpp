@@ -165,7 +165,7 @@ namespace {
 } // namespace
 
 namespace {
-    constexpr uint32_t kStateVersion = 21; // (5: the 68000's wait kept; 6: the custom soundtrack's place; 7: the board timing's palette copy;
+    constexpr uint32_t kStateVersion = 22; // (5: the 68000's wait kept; 6: the custom soundtrack's place; 7: the board timing's palette copy;
                                           // 8: widescreen's camera a frame ago; 9: a guest board's, runtime/guest.h;
                                           // 10: classic CPS-1 sound, machine/cps1_sound.h; 11: live tag swaps (upstream),
                                           // or MVC starting order/Cross Fever clock (the four-player preview);
@@ -177,7 +177,8 @@ namespace {
                                           // 18: the layout of 17; a CPS-1's timing changed, so a match kept before plays otherwise;
                                           // 19: the Ball battle's own Widescreen, fight/court.cpp;
                                           // 20: the QSound board's bus on a CPS-1, machine/m68k.h, SoundBusWait;
-                                          // 21: a CPS-2's timing as a board's is measured: its QSound bus and its object RAM's walk)
+                                          // 21: a CPS-2's timing as a board's is measured: its QSound bus and its object RAM's walk;
+                                          // 22: a CPS+ soundtrack pack's player, machine/machine.cpp)
 
     // (a path is UTF-8 text: by its wide name on Windows, where a folder with an accent is not in the system's code page)
     FILE *OpenFile(const std::string &path, const wchar_t *wideMode, const char *mode) {
@@ -1503,6 +1504,7 @@ bool Port::Init(std::string &error) {
 #endif
     machine = std::make_unique<Machine>(roms);
     machine->cpuSpeed = opt.cpuSpeed > 0 ? opt.cpuSpeed : 1;
+    CpsPlusOpen(roms.set.empty() ? list.set : roms.set); // (the set played: one of the others', or the game's own)
     if (!opt.ramLog.empty()) {
         machine->ramLog = OpenFile(opt.ramLog, L"wb", "wb");
         if (!machine->ramLog) {
@@ -1542,6 +1544,7 @@ bool Port::Init(std::string &error) {
         return false;
     }
     RegisterPortFeatures();
+    CpsPlusFeatures();
     LoadFeatures(opt.settingsPath, opt.features);
     // (match replays, for a game that keeps them: match_replay.h; the menu's Replays tab listed afresh as it opens)
     if (TheGame().fighting) {
@@ -1596,6 +1599,14 @@ bool Port::Init(std::string &error) {
     }
     // The sound program as ordinary code where there is one for it, unless the Z80's code is what is being
     // looked at
+    if (PackMusic() && opt.sound != "z80") {
+        // (CPS+ 2.0: the session sees the sound program's replies in the mailbox, which the driver does not write
+        // through the Z80's bus)
+        if (!opt.sound.empty()) {
+            fprintf(stderr, "cps+: --sound %s: the Z80 runs the sound program while a pack serves the set\n", opt.sound.c_str());
+        }
+        opt.sound = "z80";
+    }
     if (opt.sound.empty()) {
         opt.sound = machine->soundDriver && opt.cpu == "native" && opt.recordEntries.empty() ? "driver" : "z80";
     }
@@ -1764,7 +1775,8 @@ bool Port::Init(std::string &error) {
         machine->soundtrack.FindMusic(roms.soundProgram, TheGame().songTable, TheGame().songCount, TheGame().musicBelow,
                                             TheGame().songAddresses, TheGame().songEntry);
     }
-    SoundtrackFollow();
+    CpsPlusFollow();
+    SoundtrackFollow(); // (after the pack's choice: Custom soundtrack plays while Original is chosen)
     machine->SetBoardTiming(BoardTimingWanted());
     return true;
 }
@@ -1849,7 +1861,7 @@ std::string Port::SoundtrackFolder() const {
 }
 
 void Port::SoundtrackFollow() {
-    const int value = TheGame().songCount ? FeatureValue("custom_soundtrack") : 0;
+    const int value = TheGame().songCount && !PackChosen() ? FeatureValue("custom_soundtrack") : 0;
     const bool on = value > 0;
     if (value == soundtrackValue) {
         return;
@@ -1884,6 +1896,155 @@ void Port::SoundtrackFollow() {
     const int found = soundtrack.Open(folder, machine->soundtrack, value == 2);
     if (opt.stats || getenv("CPS2RECOMP_SOUNDTRACK_LOG")) {
         fprintf(stderr, "soundtrack: %d %s from %s\n", found, soundtrack.IsPlaylist() ? "files as a playlist" : "songs", folder.c_str());
+    }
+}
+
+namespace {
+// (CPS+ 2.0) the packs of several folders by name: a name in an earlier folder is that folder's
+struct PackFolders : cpsplus2::Source {
+    std::vector<cpsplus2::FolderSource> folders;
+    std::vector<std::string> names() override {
+        std::vector<std::string> all;
+        for (cpsplus2::FolderSource &f : folders) {
+            for (const std::string &name : f.names()) {
+                all.push_back(name);
+            }
+        }
+        std::sort(all.begin(), all.end());
+        all.erase(std::unique(all.begin(), all.end()), all.end());
+        return all;
+    }
+    std::unique_ptr<cpsplus2::Blob> open(const std::string &name) override {
+        for (cpsplus2::FolderSource &f : folders) {
+            if (std::unique_ptr<cpsplus2::Blob> blob = f.open(name)) {
+                return blob;
+            }
+        }
+        return nullptr;
+    }
+};
+} // namespace
+
+// CPS+ 2.0: the packs for this set and board (the launcher derived from their headers, each slot admitted:
+// third_party/cpsplus2_audio.h), in the soundtrack folder and in the soundtracks folder beside settings.ini, where
+// the kits put them; attached to the machine when a launcher is derived, also with no slot admitted (the device then
+// reports no media)
+void Port::CpsPlusOpen(const std::string &set) {
+    PackFolders source;
+    const std::string folder = SoundtrackFolder();
+    if (!folder.empty()) {
+        source.folders.emplace_back(folder);
+    }
+    if (!opt.settingsPath.empty()) {
+        const std::string kits = PathText(TextPath(opt.settingsPath).parent_path() / "soundtracks");
+        if (kits != folder) {
+            source.folders.emplace_back(kits);
+        }
+    }
+    if (source.folders.empty() || set.empty()) {
+        return;
+    }
+    auto session = std::make_unique<cpsplus2::Session>();
+    const bool derived = session->open(source, set, machine->CpsPlusFamily(), Machine::kMusicRate);
+    for (const auto &[file, rule] : session->rejected_files) {
+        fprintf(stderr, "cps+: %s not taken (%s)\n", file.c_str(), rule.c_str());
+    }
+    for (const auto &[slot, rule] : session->rejected) {
+        fprintf(stderr, "cps+: slot %d not taken (%s)\n", slot, rule.c_str());
+    }
+    if (!derived) {
+        return;
+    }
+    machine->AttachCpsPlus(session.get());
+    for (const cpsplus2::Choice &c : session->choices) {
+        fprintf(stderr, "cps+: %s slot %d: %s (%s)\n", set.c_str(), c.key, c.title.c_str(), c.file.c_str());
+    }
+    cpsplus = std::move(session);
+}
+
+// The Sound page's rows for the packs (before the settings are read: kept by the recording's id and the percentage);
+// none when no pack was admitted. The Custom soundtrack row stays: it plays while Original is chosen.
+void Port::CpsPlusFeatures() {
+    if (!PackMusic()) {
+        return;
+    }
+    std::vector<Feature> &features = TheGame().features;
+    if (!cpsplus->automatic()) {
+        // (in menu order; an id names the recording, so installing another pack does not move the choice)
+        cpsplusTitles.clear();
+        cpsplusIds = {"original"};
+        cpsplusKeys = {0};
+        for (const cpsplus2::Choice &c : cpsplus->choices) {
+            cpsplusTitles.push_back(c.title.empty() ? "Pack " + std::to_string(c.recording) : c.title);
+            cpsplusIds.push_back("r" + std::to_string(c.recording));
+            cpsplusKeys.push_back(c.key);
+        }
+        Feature soundtrackRow{"cpsplus_soundtrack", "Sound", "CPS+ soundtrack",
+                              "The board's music, or an installed CPS+ soundtrack pack in its place. The sound effects and "
+                              "voices are the board's. A game with its own music menu can change it too.",
+                              0, {"Original"}, {cpsplusIds[0].c_str()}};
+        for (size_t i = 1; i < cpsplusKeys.size(); i++) {
+            soundtrackRow.choices.push_back(cpsplusTitles[i - 1].c_str());
+            soundtrackRow.ids.push_back(cpsplusIds[i].c_str());
+        }
+        features.push_back(soundtrackRow);
+    }
+    features.push_back({"cpsplus_volume", "Sound", "Pack volume", "How loud a CPS+ soundtrack pack plays beside the board's sound.",
+                        0, {"100%", "125%", "150%", "75%"}, {"100", "125", "150", "75"}});
+}
+
+void Port::CpsPlusFollow() {
+    if (!PackMusic()) {
+        return;
+    }
+    const int volume = FeatureValue("cpsplus_volume");
+    if (volume != cpsplusVolume) {
+        cpsplusVolume = volume;
+        cpsplus->pack_volume_step = volume >= 0 && volume < 4 ? static_cast<unsigned>(volume) : 0;
+    }
+    // (a choice is made on the frames that count: those run ahead are put back)
+    if (cpsplus->automatic() || RunningAhead()) {
+        return;
+    }
+    const int value = FeatureValue("cpsplus_soundtrack");
+    if (value != cpsplusChoice) {
+        // (the menu's or the settings' choice: applied at the frame's end, D8)
+        cpsplusChoice = value;
+        cpsplus->select(CpsPlusKey(value));
+    }
+    CpsPlusKeep();
+}
+
+int Port::CpsPlusKey(int choice) const {
+    return choice >= 0 && choice < static_cast<int>(cpsplusKeys.size()) ? cpsplusKeys[static_cast<size_t>(choice)] : 0;
+}
+
+// A state holds the choice it was made with. The player's own, made since, stays: a save state, rewind, a training
+// session's start over or another machine's state taken over is not a choice of soundtrack.
+void Port::CpsPlusKeep() {
+    if (PackMusic() && !cpsplus->automatic() && !RunningAhead() && cpsplusChoice >= 0 && cpsplus->shown_key() != CpsPlusKey(cpsplusChoice)) {
+        cpsplus->select(CpsPlusKey(cpsplusChoice));
+    }
+}
+
+void Port::CpsPlusSeen() {
+    if (!PackMusic() || cpsplus->automatic() || RunningAhead()) {
+        return;
+    }
+    // (the game's own choice through the device, or a pack that failed: the row shows it, for this run)
+    const int key = cpsplus->shown_key();
+    for (int i = 0; i < static_cast<int>(cpsplusKeys.size()); i++) {
+        if (cpsplusKeys[static_cast<size_t>(i)] == key && i != cpsplusChoice) {
+            cpsplusChoice = i;
+            SetFeatureForNow("cpsplus_soundtrack", i);
+        }
+    }
+}
+
+void Port::CpsPlusOff(const char *why) {
+    if (machine->cpsplus) {
+        fprintf(stderr, "cps+: packs off for %s\n", why);
+        machine->AttachCpsPlus(nullptr);
     }
 }
 
@@ -4205,8 +4366,16 @@ void Port::MusicTest() {
     }
     const uint16_t song = songs[musicTestIndex++];
     uint8_t command[16] = {static_cast<uint8_t>(song >> 8), static_cast<uint8_t>(song), 0, 0, 0, 0, 0, 0x10};
-    memcpy(shared, command, 15);
-    shared[0x00F] = 0;
+    if (PackMusic()) {
+        // (CPS+ 2.0: posted as the 68000 posts it, through the mailbox's bus path, so the session hears it)
+        const uint32_t home = cpsplus2::default_mailbox(machine->CpsPlusFamily());
+        for (int n = 0; n < 16; n++) {
+            machine->Write8(home + 1 + 2 * n, command[n]);
+        }
+    } else {
+        memcpy(shared, command, 15);
+        shared[0x00F] = 0;
+    }
     musicTestAt = machine->frame;
     musicTestHeard = 0;
 }
@@ -4396,7 +4565,9 @@ void Port::Step(const uint16_t *players) {
     if (scores.Any() && ScoresOn()) {
         scores.BeforeFrame(); // (the kept ranking in place of the one the game has just made: runtime/score_table.h)
     }
+    CpsPlusKeep();
     machine->RunFrame();
+    CpsPlusSeen();
     // (for tests, CPS2RECOMP_COURT_LOG=1: where the Ball battle is looked at through a frame (Port::Framed: the 4:3 picture of a
     // wider court), the picture it is made from, the one without the panel, must have the fighters in it: how many pixels it
     // differs in from the game's own picture, but for the panel's pixels; tools/check_online.sh)
@@ -5132,6 +5303,14 @@ void Port::BackToSolo(bool stillHosting) {
     ownFeatures.clear();
     zoom.Forbid(false);
     machine->SetBoardTiming(BoardTimingWanted());
+    if (cpsplus && !machine->cpsplus) {
+        // The board kept running online. Resume with the player's settings, without replaying an old cue.
+        cpsplus->reset();
+        machine->AttachCpsPlus(cpsplus.get());
+        cpsplusChoice = -1;
+        CpsPlusFollow();
+        SoundtrackFollow();
+    }
     hostedFromMenu = false;
     if (!stillHosting) {
         fprintf(stderr, "online: playing alone again\n");
@@ -5951,6 +6130,7 @@ void Port::Matched() {
         opt.eepromPath.clear(); // (the board settings are the host's, for this match: the player's own are left as they are)
     }
     machine->SetBoardTiming(BoardTimingWanted());
+    CpsPlusOff("online play");
     SoundtrackFollow();
     matches.wasFighting = true; // (a fight of the host's own, played while it waited, is not the match's: match_replay.h)
 }
@@ -6056,6 +6236,7 @@ void Port::RunFrame() {
         machine->cpu.callLog = frame >= g_callFrom && frame <= g_callTo ? LogCall : nullptr;
     }
     ClearSpareRan();
+    CpsPlusFollow();
     SoundtrackFollow();
     machine->SetBoardTiming(BoardTimingWanted());
     if (!opt.moviePlay.empty() && playMovie.fromTitle && frame == 0 && machine->frame == 0) {
@@ -7525,6 +7706,10 @@ int main(int argc, char **argv) {
                 sound.insert(sound.end(), p.machine->audio.begin(), p.machine->audio.end());
             }
             bool musicFresh = false;
+            if (p.PackMusic()) {
+                p.machine->TakeMusic(musicMade); // (CPS+ 2.0: the recording made with this sound; Custom soundtrack's instead while it plays)
+                musicFresh = !p.soundtrackOn;
+            }
             if ((!p.opt.soundtrackDump.empty() || p.recorder.Recording()) && p.soundtrackOn) {
                 p.soundtrack.Make(p.machine->soundtrack.state, !FastForward(), musicMade);
                 musicFresh = true;
@@ -7532,11 +7717,11 @@ int main(int argc, char **argv) {
             if (p.recorder.Recording()) {
                 const std::vector<int16_t> &made = p.machine->audio;
                 p.VideoFrame(made.data(), made.size() / 2, musicFresh ? musicMade.data() : nullptr, musicFresh ? musicMade.size() / 2 : 0,
-                             p.soundtrack.Rate());
+                             p.MusicRate());
             }
-            if (!p.opt.soundtrackDump.empty() && p.soundtrackOn) {
+            if (!p.opt.soundtrackDump.empty() && (p.soundtrackOn || p.PackMusic())) {
                 // (silence where nothing plays, so that the file's time is the game's; at the first song's rate)
-                musicRate = musicRate ? musicRate : (musicMade.empty() ? 0 : p.soundtrack.Rate());
+                musicRate = musicRate ? musicRate : (musicMade.empty() ? 0 : p.MusicRate());
                 const size_t due = musicRate ? static_cast<size_t>(p.frame * (musicRate / Machine::kFramesPerSecond)) * 2 : 0;
                 if (music.size() + musicMade.size() < due) {
                     music.resize(due - musicMade.size());

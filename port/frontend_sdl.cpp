@@ -1733,14 +1733,22 @@ int RunWindowed(Port &port) {
         if (recording) {
             recorded = made;
         }
+        // (CPS+ 2.0: the pack's recording made with that sound, taken with it; a frame run again made none to hear.
+        // While Custom soundtrack plays, Original chosen, its music is heard instead)
+        const bool packMusic = port.PackMusic() && !port.soundtrackOn;
+        if (port.PackMusic()) {
+            port.machine->TakeMusic(musicMade);
+        }
         made.clear();
         bool musicFresh = false;
-        if (ran && !redone && port.soundtrackOn && port.soundtrack.Any()) {
+        if (ran && !redone && (packMusic || (port.soundtrackOn && port.soundtrack.Any()))) {
             // (fed as the game's sound is: the game's time's worth each frame, kept a frame or two ahead of the device)
-            port.soundtrack.Make(port.machine->soundtrack.state, !FastForward() && !port.hurry, musicMade);
+            if (!packMusic) {
+                port.soundtrack.Make(port.machine->soundtrack.state, !FastForward() && !port.hurry, musicMade);
+            }
             musicFresh = true;
             if (!musicMade.empty()) {
-                const int rate = port.soundtrack.Rate();
+                const int rate = port.MusicRate();
                 if (!music) {
                     musicSpec.freq = rate;
                     music = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &musicSpec, nullptr, nullptr);
@@ -1772,7 +1780,7 @@ int RunWindowed(Port &port) {
 
         if (recording) {
             port.VideoFrame(recorded.data(), recorded.size() / 2, musicFresh ? musicMade.data() : nullptr, musicFresh ? musicMade.size() / 2 : 0,
-                            port.soundtrack.Rate());
+                            port.MusicRate());
         }
 
         // (zoomed: the part of the picture the camera looks at, the readout's panels as they are)

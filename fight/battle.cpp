@@ -312,14 +312,23 @@ namespace {
     // the same number of samples)
     struct Stream {
         std::vector<int16_t> waiting;
+        std::vector<int16_t> music; // (its soundtrack pack's recording, at twice the board's rate or so: Machine::MixMusic)
         void Start() {
             waiting.assign(kSoundAhead * 2, 0);
+            music.assign(kSoundAhead * 4, 0);
         }
-        void Add(const std::vector<int16_t> &sound) {
-            waiting.insert(waiting.end(), sound.begin(), sound.end());
+        void Add(const Made &made) {
+            waiting.insert(waiting.end(), made.sound.begin(), made.sound.end());
+            music.insert(music.end(), made.music.begin(), made.music.end());
         }
-        // Mixed into `sound` (as many samples as it has), `gain` of 256
-        void Mix(std::vector<int16_t> &sound, int gain) {
+        void Unheard() { // (what has been made is not heard: only the little kept in hand stays)
+            waiting.resize(kSoundAhead * 2);
+            music.resize(kSoundAhead * 4);
+        }
+        // Mixed into `sound` (as many samples as it has), `gain` of 256, and the recording into the machine's, whose own is
+        // at `own` of 256
+        void Mix(Machine &machine, std::vector<int16_t> &sound, int gain, int own = 256) {
+            machine.MixMusic(music, gain, own);
             if (waiting.size() < sound.size()) {
                 waiting.resize(sound.size(), 0);
             }
@@ -1460,7 +1469,7 @@ namespace {
             Give(machine, fighters);
             return;
         }
-        g_backSound.Add(back.sound);
+        g_backSound.Add(back);
         bool nextShown = false;
         if (g.backNext) {
             const bool wasReady = g_backNext.ready;
@@ -1479,12 +1488,12 @@ namespace {
                 }
             }
             if (wasReady) {
-                g_backNextSound.Add(next.sound);
+                g_backNextSound.Add(next);
                 nextShown = true;
             }
         }
         if (!fighting) {
-            g_backSound.waiting.resize(kSoundAhead * 2); // (not heard yet)
+            g_backSound.Unheard(); // (not heard yet)
             Give(machine, fighters);
             return;
         }
@@ -1527,9 +1536,9 @@ namespace {
         fighters.picture = back.picture;
         g_backShown = !nextShown || nextGain == 0; // (a stage alone: not two faded or side by side)
         // The sound: the fighters', and the stages' music, one fading into the other
-        g_backSound.Mix(fighters.sound, 256 - nextGain);
+        g_backSound.Mix(machine, fighters.sound, 256 - nextGain);
         if (nextShown) {
-            g_backNextSound.Mix(fighters.sound, nextGain);
+            g_backNextSound.Mix(machine, fighters.sound, nextGain);
         }
         // The next stage is all there is: it is the stage now
         if ((g.way == kStageShuffle && g.blend >= kBlend) || (g.way == kStageScroll && g.slide >= Across())) {
@@ -1707,8 +1716,8 @@ namespace {
             g.landed = g.dropped && !d.inAir(Player(0));
         });
         RunStage(machine, g_dropBack, g.dropStage, g.dropCameraX, g.dropCameraY, &stage);
-        g_dropSound.Add(fighters.sound);
-        g_dropBackSound.Add(stage.sound);
+        g_dropSound.Add(fighters);
+        g_dropBackSound.Add(stage);
 
         const int up = height - shown / 256;
         if (old.picture.size() == stage.picture.size()) {
@@ -1725,8 +1734,8 @@ namespace {
         for (int16_t &sample : old.sound) {
             sample = static_cast<int16_t>(sample * (256 - gain) / 256);
         }
-        g_dropSound.Mix(old.sound, gain);
-        g_dropBackSound.Mix(old.sound, gain);
+        g_dropSound.Mix(machine, old.sound, gain, 256 - gain);
+        g_dropBackSound.Mix(machine, old.sound, gain);
         for (uint32_t &pixel : old.picture) {
             pixel &= 0xFFFFFF; // (the stages' marks gone, when the fighters were not laid over them: Over)
         }

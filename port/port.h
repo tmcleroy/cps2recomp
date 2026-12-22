@@ -5,6 +5,7 @@
 #pragma once
 
 #include "../machine/machine.h"
+#include "../third_party/cpsplus2_audio.h"
 #include "auto_ahead.h"
 #include "bezel.h"
 #include "early_frame.h"
@@ -453,6 +454,31 @@ struct Port {
     // shader's name ("crt-lottes"), "own:" and the file's name for Your own, "file:" and the file's for --shader
     std::string ShaderKey() const;
     void SoundtrackFollow(); // (each frame: the feature switched on or off in the menu)
+    // CPS+ 2.0 soundtrack packs (third_party/cpsplus2_audio.h): the loose .cpk files in the soundtrack folder and in
+    // the soundtracks folder beside settings.ini whose directories name this set. The Sound page's CPS+ soundtrack
+    // (Original, then each admitted pack in menu order) and Pack volume are kept in settings.ini by the recording and
+    // the percentage. Custom soundtrack plays while Original is chosen. Packs are disabled online because
+    // both machines would need the same packs and choice.
+    std::unique_ptr<cpsplus2::Session> cpsplus;
+    std::vector<std::string> cpsplusTitles, cpsplusIds; // (cpsplusIds: "original", then "r" and the recording ID)
+    std::vector<int> cpsplusKeys; // (the menu's choices' slots: 0 Original)
+    int cpsplusChoice = -1, cpsplusVolume = -1;
+    void CpsPlusOpen(const std::string &set);
+    void CpsPlusFeatures();
+    void CpsPlusFollow(); // (before each frame: the menu's choice)
+    void CpsPlusKeep();   // (right before the board runs: the choice again, where a state put back had another)
+    void CpsPlusSeen();   // (right after: the game's own choice through the device, shown in the menu)
+    void CpsPlusOff(const char *why);
+    int CpsPlusKey(int choice) const; // (the menu's choice as the pack's slot)
+    bool PackMusic() const {
+        return machine && machine->HasPackMusic();
+    }
+    bool PackChosen() const { // (a pack plays or is chosen, so Custom soundtrack is off)
+        return PackMusic() && (cpsplus->automatic() || cpsplus->shown_key() != 0);
+    }
+    int MusicRate() const {
+        return PackMusic() && !soundtrackOn ? cps2recomp::Machine::kMusicRate : soundtrack.Rate();
+    }
     // One frame: input (window, movie or made up), the machine, the per-frame outputs
     void RunFrame();
     // The frame itself, with these controls: what makes the next frame from the last (all that online play runs
