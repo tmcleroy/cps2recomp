@@ -100,6 +100,18 @@ sooner). The shoot-'em-ups have their own Slowdown row, the same choice with Non
   here reads them; a test ROM does. From simulating Coin-Op Collection's netlist of the chip
   ([DL-0921](https://github.com/Coin-OpCollection/Development-Modules/tree/develop/asic/capcom_dl0921), CC BY-NC 4.0), made from its
   die; no code of it is here.
+- **A CPS-2's raster interrupts** (`Machine::RunLine`). The same counters ask for the 68000's level 4 interrupt there. They
+  start again at the CPS-A's frame signal, line 258, so an interrupt set for line N comes at the board's line N - 4. The
+  port had it at N, as MAME does. What the interrupt writes shows from line N, as before: the port draws a CPS-2's lines as
+  many lines ahead (`firstLine`), so the split stays where it was in the picture and only the 68000's side has moved.
+  - It matters where line N has the most DMA. Cammy's stage in Super Turbo splits at 128, where scroll 2, scroll 3, row
+    scroll and the objects are all fetched: 519 of the line's 1,024 clocks. The game's handler (002208) looks at the
+    counter and leaves the split out unless it still reads 0, and at line 128 it was sometimes a line late: the lower
+    background jumped sideways for a frame, 19 times in 8,676 frames of made-up play. At line 124 it is never late.
+  - What it rests on: the CPS-B netlist's simulation above (N - 4), and jtcps2, which starts them again at about the same
+    place (about N - 3). In about 85 seconds of 60 fps arcade footage of the stage the jump isn't seen.
+  - Not known: how many lines after a write the board shows it. Four is taken because it leaves every split where it was.
+    Moving the interrupt alone put a stray row in X-Men vs. Street Fighter's demo.
 
 What the port's own code does in place of the game's (the readable rewrites, `runtime/lift.h`) takes the time its
 original takes without the board's waits; and a rewrite that calls into the game's code runs it to the end at once.

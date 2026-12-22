@@ -257,11 +257,11 @@ void Machine::RunLine() {
             objectRegs[n] = Word(&ram[0xFFF0 + n * 2]);
         }
     }
-    // The video chip's two line counters count down each line (and start again at the top of the frame);
-    // one reaching zero asks for a raster interrupt, which comes as far into the line as the third says
+    // The video chip's two line counters count down each line (and start again at the CPS-A's frame signal, four lines
+    // before line 0); one reaching zero asks for a raster interrupt, which comes as far into the line as the third says
     bool raster = false;
     for (int n = 0; n < 2 && !m_cps1; n++) {
-        if (m_line == 0) {
+        if (m_line == kCounterLine) {
             m_rasterCounter[n] = m_rasterReload[n];
         } else {
             m_rasterCounter[n] = (m_rasterCounter[n] - 1) & 0x1FF;
@@ -272,7 +272,7 @@ void Machine::RunLine() {
         // (a CPS-1's only count: the chip starts them again at the CPS-A's frame signal, four lines before line 0, and
         // on this board they interrupt nothing: ReadCps1)
         for (int n = 0; n < 2; n++) {
-            m_rasterCounter[n] = m_line == kLines - 4 ? m_rasterReload[n] : (m_rasterCounter[n] - 1) & 0x1FF;
+            m_rasterCounter[n] = m_line == kCounterLine ? m_rasterReload[n] : (m_rasterCounter[n] - 1) & 0x1FF;
         }
     }
     m_rasterCounter[2] = m_rasterReload[2];
@@ -371,14 +371,17 @@ void Machine::RunLine() {
 
     RunSound(kSoundCyclesPerLine);
 
-    if (nativeVideo.checking && m_line >= Video::kFirstLine && m_line < Video::kFirstLine + Video::kHeight) {
+    // (a CPS-2's picture is drawn as far ahead as its raster interrupts come, so that what one writes shows from the line
+    // the game asked for: docs/TIMING.md, "A CPS-2's raster interrupts")
+    const int firstLine = Video::kFirstLine - (m_cps1 ? 0 : kLines - kCounterLine);
+    if (nativeVideo.checking && m_line >= firstLine && m_line < firstLine + Video::kHeight) {
         // (the registers the line is drawn with, as the game's side has them: --video check)
         nativeVideo.frame = frame;
         nativeVideo.BoardLayers(native_video::DecodeLayers(cpsA, cpsB, objectRegs, m_roms.board.layerControl, nativeVideo.cps1Masks),
-                                m_line - Video::kFirstLine);
+                                m_line - firstLine);
     }
-    if (drawing && m_line >= Video::kFirstLine && m_line < Video::kFirstLine + Video::kHeight) {
-        const int row = m_line - Video::kFirstLine;
+    if (drawing && m_line >= firstLine && m_line < firstLine + Video::kHeight) {
+        const int row = m_line - firstLine;
         uint32_t *out = &m_picture[static_cast<size_t>(row) * m_pictureWidth];
         // (--video native: the line drawn from the game's side's records, with no model of the board's video chips; but
         // before the game's first object list, and for a tool that probes the layers: video.cpp)

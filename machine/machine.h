@@ -55,6 +55,7 @@ enum Button : uint16_t {
 class Machine final : public M68KBus, public Z80Bus {
 public:
     static constexpr int kLines = 262, kBlankingLine = 240;
+    static constexpr int kCounterLine = kLines - 4; // (the CPS-A's frame signal: the CPS-B's line counters start again)
     static constexpr int kCpuCyclesPerLine = 1024; // 16 MHz, 512 pixel clocks of 8 MHz a line
     static constexpr int kCps1CpuCyclesPerLine = 768; // (a CPS-1 at 12 MHz; at 10 MHz, 640: Board::cpuClock)
     static constexpr int kSoundCyclesPerLine = 512; // 8 MHz
