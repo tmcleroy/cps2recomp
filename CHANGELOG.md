@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Mega Man: The Power Battle (CPS-2)** (early; `games/mmancp2u`, set `mmancp2u`, USA 951006): the game's CPS-2 version, with QSound, beside the
+  CPS-1 one under its row in the launcher. It builds the CPS-1 game's sources and has all it has: a start at any of the 24 fights, hit boxes,
+  the stage and model viewers, score attack, attract mode by its parts, cheats, the high scores kept, and the board's settings (the test menu's).
 - **Other games' stages, wide and with invisible walls**: at a stage's end another game's stage now moves with the
   fighters (it stood 64 columns off, with a black strip behind them), and the parts of the wide view no board ever showed
   are filled right across, in every game with widescreen. Its far planes stop where their art does.

@@ -5,6 +5,9 @@
 // variables once, as it starts (001344), so what the menu changes later is put in those, every frame.
 #include "beat.h"
 #include "megaman.h"
+#include "state.h"
+
+#ifndef MEGAMAN_SETTINGS_MEMORY // (the CPS-2 release has its own: games/mmancp2u/src/board.cpp)
 
 namespace cps2recomp {
 
@@ -19,7 +22,7 @@ namespace {
         SetRam8(kCoinMode, mode);
         SetRam8(kFreePlay, freePlay ? 1 : 0);
         SetRam8(kStartTwo, startTwo ? 1 : 0);
-        const uint8_t *entry = Program(kCoinTable + 2u * mode);
+        const uint8_t *entry = ProgramOpcodes(kCoinTable + 2u * mode);
         const uint16_t coins = static_cast<uint16_t>(entry[0] << 8 | entry[1]);
         SetRam16(kCoins1, coins);
         SetRam16(kCoins2, coins);
@@ -45,4 +48,12 @@ void BoardFrame(Machine &machine) {
     SetRam8(kSetContinue, !beat::ScoreAttack() && (Ram8(kStartTwo) || (machine.dip[2] & 0x04) != 0) ? 1 : 0);
 }
 
+// (nothing kept, and the Board page is game.cfg's)
+void BoardState(Archive &) {
+}
+void RegisterBoard() {
+}
+
 } // namespace cps2recomp
+
+#endif

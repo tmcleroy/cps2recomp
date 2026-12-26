@@ -5,14 +5,15 @@
 // where the word at 0FFE says, 1C80), and what each piece is, by who asks for it: the fights' from the table at 01D446, by
 // course and boss, the rest one routine a song (01D476 to 01D51E).
 #include "game.h"
+#include "places.h"
 
 namespace cps2recomp {
 
 void RegisterMusic() {
     Game &g = TheGame();
-    g.songTable = 0x1C84;
-    g.songCount = 0x75;
-    g.songEntry = 2;
+    g.songTable = megaman::family::kSongTable;
+    g.songCount = megaman::family::kSongCount;
+    g.songEntry = megaman::family::kSongEntry;
     g.songs = {
         {0x01, "opening", "Opening"},
         {0x02, "player_select", "Player Select"},

@@ -14,6 +14,8 @@
 namespace cps2recomp {
 
 void BoardFrame(Machine &machine); // board.cpp
+void BoardState(Archive &ar);
+void RegisterBoard();
 void RegisterMusic(); // music.cpp
 void RegisterModes(); // modes.cpp
 bool ChoicesLeftOut();
@@ -175,6 +177,7 @@ namespace {
 
     void State(Archive &ar) {
         ModesState(ar);
+        BoardState(ar);
         ar.Mark(0x4D454731); // MEG1
         ar.Pod(g_title);
         ar.Pod(g_robot);
@@ -197,6 +200,7 @@ void RegisterGame() {
     game.features.push_back({"one_hit", "Cheats", "Bosses fall in one hit", "Any shot that hurts a boss beats it."});
     game.features.push_back({"all_weapons", "Cheats", "Every weapon", "The six special weapons of the course are had from the first fight."});
     game.features.push_back({"infinite_weapons", "Cheats", "Infinite weapon energy", "The special weapons' energy does not go down."});
+    RegisterBoard();
     RegisterModes(); // (after the cheats: the hit boxes come after them on the Cheats page)
     AddHook(kRoundsBegin, "RoundsBegin", RoundsBegin);
     AddHook(kBossChoice, "BossChoice", BossChoice);

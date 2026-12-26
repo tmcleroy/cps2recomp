@@ -80,8 +80,8 @@ bold.
 - The ROM set `megaman` (*Mega Man: The Power Battle*, CPS-1, USA 951006): `megaman.zip`, or a folder with the set's files.
   The launcher checks every file by checksum and tells you which is missing or different. The Asian set (`megamana`), of the
   same date, plays too, with the USA set's zip beside it (or both in one). The Japanese *Rockman* (`rockmanj`, 950922) is
-  another revision, another program to the port, and the CPS-2 versions (`mmancp2u` and its kin) are another board's: they
-  will not do.
+  another revision, another program to the port: it will not do. The CPS-2 version (`mmancp2u`) is
+  [a game of its own here](../mmancp2u/README.md).
 - One of: macOS 13 or later (Apple silicon or Intel); Linux x86_64 or arm64, or SteamOS; Windows 10 or 11, 64-bit.
 - For two players: two gamepads, or keys chosen for the second player on the Controllers page.
 

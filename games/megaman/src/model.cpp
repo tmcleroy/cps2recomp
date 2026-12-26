@@ -113,32 +113,46 @@ namespace {
     // A boss's animations: the frames his code, from where the enemies' table sends his kind up to where it sends the
     // next, gives to 00D824: by an address (lea, movea.l #) or by a table beside the code (movea.l (pc,Dn.w))
     std::vector<std::vector<uint32_t>> BossLists(const Boss &boss) {
-        const uint32_t from = Long(Program(kEnemyKinds + 4u * boss.kind));
+        const uint32_t from = Long(ProgramOpcodes(kEnemyKinds + 4u * boss.kind));
         uint32_t to = from + 0x4000;
         for (uint32_t kind = 0; kind < kEnemyKindCount; kind++) {
-            const uint32_t place = Long(Program(kEnemyKinds + 4 * kind));
+            const uint32_t place = Long(ProgramOpcodes(kEnemyKinds + 4 * kind));
             to = place > from ? std::min(to, place) : to;
         }
         std::vector<std::vector<uint32_t>> lists(1);
+        // (his code has animations of what he throws too, with none of his colours in any frame: not his own)
+        const auto his = [](uint32_t frame) {
+            for (uint32_t frames = 0; frames < kFramesMost && CouldBeFrame(frame); frames++, frame = NextFrame(frame)) {
+                // (a picture: four words, the third how many tiles; then each tile and its attributes, the colour set in the low bits)
+                const uint32_t picture = Long(Program(frame)) & 0xFFFFFF, tiles = Program(picture + 5)[0];
+                for (uint32_t n = 0; n < tiles; n++) {
+                    const uint32_t set = Program(picture + 8 + 4 * n + 3)[0] & 0x1Fu;
+                    if (set >= kBossSet && set < kBossSet + kBossSets) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
         const auto add = [&](uint32_t frame) {
-            if (CouldBeFrame(frame) && std::find(lists[0].begin(), lists[0].end(), frame) == lists[0].end()) {
+            if (CouldBeFrame(frame) && his(frame) && std::find(lists[0].begin(), lists[0].end(), frame) == lists[0].end()) {
                 lists[0].push_back(frame);
             }
         };
-        const auto word = [](uint32_t at) { return static_cast<uint16_t>(Program(at)[0] << 8 | Program(at)[1]); };
+        const auto word = [](uint32_t at) { return static_cast<uint16_t>(ProgramOpcodes(at)[0] << 8 | ProgramOpcodes(at)[1]); };
         for (uint32_t at = from; at < to; at += 2) {
             // (jsr, or jmp)
-            if ((word(at) != 0x4EB9 && word(at) != 0x4EF9) || Long(Program(at + 2)) != kEnemyFramePut) {
+            if ((word(at) != 0x4EB9 && word(at) != 0x4EF9) || Long(ProgramOpcodes(at + 2)) != kEnemyFramePut) {
                 continue;
             }
             if (word(at - 6) == 0x41F9 || word(at - 6) == 0x207C) {
-                add(Long(Program(at - 4)));
+                add(Long(ProgramOpcodes(at - 4)));
             } else if (word(at - 4) == 0x41FA) {
                 add(at - 2 + static_cast<uint32_t>(static_cast<int16_t>(word(at - 2))));
             } else if (word(at - 4) == 0x207B) {
                 const uint32_t table = at - 2 + static_cast<uint32_t>(static_cast<int8_t>(word(at - 2) & 0xFF));
-                for (uint32_t n = 0; n < 32 && CouldBeFrame(Long(Program(table + 4 * n))); n++) {
-                    add(Long(Program(table + 4 * n)));
+                for (uint32_t n = 0; n < 32 && CouldBeFrame(Long(ProgramOpcodes(table + 4 * n))); n++) {
+                    add(Long(ProgramOpcodes(table + 4 * n)));
                 }
             }
         }
@@ -148,7 +162,8 @@ namespace {
         if (const Boss *boss = BossOf(character)) {
             return BossLists(*boss);
         }
-        const uint32_t plain = Long(Program(kAnimations + 4u * character)), shooting = Long(Program(kAnimationsShooting + 4u * character));
+        const uint32_t plain = Long(ProgramOpcodes(kAnimations + 4u * character)),
+                       shooting = Long(ProgramOpcodes(kAnimationsShooting + 4u * character));
         std::vector<std::vector<uint32_t>> lists(2);
         uint32_t first = 0xFFFFFF;
         for (uint32_t list = 0; list < 2; list++) {
@@ -223,7 +238,7 @@ namespace {
         if (boss == nullptr) {
             return false;
         }
-        const uint32_t page = Long(Program(kColourPages + 4u * (boss->fight % kBosses))) + StageOf(boss->fight) * kColourPage;
+        const uint32_t page = Long(ProgramOpcodes(kColourPages + 4u * (boss->fight % kBosses))) + StageOf(boss->fight) * kColourPage;
         for (uint32_t at = kBossSet * kColourSet; at < (kBossSet + kBossSets) * kColourSet; at += 2) {
             const uint8_t *colour = Program(page + at);
             c.Write(kObjectColours + at, 1, static_cast<uint32_t>(colour[0] << 8 | colour[1]));

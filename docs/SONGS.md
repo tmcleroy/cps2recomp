@@ -33,6 +33,7 @@ no name for yet by number.
 - [Nemo](#nemo) (23)
 - [Mega Twins](#mega-twins) (25)
 - [Mega Man: The Power Battle](#mega-man-the-power-battle) (31)
+- [Mega Man: The Power Battle (CPS-2)](#mega-man-the-power-battle-cps-2) (31)
 - [Mega Man 2: The Power Fighters](#mega-man-2-the-power-fighters) (45)
 - [Mighty! Pang](#mighty-pang) (26)
 - [Mercs](#mercs) (19)
@@ -798,6 +799,10 @@ no name for yet by number.
 | `new_weapon` | `08` | New Weapon (and the Ranking) |
 | `continue` | `0A` | Continue |
 | `game_over` | `0B` | Game Over |
+
+## Mega Man: The Power Battle (CPS-2)
+
+The same songs as [Mega Man: The Power Battle](#mega-man-the-power-battle).
 
 ## Mega Man 2: The Power Fighters
 

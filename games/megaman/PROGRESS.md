@@ -9,7 +9,8 @@
 - **Other sets**: the Asian one of the same date is the same program but for the word at `0000C0` (the region, which the board's
   start reads into A5+8C), so it is an `other_set` and that word the `online_words`. Its sound ROM is the same program with as
   much again of nothing after it: the USA set's is read. The Japanese one (`rockmanj`, 950922) differs in some 480,000 words,
-  its code moved: not taken. The CPS-2 versions (`mmancp2u` and its kin) are the game for another board: not taken either.
+  its code moved: not taken. The CPS-2 version (`mmancp2u`) is `games/mmancp2u`, which builds these
+  sources: they name their places in the ROM as `At(0x...)`, and its `family.h` says where those are in it.
 
 ## What is known of the game (src/megaman.h has the names)
 
@@ -95,4 +96,4 @@ Made on Windows (2026-12-22), with the ladder movie's features `free_play,infini
 
 ## Next
 
-- `rockmanj` (950922) and the CPS-2 versions as ports of their own.
+- `rockmanj` (950922) as a port of its own.
