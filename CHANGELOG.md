@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (a test build)
+
+- **Network stats position** (Online → Network stats): Bottom, as in 2.8.0, or Top right, under the health bars.
+
 ## 2.8.0
 
 **Twenty-four more arcade games from Capcom's boards, Ultra Final Fighter, 3D views of every game, and a menu in your own colours.**

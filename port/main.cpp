@@ -1118,10 +1118,14 @@ void RegisterPortFeatures() {
                                   "The host sees its highest estimated ping to a guest. A guest sees the estimate to the farthest player through the host.",
                                   kFeatureEnhanced});
     TheGame().features.push_back({"online_stats", "Online", "Network stats",
-                                  "Online, at the bottom of the picture. Simple: the ping and JIT, how much it varies, in ms. Detailed adds the "
+                                  "Online. Simple: the ping and JIT, how much it varies, in ms. Detailed adds the "
                                   "last second's rollbacks (the most frames one went back, and how many) and each player's input delay "
                                   "and run-ahead. Shown in place of Ping and Input delay. Spectators see the match's.",
                                   kFeatureEnhanced, {"Off", "Simple", "Detailed"}});
+    TheGame().features.push_back({"online_stats_place", "Online", "Network stats position",
+                                  "Bottom: in the middle, above the game's gauges. Top right: at the right, under the health bars, each player's "
+                                  "on a line of their own.",
+                                  0, {"Bottom", "Top right"}});
     TheGame().features.push_back({"online_link_rtt", "Online", "Show direct link RTT",
                                   "Show the measured round-trip time to each directly connected machine, labelled by player number. Guests see their link to the host.",
                                   0});
@@ -3018,6 +3022,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
     const bool unseen = OnlineUnseen();
     const bool told = !watching && (unseen || paused || hurried || (!menu.FullSpeed() && speedTicks > 0));
     int said = 0; // (how high the lines said so far reach)
+    std::vector<std::string> statsRight; // (Network stats, when its place is the top right: drawn last, under what else is there)
     if (told) {
         char text[64];
         if (unseen) {
@@ -3088,7 +3093,7 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         // (Network stats: the match's ping and jitter on a line; Detailed adds the last second's rollbacks (the most frames
         // one went back, and how many) and, under it, each machine's players with their input delay, run-ahead, and Early
         // frame and One frame less when on. A spectator sees the match's, as the host sends it (Netplay::MatchSaid). In
-        // place of the ping and the delay above)
+        // place of the ping and the delay above. At the top right (online_stats_place) each part is a line of its own)
         const int stats = !waiting && net->MatchSaid() ? FeatureValue("online_stats") : 0;
         if (stats) {
             *text = 0;
@@ -3096,15 +3101,17 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         if (stats) {
             char jitter[16];
             snprintf(jitter, sizeof(jitter), "%.1f", net->MatchJitter());
+            const bool right = FeatureValue("online_stats_place") == 1;
+            const char *const next = right ? "\n" : "  ";
             std::string lines = "PING " + std::to_string(net->MatchPing()) + "  JIT " + jitter;
             if (stats > 1) {
                 int count = 0, most = 0;
                 net->MatchRollbacks(count, most);
-                lines += "  ROLLBACK " + std::to_string(most) + "F x" + std::to_string(count);
+                lines += std::string(next) + "ROLLBACK " + std::to_string(most) + "F x" + std::to_string(count);
             }
-            lines += net->MatchRelayed() ? "  RELAY" : "";
+            lines += net->MatchRelayed() ? std::string(next) + "RELAY" : "";
             for (int m = 0; stats > 1 && m < net->Machines(); ++m) {
-                lines += m && W >= 320 ? "   " : "\n"; // (a machine a line on an upright game's narrow picture)
+                lines += m && W >= 320 && !right ? "   " : "\n"; // (a machine a line on an upright game's narrow picture)
                 for (int person = 0; person < net->People(m); ++person) {
                     lines += (person ? "+P" : "P") + std::to_string(net->Player(m, person) + 1);
                 }
@@ -3112,7 +3119,12 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
                 lines += " DELAY " + std::to_string(net->DelayOf(m)) + " AHEAD " + (ahead < 0 ? std::string("?") : std::to_string(ahead)) +
                          (net->EarlyOf(m) > 0 ? " EARLY" : "") + (net->OneLessOf(m) > 0 ? " 1F LESS" : "");
             }
-            said += status(lines, said, onlineOpacity);
+            if (right) {
+                std::istringstream in(lines);
+                for (std::string line; std::getline(in, line);) statsRight.push_back(line);
+            } else {
+                said += status(lines, said, onlineOpacity);
+            }
         }
         if (*text) {
             said += status(text, said, waiting ? HudOpacity{220, 255} : onlineOpacity);
@@ -3418,6 +3430,29 @@ void Port::Overlays(uint32_t *px, int W, int H, std::vector<SDL_Rect> *panels, b
         overlay::Draw(canvas, static_cast<float>(x), fpsY, size, colour, text);
         if (panels) {
             panels->push_back({x - 3, static_cast<int>(fpsY), width + 6, tall});
+        }
+        fpsY += static_cast<float>(tall + 1);
+    }
+    // (Network stats at the top right: under the health bars and the fighters' names, and under the lines above when they
+    // reach lower; in at most half the picture's width, all in one size)
+    if (notices && !statsRight.empty()) {
+        constexpr int kUnderBars = 42;
+        const recomp::text::Canvas canvas{px, W, H};
+        const int room = W / 2 - 10;
+        overlay::Size size = OverlaySize();
+        for (const std::string &line : statsRight) size = overlay::Fitting(line, size, room);
+        const int tall = overlay::LineHeight(size);
+        int y = std::max(kUnderBars, static_cast<int>(fpsY));
+        for (const std::string &whole : statsRight) {
+            for (const std::string &line : overlay::Lines(whole, size, room)) {
+                const int width = overlay::Width(line, size), x = W - 4 - width;
+                canvas.Fill(static_cast<float>(x - 3), static_cast<float>(y), static_cast<float>(width + 6), static_cast<float>(tall), {20, 22, 30, onlineOpacity.panel});
+                overlay::Draw(canvas, static_cast<float>(x), static_cast<float>(y), size, {255, 255, 255, onlineOpacity.ink}, line);
+                if (panels) {
+                    panels->push_back({x - 3, y, width + 6, tall});
+                }
+                y += tall;
+            }
         }
     }
     // (online: the menu (Port::OpenOnlineMenu), in the middle, over the game, which goes on; the port's own, not the
@@ -6011,12 +6046,12 @@ void Port::OpenOnlineMenu() {
         // Network stats has the match's)
         online.tab = "Overlay";
         online.description = "What is drawn over the match on your screen. The match goes on; the players see none of this.";
-        for (const char *key : {"online_stats", "overlay_text", "online_chat_letters", "overlay_opacity", "online_hide_names", "online_hide_streak"}) {
+        for (const char *key : {"online_stats", "online_stats_place", "overlay_text", "online_chat_letters", "overlay_opacity", "online_hide_names", "online_hide_streak"}) {
             if (const Feature *feature = FindFeature(key)) row(*feature, Menu::kOnlinePage, OnlineRow::Own, 0);
         }
     } else {
         online.pages.push_back({"Network stats", Menu::kOnlinePage, "The ping, the input delay and the connection's readings on your screen.", true});
-        for (const char *key : {"online_stats", "online_ping", "online_link_rtt", "online_delay", "online_wait_input"}) {
+        for (const char *key : {"online_stats", "online_stats_place", "online_ping", "online_link_rtt", "online_delay", "online_wait_input"}) {
             if (const Feature *feature = FindFeature(key)) row(*feature, "Network stats", OnlineRow::Own, 0);
         }
     }
@@ -7087,7 +7122,7 @@ std::string LauncherFeatureList() {
         "online_first_to", "online_unlisted", "online_host_delay", "online_people", "online_side", // set before hosting or joining
         "online_chat_private", "online_mute_spectators",              // the spectators' chat (and the match's menu)
         "online_hide_names", "online_hide_streak", "online_chat_letters", // how a match shows (port/menu.cpp: launcher only)
-        "online_ping", "online_stats", "online_link_rtt", "online_delay", "online_wait_input",  // the match's readouts (and its own menu)
+        "online_ping", "online_stats", "online_stats_place", "online_link_rtt", "online_delay", "online_wait_input",  // the match's readouts (and its own menu)
         // (set once: the in-game menu leaves them to the launcher, port/menu.cpp's InGameMenu)
         "socd", "slowdown", "hidden_characters", "skip_intro", "export_svg", "video_size", "video_replay", "scene_clip_length",
         "model_export_size",

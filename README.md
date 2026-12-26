@@ -196,7 +196,7 @@ Linux, the Steam Deck and Windows can play each other.
   or the game's menu); the match is the same for everyone. The **input lag readout** (Display tab) shows what a
   press takes to show, online too.
 - **On screen:** the players' **names** and the **score** at the top, the **win streak** of a player who keeps winning,
-  and, if you like, **network stats** at the bottom as on Fightcade: ping, jitter, each player's delay and
+  and, if you like, **network stats** at the bottom (as on Fightcade) or the top right: ping, jitter, each player's delay and
   run-ahead, and rollbacks.
 - **FT3 / FT5 / FT10:** in every fighting game, the host chooses **Set format** under Host on the **Online** page.
   Everyone sees the score, and the first side to reach the target wins the set; after the machines agree on the

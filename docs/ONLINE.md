@@ -254,7 +254,7 @@ build/mvsc/mvsc --rom rom/mvsc --join 127.0.0.1:7845 --net-service off   # (the 
 delay. **Simple** is one line: the ping and JIT, its jitter (how far each packet's time there and back is from the usual,
 on average, to a tenth of a ms). **Detailed** adds the rollbacks of the last whole second (the most frames one went back, and how many), and on
 a second line each machine's players with their input delay, run-ahead and Early frame (said in the hello; ? until known),
-with **1F LESS** in the games with One frame less when it is on (each player's own).
+with **1F LESS** in the games with One frame less when it is on (each player's own). **Network stats position** moves them to the top right, under the health bars, a line for each part.
 **N SPECTATORS** shows there for the players for five seconds as someone starts or stops watching, Network stats or not.
 
 **Overlay text** (Display) is the size of all the port writes over the game: Small (5x7 letters), Medium (the usual, the
