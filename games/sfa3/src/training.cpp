@@ -286,6 +286,14 @@ namespace {
                        (kind == kReelJuggled || (kind == kReelKnockedDown && Ram8(Player(1) + kActionStep) <= 2)) &&
                        static_cast<int16_t>(Ram16(Player(1) + kY)) > static_cast<int16_t>(kGround);
     }
+    // Which of the steps to come are extra ones, by the speed: the same presses begun with them falling elsewhere make a move of
+    // other heights and lengths, so a recording is replayed when they fall as they did (normal speed has none: always 0)
+    uint32_t Beat(Machine &) {
+        const uint8_t *steps = ProgramOpcodes(kSpeedSteps + 4u * (Ram8(kSpeedNow) & 0x0F)); // (read through the program counter)
+        const uint32_t extra = static_cast<uint32_t>(steps[0]) << 24 | static_cast<uint32_t>(steps[1]) << 16 | static_cast<uint32_t>(steps[2]) << 8 | steps[3];
+        const int at = Ram8(kStepCount) & 31;
+        return at ? extra >> at | extra << (32 - at) : extra;
+    }
     // Recovering in the air: two punches every other frame (new presses), the stick held the way chosen
     uint16_t AirRecovery(int frame, uint16_t way) {
         return static_cast<uint16_t>(way | ((frame & 1) ? 0 : (kPunch1 | kPunch2)));
@@ -436,6 +444,7 @@ void RegisterTraining() {
     d.framesY = 0.735f;
     d.framesTop = 190;
     d.dummyView = DummyView;
+    d.beat = Beat;
     d.afterDummy = AfterDummy;
     d.dummyAfterAfresh = true;
     d.framesFirstInState = true;

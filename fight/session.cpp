@@ -261,6 +261,9 @@ namespace {
         if (d.dummyView) {
             d.dummyView(machine, view);
         }
+        if (view.fighting && d.beat) {
+            view.beat = d.beat(machine);
+        }
         g_dummy.BeforeFrame(machine.players[0], machine.players[1], view);
         if (d.afterDummy) {
             d.afterDummy(machine, view);

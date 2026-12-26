@@ -17,6 +17,7 @@ inline constexpr Place kPlaceList[] = {
     {0x0011AA, 0x0011A6}, // One frame less: the interrupt's bases (src/early_picture.cpp) by hand
     {0x001516, 0x001512}, // One frame less: the scroll registers (src/early_picture.cpp) by hand
     {0x003AB2, 0x003AAE}, // an instruction, 3 on alike
+    {0x008BE2, 0x008B9C}, // the speeds' extra steps, a table in the code: the same bytes, once only, by hand
     {0x008CCE, 0x008C88}, // the same entry of a jump table, 24 on alike
     {0x008F1A, 0x008EC8}, // the dramatic battle's test of the kicks held (src/dramatic.cpp) by hand
     {0x0090B8, 0x00906C}, // an instruction, 1 on alike
