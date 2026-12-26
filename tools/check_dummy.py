@@ -20,7 +20,8 @@ A training session is started and a state kept once the two may move. From it:
            own pad, which presses the recording: work RAM must be the same, byte for byte, through all three passes
   later    the replay begun 1, 2 and 3 frames later (a game that reads the stick only every few frames answers a replay
            off that beat otherwise, or adds its fast speed's steps by one: a pass waits for its recording's beat, as the
-           game's sources say it): off the ground, in each move and moved across on the recording's frames
+           game's sources say it): off the ground, in each move and moved across on the recording's frames, and both
+           fighters where they are in the replay begun on time
   side     the dummy on player 1's other side: the presses turned round, the jump as recorded, the first step back going
            the other way
   restart  Start over in the middle of a replay: once the two may move again the replay is from its first press, whole
@@ -95,10 +96,11 @@ def runs(frames):
 
 
 class Judge:
-    """One game's parts and what was wrong with each. `recording`: the frames of the recording from its first press"""
+    """One game's parts and what was wrong with each. `recording`: the frames of the recording from its first press; `on_time`: the
+    replay's first pass"""
 
     def __init__(self):
-        self.bad, self.lines, self.recording = [], [], []
+        self.bad, self.lines, self.recording, self.on_time = [], [], [], []
 
     def say(self, name, wrong, right=''):
         self.lines.append(f'    {name}: ' + (f"FAIL: {'; '.join(wrong)}" if wrong else f'ok{right and ": " + right}'))
@@ -121,7 +123,8 @@ class Judge:
     def begins(self, log, where, before=0):
         """(the frame a pass begins on, what is wrong with it): at `where`, or as soon after as the game is on the recording's
         beat, the dummy standing and the beat another until then. `before`: the frames of the log not looked at"""
-        found = next((n for n in range(before, len(log)) if log[n]['mode'] == PLAYING), None)
+        # (the frame it is given the first press on: its place in the recording is one past it then)
+        found = next((n for n in range(before, len(log)) if log[n]['mode'] == PLAYING and log[n]['at'] == FIRST + 1), None)
         if found is None:
             return where, ['no replay']
         waited = log[where:found]
@@ -160,6 +163,8 @@ class Judge:
     def replay(self, log, by_hand, at):
         for n, begin in enumerate(self.passes(log, at)):
             self.say(f'replay, pass {n + 1}', self.wrong[n] + self.presses(log, begin) + self.jump(log, begin))
+            if n == 0:
+                self.on_time = log[begin:begin + PASS]
         end = begin + PASS
         bad = [n for n in range(end) if log[n]['ram'] != by_hand[n]['ram']]
         self.say("replay beside player 2's own pad", [f'the game is not the same in {len(bad)} frames of {end}, from {bad[0] - at} of the replay on'] if bad else [])
@@ -171,10 +176,14 @@ class Judge:
             bad = [n for n in range(PASS) if log[at + n]['act'] != rec[n]['act']]
             if bad:
                 wrong.append(f'in its moves on other frames than recorded ({runs(bad)})')
-            apart = [abs((log[at + n]['x2'] - log[at + n]['x1']) - (log[at]['x2'] - log[at]['x1'])
-                         - (rec[n]['x2'] - rec[n]['x1']) + (rec[0]['x2'] - rec[0]['x1'])) for n in range(PASS)]
-            if max(apart) > 1:
-                wrong.append(f'up to {max(apart)} pixels from where it went as recorded, from frame {next(n for n in range(PASS) if apart[n] > 1)} on')
+            # Its own way across (not its distance from player 1, whom its attacks knock back, from where that one stands now)
+            moved = [abs((log[at + n]['x2'] - log[at]['x2']) - (rec[n]['x2'] - rec[0]['x2'])) for n in range(PASS)]
+            if max(moved) > 1:
+                wrong.append(f'up to {max(moved)} pixels from where it went as recorded, from frame {next(n for n in range(PASS) if moved[n] > 1)} on')
+            # ... and the replay begun on time, from the same state: both fighters where they were in it, on every frame
+            bad = [n for n in range(min(PASS, len(self.on_time))) if any(log[at + n][k] != self.on_time[n][k] for k in ('x1', 'x2', 'y', 'act'))]
+            if bad or not self.on_time:
+                wrong.append(f'not as the replay begun on time in {len(bad)} frames ({runs(bad)})')
         self.say(f'later, {late} frames', wrong)
 
     def side(self, log, at):
@@ -334,6 +343,7 @@ def self_test():
     def judged(**broken):
         it = Judge()
         it.record(play(LEAD, False), LEAD, LEAD + LENGTH + 5)
+        it.on_time = play(LEAD, True, first=FIRST)[LEAD:LEAD + PASS]
         it.later(play(LEAD, True, first=FIRST, **broken), 1, LEAD)
         it.side(play(LEAD, True, first=FIRST, away=-1, **broken), LEAD)
         one = play(LEAD, True, first=FIRST, **broken)
