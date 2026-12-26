@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The training dummy's Replay in Street Fighter Alpha 3** makes the moves that were recorded every time. At the turbo speeds the
+  game runs an extra step on some frames, and a replay begun with those falling elsewhere jumped to other heights and ended up in another
+  place. A replay now waits for the right frame: 2 frames at most at Turbo 2, 25 at Turbo 1. Save states from before still load; the
+  recordings in them play as they did.
 - **Other games' stages, wide and with invisible walls**: at a stage's end another game's stage now moves with the
   fighters (it stood 64 columns off, with a black strip behind them), and the parts of the wide view no board ever showed
   are filled right across, in every game with widescreen. Its far planes stop where their art does.
@@ -13,6 +17,8 @@
   Daimakaimura. It did nothing there; their settings are on the Board page.
 - **Window size 1x** (Display): the board's own 224 lines, for a program that enlarges the window itself.
 - **Android TV** (issue #629): the app is listed among a TV's apps, with a picture of its own.
+- **The training dummy's Record and Replay are tested by a machine now**, in every fighting game and before each release: a
+  recording is made, replayed several times over and from both sides, and has to be the same moves frame by frame.
 
 ## 2.8.0
 
