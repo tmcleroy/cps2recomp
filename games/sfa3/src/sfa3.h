@@ -53,6 +53,11 @@ enum : uint16_t { kGameChoosing = 2, kGameMatch = 4, kMatchRound = 6, kRoundFoug
 constexpr uint32_t kClock = 0xFF8109, kClockFrames = 0xFF810A;
 constexpr uint8_t kClockFull = 99;
 constexpr uint32_t kClockTick = At(0x009BFE);
+
+// The game's speed in a fight (0 normal, 6 and 8 the turbo ones: 008E7E) and its count of steps. After each step 008BA8 looks
+// at the count's bit (the low five) of the speed's long in a table: set, the next step follows in the same frame
+constexpr uint32_t kSpeedNow = 0xFF8116, kStepCount = 0xFF8081;
+constexpr uint32_t kSpeedSteps = At(0x008BE2);
 // From A5: the round's result (009BEE: 1 player 1 won, 2 player 2), time over (009C14)
 constexpr uint32_t kRoundResult = 0xFF810C, kTimeOver = 0xFF810D;
 // From A5: a bit for each player whose pose at the round's end is over (029E10, by the player's +101; the next round
