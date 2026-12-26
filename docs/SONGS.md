@@ -24,6 +24,7 @@ no name for yet by number.
 - [Final Fight](#final-fight) (19)
 - [Forgotten Worlds](#forgotten-worlds) (20)
 - [Giga Wing](#giga-wing) (16)
+- [Gulun.Pa!](#gulunpa) (34)
 - [Hyper Street Fighter II](#hyper-street-fighter-ii) (43)
 - [Knights of the Round](#knights-of-the-round) (31)
 - [Magic Sword](#magic-sword) (23)
@@ -498,6 +499,45 @@ no name for yet by number.
 | `boss` | `0A` | A boss |
 | `stage_clear` | `14` | A stage cleared (played once) |
 | `continue` | `10` | Continue and game over |
+
+## Gulun.Pa!
+
+| File name | Number | What it is |
+|---|---|---|
+| `levels_1` | `20` | Levels 1 to 19 |
+| `levels_20` | `34` | Levels 20 to 39 |
+| `levels_40` | `2F` | Levels 40 to 59 |
+| `levels_60` | `25` | Levels 60 to 79 |
+| `levels_80` | `2A` | From level 80 on |
+| `nearly_full` | `2C` | The space is nearly full |
+| `mode` | `3B` | The choice of a mode |
+| `game_over` | `3C` | The end of a game |
+| `bonus` | `3E` | The space tidied |
+| `ranking` | `29` | The rankings |
+| `how_to_play` | `43` | How to play |
+| `name` | `3A` | A name for the ranking |
+| `unused_21` | `21` | Only in the test menu: 21 |
+| `unused_22` | `22` | Only in the test menu: 22 |
+| `unused_23` | `23` | Only in the test menu: 23 |
+| `unused_26` | `26` | Only in the test menu: 26 |
+| `unused_27` | `27` | Only in the test menu: 27 |
+| `unused_28` | `28` | Only in the test menu: 28 |
+| `unused_2b` | `2B` | Only in the test menu: 2B |
+| `unused_2d` | `2D` | Only in the test menu: 2D |
+| `unused_2e` | `2E` | Only in the test menu: 2E |
+| `unused_30` | `30` | Only in the test menu: 30 |
+| `unused_31` | `31` | Only in the test menu: 31 |
+| `unused_32` | `32` | Only in the test menu: 32 |
+| `unused_33` | `33` | Only in the test menu: 33 |
+| `unused_35` | `35` | Only in the test menu: 35 |
+| `unused_36` | `36` | Only in the test menu: 36 |
+| `unused_37` | `37` | Only in the test menu: 37 |
+| `unused_38` | `38` | Only in the test menu: 38 |
+| `unused_39` | `39` | Only in the test menu: 39 |
+| `unused_3d` | `3D` | Only in the test menu: 3D |
+| `unused_3f` | `3F` | Only in the test menu: 3F |
+| `unused_44` | `44` | Only in the test menu: 44 |
+| `unused_45` | `45` | Only in the test menu: 45 |
 
 ## Hyper Street Fighter II
 

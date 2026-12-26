@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 170 of Capcom's, 1 community game, 56 patched ones, and 5 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 171 of Capcom's, 1 community game, 56 patched ones, and 5 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -136,6 +136,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [Ghouls n Ghosts](../games/ghouls/README.md) | `ghouls` (World) | – |
 | [Ghouls n Ghosts Japan](../games/daimakair/README.md) | `daimakair` (Japan Resale Ver.) | – |
 | [Giga Wing](../games/gigawing/README.md) | `gigawing` (USA 990222) | `gigawinga` (Asia 990222), `gigawingh` (Hispanic 990222), `gigawingb` (Brazil 990222), `gigawingj` (Japan 990223) |
+| [Gulun.Pa!](../games/gulunpa/README.md) | `gulunpa` (Japan 931220 L, prototype) | – |
 | [Knights of the Round](../games/knights/README.md) | `knights` (World 911127) | – |
 | [Magic Sword](../games/msword/README.md) | `msword` (World 900725) | – |
 | [Mars Matrix](../games/mmatrix/README.md) | `mmatrix` (USA 000412) | `mmatrixa` (Asia 000412), `mmatrixj` (Japan 000412) |

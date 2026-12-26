@@ -75,6 +75,7 @@ the build tells you which one is missing or different.
 | [Mega Man: The Power Battle](../games/megaman/README.md) | `megaman` | `megaman` (USA 951006) or `megamana` (Asia 951006) |
 | [Forgotten Worlds](../games/forgottn/README.md) | `forgottn` | `forgottn` (World, newer), `forgottna` (World) or `forgottnuaa` (USA) |
 | [Ghouls'n Ghosts (Japan)](../games/daimakair/README.md) | `daimakair` | `daimakair` (Japan, the resale version) |
+| [Gulun.Pa!](../games/gulunpa/README.md) | `gulunpa` | `gulunpa` (Japan 931220 L, prototype) |
 | [Magic Sword](../games/msword/README.md) | `msword` | `msword` (World 900725) |
 | [Mega Man 2: The Power Fighters](../games/megaman2/README.md) | `megaman2` | `megaman2` (USA 960708), `megaman2a` (Asia 960708) or `rockman2j` (Japan 960708) |
 | [Strider](../games/strider/README.md) | `strider` | `strider` (USA, B-Board 89624B-2) |

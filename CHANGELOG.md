@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Gulun.Pa!** (early; `games/gulunpa`, set `gulunpa`, CPS-1, Japan 931220 L): Capcom's unsold prototype of 1993, critters to line up by
+  fours with a ring that turns them, for one player or two against each other or side by side, at one machine or online. Free play (which its
+  program has and never turns on), a start at any level, any of the board's twenty-one unused songs, cheats, score attack, attract mode by its
+  parts, the pictures in a viewer, the board's settings, the two rankings kept, the custom soundtrack.
 - **Other games' stages, wide and with invisible walls**: at a stage's end another game's stage now moves with the
   fighters (it stood 64 columns off, with a black strip behind them), and the parts of the wide view no board ever showed
   are filled right across, in every game with widescreen. Its far planes stop where their art does.

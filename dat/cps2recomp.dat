@@ -1407,6 +1407,18 @@
 		<rom name="gmd.12m" merge="gmd.12m" size="4194304" crc="50bc7a31" sha1="7283569fc646c39f4c693f14e0ce7ff2ee49111a"/>
 		<rom name="gmahou.key" size="20" crc="76a5e659" sha1="7babf076dee618ec9f88d8ca0eaef6af29c43a3b"/>
 	</game>
+	<game name="gulunpa">
+		<description>Gulun.Pa! (Japan 931220 L, prototype)</description>
+		<rom name="26" size="131072" crc="f30ffa29" sha1="9e70daf4229485dc5700b074dba55839c7357351"/>
+		<rom name="30" size="131072" crc="5d35f737" sha1="47b6bfa6eaa512684e12c23162243d1a21cb1a7a"/>
+		<rom name="1" size="524288" crc="b55e648f" sha1="e22eec707b3b1ad8fb93c0f2df41ccf72cd03440"/>
+		<rom name="2" size="524288" crc="ad033bce" sha1="b37b1d341e61502aa4213b049b14974fab8a0445"/>
+		<rom name="3" size="524288" crc="36c3951a" sha1="74edaca2c78dd6a304ea702091a9f0b7f6036e41"/>
+		<rom name="4" size="524288" crc="ff0cb826" sha1="fec7833652e6789e886a1ec7b4680a608ddbbe20"/>
+		<rom name="9" size="65536" crc="15afd06f" sha1="1a4ff3e11e55266e7c93743b6564c226eaaba142"/>
+		<rom name="18" size="131072" crc="9997a34f" sha1="8e107d6413836c48fc57e4a9b89ae99a9e381e8b"/>
+		<rom name="19" size="131072" crc="e95270ac" sha1="dc684abfa1ea276a00ec541ab8f3f9f131375faa"/>
+	</game>
 	<game name="hsf2">
 		<description>Hyper Street Fighter II: The Anniversary Edition (USA 040202)</description>
 		<year>2004</year>

@@ -93,6 +93,7 @@ the in-game menu.
 | Ghouls n Ghosts | `ghouls` |
 | Ghouls n Ghosts Japan | `daimakair` |
 | Giga Wing | `gigawing` |
+| Gulun.Pa! | `gulunpa` |
 | Hyper Street Fighter II | `hsf2` |
 | Knights of the Round | `knights` |
 | Magic Sword | `msword` |
