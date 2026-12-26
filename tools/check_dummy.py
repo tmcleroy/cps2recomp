@@ -235,7 +235,7 @@ class Game(Judge):
         edges = sorted({0} | {e for presses in (one, two) for start, count, _ in presses for e in (start, start + count)})
         movie = self.out / f'{name}.movie'
         movie.write_text(''.join(f'{n} {held(n, one):04x} {held(n, two):04x}\n' for n in edges))
-        for old in ('settings.ini', f'{name}.eeprom'):
+        for old in ('settings.ini', f'{name}.ini', f'{name}.eeprom'):
             (self.out / old).unlink(missing_ok=True)
         command = [self.program, '--rom', self.rom, '--headless', '--frames', frames, '--movie', movie, '--settings', self.out / f'{name}.ini',
                    '--eeprom', self.out / f'{name}.eeprom', '--features', 'free_play,dummy_coin_keys', *more]
@@ -305,9 +305,9 @@ class Game(Judge):
         begin = LEAD
         log = self.play('menu', begin + LENGTH + 30 + BEAT + PASS, 'fight', [(begin + s, c, b) for s, c, b in MOVES], (),
                         '--keys', f'{begin}:fdummy_does=4,{begin + LENGTH + 20}:fdummy_does=5')
-        start, again = (next((n for n, f in enumerate(log) if f['mode'] == m), None) for m in (RECORDING, PLAYING))
-        wrong = ['Record did not begin'] if start is None else self.presses(log, begin, 0, LENGTH)
-        wrong += ['Replay did not begin'] if again is None else self.presses(log, again) + self.jump(log, again)
+        again, late = self.begins(log, begin + LENGTH + 20, 1)
+        wrong = [] if any(f['mode'] == RECORDING for f in log) else ['Record did not begin']
+        wrong += self.presses(log, begin, 0, LENGTH) + late + self.presses(log, again) + self.jump(log, again)
         self.say('menu', wrong)
 
 
