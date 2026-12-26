@@ -150,7 +150,7 @@ add_notices() {
     cp "$DEPS/SDL3-$SDL_VERSION/LICENSE.txt" "$1/licenses/SDL3.txt"
     cp "$2/_deps/imgui-src/LICENSE.txt" "$1/licenses/DearImGui.txt"
     cp "$(find "$2/_deps/inter-src" -iname 'LICENSE*' | head -1)" "$1/licenses/Inter-OFL.txt"
-    cp "$ROOT/recomp-common/Galmuri-OFL.txt" "$ROOT/recomp-common/launcher/GowunDodum-OFL.txt" "$1/licenses/"
+    cp "$ROOT/recomp-common/Galmuri-OFL.txt" "$ROOT/recomp-common/launcher/GowunDodum-OFL.txt" "$ROOT/port/Jersey10-OFL.txt" "$1/licenses/"
     cp "$ROOT/recomp-common/launcher/flags-LICENSE.txt" "$1/licenses/flag-icons-MIT.txt"
     # (the video recording's AAC encoder, FAAC, downloaded into the games' build: its licence; and the licence
     # statements of minih264 and minimp4, CC0, from the ends of their files)

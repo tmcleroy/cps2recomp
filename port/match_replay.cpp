@@ -6,6 +6,7 @@
 
 #include "game_info.h"
 #include "i18n.h"
+#include "overlay_text.h"
 #include "port.h"
 #include "soundtrack.h" // (TextPath, PathText)
 #include "../fight/battle.h"
@@ -1164,13 +1165,13 @@ namespace {
         const Canvas &c;
         bool big;
         float Width(const std::string &s) const {
-            return big ? recomp::text::TextWidth(s.c_str(), 1) : recomp::text::SmallTextWidth(s.c_str(), 1);
+            return big ? port::overlay::WordsWidth(s.c_str(), 1) : port::overlay::WordsWidth(s.c_str(), 1, true);
         }
         void Draw(float x, float y, Color ink, const std::string &s) const {
             if (big) {
-                c.Text(x, y, 1, 0, ink, s.c_str());
+                port::overlay::Words(c, x, y, 1, ink, s.c_str());
             } else {
-                c.SmallText(x, y, 1, ink, s.c_str());
+                port::overlay::Words(c, x, y, 1, ink, s.c_str(), true);
             }
         }
     };
@@ -1213,9 +1214,9 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
     const bool high = FeatureValue("frame_meter") || FeatureValue("frame_data");
     const float noteY = high ? (big ? 96.0f : 86.0f) : 28;
     if (tick < r.noteUntil && !r.note.empty()) {
-        const float wn = recomp::text::TextWidth(recomp::Tr(r.note.c_str()), 1);
+        const float wn = port::overlay::WordsWidth(recomp::Tr(r.note.c_str()), 1);
         c.Fill((width - wn) / 2 - 3, noteY, wn + 6, 12, kPanel);
-        c.Text((width - wn) / 2, noteY + 2, 1, 0, kLit, recomp::Tr(r.note.c_str()));
+        port::overlay::Words(c, (width - wn) / 2, noteY + 2, 1, kLit, recomp::Tr(r.note.c_str()));
     }
     // (a row of them, centred, each to click)
     const auto hints = [&](float y, const std::vector<Hint> &row, float gap) {
@@ -1242,11 +1243,11 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
         }
         // (the button that stops it: Start for the pad's own side, Coin for the other)
         const int side = r.Taken(0) ? 0 : 1;
-        const float w1 = recomp::text::TextWidth(line.c_str(), 1);
+        const float w1 = port::overlay::WordsWidth(line.c_str(), 1);
         const float y = high ? 45.0f : static_cast<float>(H) - 24 - lowEdge;
         c.Fill(0, y - 3, width, big ? 27.0f : 24.0f, kPanel);
         c.Fill((width - w1) / 2 - 10, y, 7, 7, kRed);
-        c.Text((width - w1) / 2, y, 1, 0, kWhite, line.c_str());
+        port::overlay::Words(c, (width - w1) / 2, y, 1, kWhite, line.c_str());
         hints(y + 12, {{r.takenBy[side] == side ? "START" : "COIN", big ? "STOP" : "STOP PLAYING", Click::StopPlaying},
                        {"BACKSPACE / L1", "RESET", Click::Reset}, {"ESC", "MENU", Click::Menu}}, big ? 12.0f : 18.0f);
         return;
@@ -1275,7 +1276,7 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
         state = big ? recomp::Tr("OUT OF STEP") : state + "  " + recomp::Tr("OUT OF STEP");
     }
     const std::string where = MatchReplay::Length(r.at) + (big ? "/" : " / ") + MatchReplay::Length(r.play.frames);
-    const float stateW = recomp::text::TextWidth(state.c_str(), 1), whereW = recomp::text::TextWidth(where.c_str(), 1);
+    const float stateW = port::overlay::WordsWidth(state.c_str(), 1), whereW = port::overlay::WordsWidth(where.c_str(), 1);
     // The timeline: the rounds' beginnings marked, the loop shaded, where it is now (dragged: where it is taken to)
     const float rowY = top + (big ? 22.0f : 12.0f);
     const float left = big ? sideEdge + whereW + 8 : sideEdge;
@@ -1294,7 +1295,7 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
         c.Fill(x, lineY - 2, 1, thick + 4, kWhite);
         number++;
         if (!big) {
-            c.SmallText(x + 2, lineY - 7, 1, kDim, ("R" + std::to_string(number)).c_str());
+            port::overlay::Words(c, x + 2, lineY - 7, 1, kDim, ("R" + std::to_string(number)).c_str(), true);
         }
     }
     c.Fill(xIn(left, across, now) - 1, lineY - 3, 3, thick + 6, kWhite);
@@ -1304,19 +1305,19 @@ void Port::MatchBar(uint32_t *px, int W, int H) const {
     if (tick < r.mouseUntil && (r.dragging || MatchUnder(r.mouseX, r.mouseY) == Click::Timeline)) {
         // (the time the mouse is at, over it)
         const std::string at = MatchReplay::Length(static_cast<uint32_t>(MatchTimeAt(r.mouseX)));
-        const float w = recomp::text::TextWidth(at.c_str(), 1);
+        const float w = port::overlay::WordsWidth(at.c_str(), 1);
         const float x = std::clamp(r.mouseX - w / 2, left, std::max(left, right - w));
         c.Fill(x - 2, top - 12, w + 3, 11, kPanel);
-        c.Text(x, top - 10, 1, 0, kWhite, at.c_str());
+        port::overlay::Words(c, x, top - 10, 1, kWhite, at.c_str());
     }
     // Where it is, and how it plays: beside the timeline, or under it at the ends
     const float wordsY = big ? top + 7 : rowY;
-    c.Text(sideEdge, wordsY, 1, 0, kWhite, where.c_str());
-    c.Text(width - sideEdge - stateW, wordsY, 1, 0, r.over || r.outOfStep ? kLit : kWhite, state.c_str());
+    port::overlay::Words(c, sideEdge, wordsY, 1, kWhite, where.c_str());
+    port::overlay::Words(c, width - sideEdge - stateW, wordsY, 1, r.over || r.outOfStep ? kLit : kWhite, state.c_str());
     if (!big) {
-        c.SmallText(sideEdge, rowY + 10, 1, kDim, recomp::i18n::TrFormat("FRAME {}", {std::to_string(r.at)}).c_str());
+        port::overlay::Words(c, sideEdge, rowY + 10, 1, kDim, recomp::i18n::TrFormat("FRAME {}", {std::to_string(r.at)}).c_str(), true);
         const std::string label = Upper(r.play.label);
-        c.SmallText(width - sideEdge - recomp::text::SmallTextWidth(label.c_str(), 1), rowY + 10, 1, kDim, label.c_str());
+        port::overlay::Words(c, width - sideEdge - port::overlay::WordsWidth(label.c_str(), 1, true), rowY + 10, 1, kDim, label.c_str(), true);
     }
     // The transport, in the middle: each picture, or a word where no picture says it, and its control under it (large:
     // beside it); lit, what is going on

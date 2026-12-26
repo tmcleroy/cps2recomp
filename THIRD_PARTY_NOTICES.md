@@ -104,6 +104,7 @@ archives carry them in `licenses/sound-decoders.txt`.
 | File | Project | Licence |
 | --- | --- | --- |
 | `third_party/stb_vorbis.c` | [stb](https://github.com/nothings/stb) `stb_vorbis` 1.22 (commit 2c980bb), by Sean Barrett | Public domain, or MIT |
+| `third_party/stb_truetype.h` | [stb](https://github.com/nothings/stb) `stb_truetype` 1.28 (commit 9f755b6), by Sean Barrett | Public domain, or MIT |
 | `third_party/dr_flac.h` | [dr_libs](https://github.com/mackron/dr_libs) `dr_flac` 0.13.4 (commit dfe8377), by David Reid | Public domain, or MIT No Attribution |
 | `third_party/dr_mp3.h` | dr_libs `dr_mp3` 0.7.4 (the same commit), by David Reid, after minimp3 by lieff | Public domain, or MIT No Attribution |
 | `third_party/dr_wav.h` | dr_libs `dr_wav` 0.14.6 (the same commit), by David Reid | Public domain, or MIT No Attribution |
@@ -251,6 +252,15 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 The launcher uses [Gowun Dodum](https://github.com/yangheeryu/Gowun-Dodum), copyright 2021 The Gowun Dodum Project Authors.
 The in-game menu uses the Hangul syllables from [Galmuri7](https://github.com/quiple/galmuri), copyright 2019–2025 Lee Minseo.
 Both fonts use the SIL Open Font License 1.1. See `recomp-common/launcher/GowunDodum-OFL.txt` and `recomp-common/Galmuri-OFL.txt`.
+
+### The text over the game
+
+Its letters (`port/overlay_font.inc`) are the Latin ones of [Inter](https://github.com/rsms/inter) SemiBold, copyright 2020 The Inter
+Project Authors. SIL Open Font License 1.1: see `port/Inter-OFL.txt`.
+
+The retro ones (`port/overlay_font_retro.inc`) are the Latin letters of
+[Jersey 10](https://github.com/scfried/soft-type-jersey), copyright 2023 The Soft Type Project Authors. SIL Open Font License 1.1: see
+`port/Jersey10-OFL.txt`.
 
 ### CPS+ 2.0 soundtrack packs (BSD-3-Clause)
 

@@ -20,6 +20,7 @@
 #include "../model/model.h"
 #include "../model/model_panel.h"
 #include "online_pad_queue.h"
+#include "smooth_text.h"
 #include "socd.h"
 #include "i18n.h"
 #include "port.h"
@@ -788,6 +789,28 @@ int RunWindowed(Port &port) {
     std::vector<uint32_t> touchPicture;
     // (online in the window look: the menu over the game, which goes on, drawn at the screen's size on the overlay)
     std::vector<uint32_t> onlineMenuPicture, onlineMenuWhite;
+    // The text over the game in smooth letters (smooth_text.h), on the overlay with what else is there (its base: the touch
+    // controls, the online menu or the model viewer's panel) over it
+    SmoothText smoothLines;
+    std::vector<uint32_t> linesPicture;
+    std::string linesKey;
+    bool linesShown = false;
+    Uint64 linesNext = 0;
+    const uint32_t *overlayBase = nullptr;
+    int overlayBaseWidth = 0, overlayBaseHeight = 0;
+    const auto setOverlay = [&](const uint32_t *pixels, int width, int height) {
+        overlayBase = pixels;
+        overlayBaseWidth = width;
+        overlayBaseHeight = height;
+        linesKey.clear();
+        linesShown = false;
+        presenter.SetOverlay(pixels, width, height);
+    };
+    const auto noLines = [&] {
+        if (linesShown) {
+            setOverlay(overlayBase, overlayBaseWidth, overlayBaseHeight);
+        }
+    };
     std::string modelPanelKey; // (what the model viewer's panel on the overlay shows)
     int onlineMenuWidth = 0, onlineMenuHeight = 0;
     Uint64 onlineMenuNext = 0;
@@ -1616,7 +1639,7 @@ int RunWindowed(Port &port) {
             touchKeptHeight = touchHeight;
             modelPanelKey.clear(); // (drawn with them)
             if (!onlineMenuShown) {
-                presenter.SetOverlay(touchPicture.empty() ? nullptr : touchPicture.data(), touchWidth, touchHeight);
+                setOverlay(touchPicture.empty() ? nullptr : touchPicture.data(), touchWidth, touchHeight);
             }
         }
 
@@ -1649,7 +1672,7 @@ int RunWindowed(Port &port) {
                     const unsigned through = ((white >> 8) & 0xFF) - ((black >> 8) & 0xFF); // (how much of what is under shows)
                     onlineMenuPicture[i] = (static_cast<uint32_t>(255 - std::min(255u, through)) << 24) | (black & 0x00FFFFFFu);
                 }
-                presenter.SetOverlay(onlineMenuPicture.data(), ow, oh);
+                setOverlay(onlineMenuPicture.data(), ow, oh);
                 onlineMenuShown = true;
             }
             modelPanelKey.clear();
@@ -1669,14 +1692,14 @@ int RunWindowed(Port &port) {
                         to[x] = to[x] >> 24 ? to[x] : from[x * touchKeptWidth / ow];
                     }
                 }
-                presenter.SetOverlay(onlineMenuPicture.data(), ow, oh);
+                setOverlay(onlineMenuPicture.data(), ow, oh);
             }
             onlineMenuShown = true;
         } else {
             if (onlineMenuShown) {
                 onlineMenuShown = false;
                 modelPanelKey.clear();
-                presenter.SetOverlay(touchPicture.empty() ? nullptr : touchPicture.data(), touchKeptWidth, touchKeptHeight);
+                setOverlay(touchPicture.empty() ? nullptr : touchPicture.data(), touchKeptWidth, touchKeptHeight);
             }
             if (port.menu.IsOpen() && port.net) {
                 // (online, the menu on the game's own picture, where it is shown: for the mouse, menu_sdl.h)
@@ -1739,6 +1762,7 @@ int RunWindowed(Port &port) {
             }
             crtGrid.assign(static_cast<size_t>(Video::kWidth) * Video::kHeight, 0);
             crtPicture.Draw(crtGrid.data(), Video::kWidth, Video::kHeight);
+            noLines();
             presenter.Show(crtGrid.data(), Video::kWidth, Video::kHeight, where, nullptr, false);
             SDL_Delay(8);
             nextFrame = SDL_GetTicksNS();
@@ -1749,6 +1773,7 @@ int RunWindowed(Port &port) {
             onlinePads.Clear();
             // View in 3D, in the menu's place while it is open
             if (port.view3d.IsOpen()) {
+                noLines();
                 port.view3d.Step();
                 const bool shown3d = show3D(turned);
                 if (!shown3d) {
@@ -1762,6 +1787,7 @@ int RunWindowed(Port &port) {
                 Arcade().Menu();
                 continue;
             }
+            noLines();
             // The game's picture as it was, with the menu over it (online, the game goes on, the menu drawn on its picture:
             // Port::Shown)
             if (menuBase.empty()) {
@@ -1925,6 +1951,53 @@ int RunWindowed(Port &port) {
 
         // (zoomed: the part of the picture the camera looks at, the readout's panels as they are)
         Zoomed zoomed;
+        // The picture as the window shows it, the text over the game drawn on the overlay in the screen's own pixels: again
+        // when it changes, ten times a second at most (the readings do all the time). Not on an arcade monitor or in a
+        // small window, where the letters are the picture's
+        const auto windowed = [&](std::vector<uint32_t> &pixels, bool readouts = false) {
+            const float scale = std::min(1.0f, 1440.0f / static_cast<float>(std::max(1, height)));
+            smoothLines.Retro(FeatureValue("overlay_font") == 0);
+            const bool smooth = !arcadeScreen && smoothLines.Fit(where.w * scale, where.h * scale, turned ? port.ShownWidth() : +Video::kHeight);
+            overlay::g_layer = smooth ? &smoothLines : nullptr;
+            const bool isZoomed = port.Windowed(pixels, zoomed, readouts);
+            overlay::g_layer = nullptr;
+            if (!smooth || !smoothLines.Any()) {
+                noLines();
+                return isZoomed;
+            }
+            const Uint64 now = SDL_GetTicksNS();
+            if (linesShown && now < linesNext) {
+                return isZoomed;
+            }
+            std::string key = std::to_string(width) + "x" + std::to_string(height) + "|" + std::to_string(where.x) + "," + std::to_string(where.y) + "|" +
+                              smoothLines.Key();
+            if (key == linesKey) {
+                return isZoomed;
+            }
+            linesKey = std::move(key);
+            linesNext = now + 100'000'000;
+            linesShown = true;
+            const int across = std::max(1, static_cast<int>(width * scale)), down = std::max(1, static_cast<int>(height * scale));
+            linesPicture.assign(static_cast<size_t>(across) * down, 0);
+            smoothLines.Paint(linesPicture, across, down, where.x * scale, where.y * scale);
+            for (int y = 0; overlayBase && y < down; y++) {
+                const uint32_t *from = &overlayBase[static_cast<size_t>(y * overlayBaseHeight / down) * overlayBaseWidth];
+                uint32_t *to = &linesPicture[static_cast<size_t>(y) * across];
+                for (int x = 0; x < across; x++) {
+                    const uint32_t base = from[x * overlayBaseWidth / across], left = 255 - (base >> 24);
+                    if (left == 255 && !base) {
+                        continue;
+                    }
+                    uint32_t mixed = base;
+                    for (unsigned shift = 0; shift < 32; shift += 8) {
+                        mixed += (((to[x] >> shift) & 0xFF) * left / 255) << shift;
+                    }
+                    to[x] = mixed;
+                }
+            }
+            presenter.SetOverlay(linesPicture.data(), across, down);
+            return isZoomed;
+        };
         // (--video gpu: the game's picture drawn on the GPU from the native records, with the readouts over it, when the
         // presenter draws with SDL_GPU and the GPU can draw the frame: gpu_picture.h; else the CPU's picture)
         bool drawn = false;
@@ -1942,6 +2015,7 @@ int RunWindowed(Port &port) {
             const int w = menuWantWidth ? menuWantWidth : static_cast<int>(std::lround(h * menuWhere.w / std::max(1.0f, menuWhere.h)));
             loadingPicture.assign(static_cast<size_t>(w) * h, 0xFF000000u);
             DrawLoading(loadingPicture.data(), w, h, port.menu.Compact(), static_cast<int>(SDL_GetTicks() / 66), recomp::Tr("Loading"));
+            noLines();
             presenter.Show(loadingPicture.data(), w, h, menuWhere, nullptr, false);
             drawn = true;
         } else if (jumping == 1) {
@@ -1958,6 +2032,7 @@ int RunWindowed(Port &port) {
             }
             if (port.view3d.HasScene()) {
                 port.view3d.SetTurned(turned);
+                noLines();
                 port.view3d.Step(false);
                 handedAt = NowNs();
                 drawn = show3D(turned);
@@ -1991,7 +2066,7 @@ int RunWindowed(Port &port) {
             if (port.gpuWanted && port.gpuPicture.CanDrawKept() && port.gpuPicture.KeptWidth() == port.ShownWidth() &&
                 !cps2recomp::PictureMade() && !port.zoom.KeepsPanel()) {
                 static std::vector<uint32_t> readouts;
-                const bool isZoomed = port.Windowed(readouts, zoomed, true);
+                const bool isZoomed = windowed(readouts, true);
                 handedAt = NowNs();
                 drawn = presenter.ShowDrawn(
                     [&](SDL_GPUCommandBuffer *commands) { return port.gpuPicture.DrawKept(commands, readouts.data(), isZoomed); },
@@ -2001,12 +2076,12 @@ int RunWindowed(Port &port) {
         if (!drawn && turned) {
             // (the camera's zoom is a fighting game's: not with the picture turned)
             static std::vector<uint32_t> upright;
-            port.Windowed(shown, zoomed);
+            windowed(shown);
             TurnPicture(shown.data(), port.ShownWidth(), upright);
             handedAt = NowNs();
             presenter.Show(upright.data(), Video::kHeight, port.ShownWidth(), where, nullptr);
         } else if (!drawn) {
-            const bool isZoomed = port.Windowed(shown, zoomed);
+            const bool isZoomed = windowed(shown);
             handedAt = NowNs();
             if (zoomed.columns) {
                 presenter.Show(shown.data(), zoomed.width, zoomed.height, where, nullptr); // (framed: Port::Framed)
