@@ -84,6 +84,7 @@ the build tells you which one is missing or different.
 | [Mega Twins](../games/mtwins/README.md) | `mtwins` | `mtwins` (World 900619) |
 | [Three Wonders](../games/3wonders/README.md) | `3wonders` | `3wonders` (World 910520) |
 | [Pang! 3](../games/pang3/README.md) | `pang3` | `pang3` (Europe 950601) |
+| [Pnickies](../games/pnickies/README.md) | `pnickies` | `pnickj` (Japan 940608) |
 | [Quiz & Dragons](../games/qad/README.md) | `qad` | `qad` (USA 920701) |
 | [Dynasty Wars](../games/dynwar/README.md) | `dynwar` | `dynwar` (USA, B-Board 89624B-?) |
 | [Mercs](../games/mercs/README.md) | `mercs` | `mercs` (World 900302) |

@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 170 of Capcom's, 1 community game, 56 patched ones, and 5 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 171 of Capcom's, 1 community game, 56 patched ones, and 5 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -145,6 +145,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [Mighty! Pang](../games/mpang/README.md) | `mpang` (Europe 001010) | – |
 | [Nemo](../games/nemo/README.md) | `nemo` (World 901130) | – |
 | [Pang! 3](../games/pang3/README.md) | `pang3` (Europe 950601) | – |
+| [Pnickies](../games/pnickies/README.md) | `pnickj` (Japan 940608) | – |
 | [Progear](../games/progear/README.md) | `progearu` (USA 010117) | `progeara` (Asia 010117), `progear` (Europe 010117) |
 | [Progear Japan](../games/progearj/README.md) | `progearj` (Japan 010117) | – |
 | [Puzz Loop 2](../games/pzloop2/README.md) | `pzloop2` (Europe 010302) | – |

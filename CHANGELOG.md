@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Pnickies** (early; `games/pnickies`, set `pnickj`, CPS-1, Japan 940608): Compile's and Capcom's falling jelly of 1994, for one player or
+  two against each other or side by side, at one machine or online. The game's words in Japanese or in the English the program has too,
+  a start at any level, any of the board's thirty-two unused songs, cheats, score attack, attract mode by its parts, the pictures in a viewer,
+  the King in the model viewer, the board's settings, the two rankings kept, the custom soundtrack.
 - **Other games' stages, wide and with invisible walls**: at a stage's end another game's stage now moves with the
   fighters (it stood 64 columns off, with a black strip behind them), and the parts of the wide view no board ever showed
   are filled right across, in every game with widescreen. Its far planes stop where their art does.

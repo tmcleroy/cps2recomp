@@ -38,6 +38,7 @@ no name for yet by number.
 - [Mercs](#mercs) (19)
 - [Night Warriors](#night-warriors) (24)
 - [Pang! 3](#pang-3) (14)
+- [Pnickies](#pnickies) (44)
 - [Progear](#progear) (10)
 - [Progear Japan](#progear-japan) (10)
 - [Quiz & Dragons](#quiz--dragons) (43)
@@ -951,6 +952,55 @@ no name for yet by number.
 | `name` | `0A` | A Name for the Ranking |
 | `ending` | `15` | Ending |
 | `staff` | `0C` | Staff |
+
+## Pnickies
+
+| File name | Number | What it is |
+|---|---|---|
+| `one_player` | `28` | One player, or two side by side |
+| `versus` | `25` | Against each other |
+| `all_clear` | `42` | Level 100: all clear |
+| `results` | `43` | The results |
+| `bottle_full` | `40` | The bottle is full (played once) |
+| `game_over` | `47` | Game over (played once) |
+| `versus_won` | `4B` | A game won against the other (played once) |
+| `unused_20` | `20` | Only in the test menu: 20 |
+| `unused_21` | `21` | Only in the test menu: 21 |
+| `unused_22` | `22` | Only in the test menu: 22 |
+| `unused_23` | `23` | Only in the test menu: 23 |
+| `unused_24` | `24` | Only in the test menu: 24 |
+| `unused_26` | `26` | Only in the test menu: 26 |
+| `unused_27` | `27` | Only in the test menu: 27 |
+| `unused_29` | `29` | Only in the test menu: 29 |
+| `unused_2a` | `2A` | Only in the test menu: 2A |
+| `unused_2b` | `2B` | Only in the test menu: 2B |
+| `unused_2c` | `2C` | Only in the test menu: 2C |
+| `unused_2d` | `2D` | Only in the test menu: 2D |
+| `unused_2e` | `2E` | Only in the test menu: 2E |
+| `unused_2f` | `2F` | Only in the test menu: 2F |
+| `unused_30` | `30` | Only in the test menu: 30 |
+| `unused_31` | `31` | Only in the test menu: 31 |
+| `unused_32` | `32` | Only in the test menu: 32 |
+| `unused_33` | `33` | Only in the test menu: 33 |
+| `unused_34` | `34` | Only in the test menu: 34 |
+| `unused_35` | `35` | Only in the test menu: 35 |
+| `unused_36` | `36` | Only in the test menu: 36 |
+| `unused_37` | `37` | Only in the test menu: 37 |
+| `unused_38` | `38` | Only in the test menu: 38 |
+| `unused_39` | `39` | Only in the test menu: 39 |
+| `unused_3a` | `3A` | Only in the test menu: 3A |
+| `unused_3b` | `3B` | Only in the test menu: 3B |
+| `unused_3c` | `3C` | Only in the test menu: 3C |
+| `unused_3d` | `3D` | Only in the test menu: 3D |
+| `unused_3e` | `3E` | Only in the test menu: 3E (played once) |
+| `unused_3f` | `3F` | Only in the test menu: 3F (played once) |
+| `unused_41` | `41` | Only in the test menu: 41 |
+| `unused_44` | `44` | Only in the test menu: 44 |
+| `unused_45` | `45` | Only in the test menu: 45 |
+| `unused_46` | `46` | Only in the test menu: 46 (played once) |
+| `unused_48` | `48` | Only in the test menu: 48 (played once) |
+| `unused_49` | `49` | Only in the test menu: 49 |
+| `unused_4a` | `4A` | Only in the test menu: 4A (played once) |
 
 ## Progear
 

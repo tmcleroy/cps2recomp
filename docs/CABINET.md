@@ -87,6 +87,7 @@ the in-game menu.
 | Nemo | `nemo` |
 | Three Wonders | `3wonders` |
 | Pang! 3 | `pang3` |
+| Pnickies | `pnickies` |
 | Ultra Final Fighter | `ffightsf2` |
 | Final Fight Anniversary Edition | `ffightae` |
 | Forgotten Worlds | `forgottn` |

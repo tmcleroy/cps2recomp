@@ -2772,6 +2772,30 @@
 		<rom name="pcf.12m" merge="pcf.12m" size="4194304" crc="4ce235fe" sha1="795b94557e954cc0e45fd3778b609064d57a34a2"/>
 		<rom name="pfghtj.key" size="20" crc="62297638" sha1="efe090ffa8992823cfd787ade736df5487d69ca7"/>
 	</game>
+	<game name="pnickj">
+		<description>Pnickies (Japan 940608)</description>
+		<rom name="pnij_36.12f" size="131072" crc="2d4ffb2b" sha1="6e49cf89a36834fd1de8b4b860fe66f3d7d67a84"/>
+		<rom name="pnij_42.12h" size="131072" crc="c085dfaf" sha1="a31ededc3413ec4f3f5e3a1fb615b60c6197f4a5"/>
+		<rom name="pnij_09.4b" size="131072" crc="48177b0a" sha1="eba5de6cd9bb0c4ad76a13bddc9cdeb2e4380122"/>
+		<rom name="pnij_01.4a" size="131072" crc="01a0f311" sha1="9bcd8716f90ccd410543ffcdc5c2916077b8d4c3"/>
+		<rom name="pnij_13.9b" size="131072" crc="406451b0" sha1="5a7a7fecba7de8b8cf4a284b2ae7adae901623f6"/>
+		<rom name="pnij_05.9a" size="131072" crc="8c515dc0" sha1="aa1e13cf9e7cf0458bb5c4332b1ea73034f9a874"/>
+		<rom name="pnij_26.5e" size="131072" crc="e2af981e" sha1="3c2b28b4a4d457aa94a760dfca0181a9f050c319"/>
+		<rom name="pnij_18.5c" size="131072" crc="f17a0e56" sha1="7c89aca230f176e12f995892f9d1bce22c57fbdf"/>
+		<rom name="pnij_38.8h" size="131072" crc="eb75bd8c" sha1="2129460e06eb64019fc5f7eab6334ff43229b995"/>
+		<rom name="pnij_32.8f" size="131072" crc="84560bef" sha1="9e94ae434b50ecf82781080e11d0c4741e992d0d"/>
+		<rom name="pnij_10.5b" size="131072" crc="c2acc171" sha1="7c86db3f2acca1252d403c5f12c871d0357fa109"/>
+		<rom name="pnij_02.5a" size="131072" crc="0e21fc33" sha1="c4a29d45c4257c8871038d3c9b13140e874db0c1"/>
+		<rom name="pnij_14.10b" size="131072" crc="7fe59b19" sha1="a273b8b8fbfd5d31d25479a9ede09ce35e1cc873"/>
+		<rom name="pnij_06.10a" size="131072" crc="79f4bfe3" sha1="bc17cc1c8535e3d202588893713926b6c06f92fd"/>
+		<rom name="pnij_27.7e" size="131072" crc="83d5cb0e" sha1="44c93fa5eedcafc8dc6d88ee827c6cadc9c671f0"/>
+		<rom name="pnij_19.7c" size="131072" crc="af08b230" sha1="a3b5b3013012efa1860699648518f8d8031c5f30"/>
+		<rom name="pnij_39.9h" size="131072" crc="70fbe579" sha1="b5b7ed5588ecd884b20dd50bfc5385a9af03c5d8"/>
+		<rom name="pnij_33.9f" size="131072" crc="3ed2c680" sha1="0afe84d8d89f8d45afc79f6172337e622e29a8a2"/>
+		<rom name="pnij_17.13b" size="65536" crc="e86f787a" sha1="de04cbe89c655faf04afe169bfd9913049ccc4a8"/>
+		<rom name="pnij_24.12c" size="131072" crc="5092257d" sha1="95dc9d10940653b2fb37baf5c1ed27145b02104e"/>
+		<rom name="pnij_25.13c" size="131072" crc="22109aaa" sha1="cf21e75674d81b2daae2083d02f9f4b6e52722c6"/>
+	</game>
 	<game name="progear">
 		<description>Progear (Europe 010117)</description>
 		<year>2001</year>
