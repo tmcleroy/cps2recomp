@@ -275,6 +275,9 @@ struct DummyView {
     bool attackInRange = false; // something of player 1's is near enough to guard (the game's own test)
     bool guardStanding = false; //   and it must be guarded standing (an overhead, an attack from the air)
     int sinceHit = 1 << 20;     // frames since the dummy was last hit (Combos::Since(1))
+    // Where the game is in what it does by turns (the steps a fast speed adds, a control read every other frame): the same
+    // presses begun at another beat give another move. A replay's pass waits for its recording's (always 0: no waiting)
+    uint32_t beat = 0;
     // Knocked down: when the game's sources can tell (knowsDown), from the game's own state; otherwise taken to be
     // reeling for longer than DummyOptions::downAfter
     bool knowsDown = false, down = false;
@@ -294,8 +297,8 @@ public:
     bool Recording() const {
         return m_g.recording;
     }
-    // (checks, tools/check_dummy.py: what it is at after BeforeFrame, 0 nothing, 1 recording, 2 replaying, 3 the pause
-    // between two replays, 4 its answer; its slot, the next place in it, and its length)
+    // (checks, tools/check_dummy.py: what it is at after BeforeFrame, 0 nothing, 1 recording, 2 replaying, 3 the wait
+    // between two replays, or for the beat, 4 its answer; its slot, the next place in it, and its length)
     struct At {
         int mode, slot;
         uint32_t at, length;
@@ -305,6 +308,7 @@ public:
     static constexpr int kSlots = 3;
     static constexpr size_t kRecordingMost = 20 * 60;
     static constexpr int kReplayPause = 60;
+    static constexpr int kBeatWait = 32; // the most frames a pass waits for its beat (it may never come: another speed chosen since)
     static constexpr int kGuardAfterHit = 90;
     static constexpr int kFirstHitQuiet = 60; // "first hit only": a second of nothing before it guards again
 
@@ -326,6 +330,14 @@ private:
     } m_g;
     std::vector<uint16_t> m_recordings[kSlots];
     int32_t m_countdown = 0; // frames before Record keeps anything ("Recording starts"; in save states from 17 on)
+    // The game's beat (DummyView::beat) at each recording's first frame and at its first press, and how long the pass about
+    // to start has waited for it (in save states from 24 on; a recording from before is not waited for)
+    struct Beat {
+        uint32_t start = 0, press = 0;
+        uint8_t known = 0, pressed = 0, unused[2] = {};
+    } m_beats[kSlots];
+    int32_t m_waited = 0;
+    bool OffBeat(const std::vector<uint16_t> &recording, uint32_t beat);
     uint32_t Random();
     uint32_t First(const std::vector<uint16_t> &recording) const;
     std::vector<uint16_t> &Slot();

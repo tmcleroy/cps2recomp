@@ -250,10 +250,10 @@ namespace {
         for (const uint8_t byte : machine.ram) {
             ram = (ram ^ byte) * 0x100000001B3ull;
         }
-        fprintf(stderr, "dummy-frame %llu fight %d mode %d slot %d at %u len %u held %04x one %04x two %04x x %d %d y %d act %d %d ram %016llx\n",
+        fprintf(stderr, "dummy-frame %llu fight %d mode %d slot %d at %u len %u held %04x one %04x two %04x x %d %d y %d act %d %d beat %x ram %016llx\n",
                 static_cast<unsigned long long>(machine.frame), view.fighting, at.mode, at.slot, at.at, at.length, held, machine.players[0],
                 machine.players[1], X(0), X(1), static_cast<int16_t>(Ram16(Player(1) + d.x + 4)), static_cast<int>(g_frames.Now(0)),
-                static_cast<int>(g_frames.Now(1)), static_cast<unsigned long long>(ram));
+                static_cast<int>(g_frames.Now(1)), view.beat, static_cast<unsigned long long>(ram));
     }
 
     void Dummy(Machine &machine) {
@@ -278,6 +278,9 @@ namespace {
         }
         if (d.dummyView) {
             d.dummyView(machine, view);
+        }
+        if (view.fighting && d.beat) {
+            view.beat = d.beat(machine);
         }
         g_dummy.BeforeFrame(machine.players[0], machine.players[1], view);
         if (d.afterDummy) {

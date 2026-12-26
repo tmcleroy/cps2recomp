@@ -176,7 +176,7 @@ namespace {
 } // namespace
 
 namespace {
-    constexpr uint32_t kStateVersion = 23; // (5: the 68000's wait kept; 6: the custom soundtrack's place; 7: the board timing's palette copy;
+    constexpr uint32_t kStateVersion = 24; // (5: the 68000's wait kept; 6: the custom soundtrack's place; 7: the board timing's palette copy;
                                           // 8: widescreen's camera a frame ago; 9: a guest board's, runtime/guest.h;
                                           // 10: classic CPS-1 sound, machine/cps1_sound.h; 11: live tag swaps (upstream),
                                           // or MVC starting order/Cross Fever clock (the four-player preview);
@@ -190,7 +190,8 @@ namespace {
                                           // 20: the QSound board's bus on a CPS-1, machine/m68k.h, SoundBusWait;
                                           // 21: a CPS-2's timing as a board's is measured: its QSound bus and its object RAM's walk;
                                           // 22: a CPS+ soundtrack pack's player, machine/machine.cpp;
-                                          // 23: the QSound chip's output stage, sound/qsound.cpp)
+                                          // 23: the QSound chip's output stage, sound/qsound.cpp;
+                                          // 24: the beat the dummy's recordings were made on, fight/training.cpp)
 
     // (a path is UTF-8 text: by its wide name on Windows, where a folder with an accent is not in the system's code page)
     FILE *OpenFile(const std::string &path, const wchar_t *wideMode, const char *mode) {
