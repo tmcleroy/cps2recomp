@@ -13,6 +13,9 @@ and boxes, `runtime/game.h`).
 | `Dummy`, `RegisterDummy` | Player 2 stands, crouches, jumps, records and replays (three slots, or any at random), answers with a recording, guards (always, after a hit, at random) high or low; the game's own actions while guarding, while held, getting up | Each frame a `DummyView` (fighting, what it is doing, which side, whether an attack is near enough to guard and must be guarded standing, whether it is knocked down); the game's own actions as `DummyOptions` |
 | `StageBox`, `ToPicture` | A box in the stage drawn on the picture through the camera, coloured by its kind | The boxes, read the way the game's own hit tests read them |
 
+What the dummy records must come back the same in every game: `make GAME=<id> check-dummy` ([VERIFYING.md](VERIFYING.md)), part
+of giving a game its training mode.
+
 The features the dummy registers have the same names in every game (`dummy_stand`, `dummy_guard`, ...), so a
 player's `settings.ini` reads the same across the ports.
 

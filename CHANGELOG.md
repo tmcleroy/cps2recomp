@@ -13,6 +13,8 @@
   Daimakaimura. It did nothing there; their settings are on the Board page.
 - **Window size 1x** (Display): the board's own 224 lines, for a program that enlarges the window itself.
 - **Android TV** (issue #629): the app is listed among a TV's apps, with a picture of its own.
+- **The training dummy's Record and Replay are tested by a machine now**, in every fighting game and before each release: a
+  recording is made, replayed several times over and from both sides, and has to be the same moves frame by frame.
 
 ## 2.8.0
 

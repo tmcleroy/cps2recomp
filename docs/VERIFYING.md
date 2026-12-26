@@ -63,6 +63,15 @@ task gives way and so the random number (Alpha, Alpha 2 and Super Turbo part for
 many frames differ is shown, not checked. It prints a checksum of the picture hashes, which a build for any other
 system must give too.
 
+## `make GAME=<id> check-dummy`: the training dummy
+
+For every game with a training session (`tools/check_dummy.py`; `make check-dummy` for all of them that are built). A
+session is started, player 1's controls recorded on the dummy, and every frame judged: player 2 was given each press on its
+frame, three passes over, with left and right turned round while it stands on the other side; its jumps, moves and places
+are the recording's, begun on any of four frames in a row; the game is the same, byte for byte, as when player 2's own pad
+presses the recording; Start over begins a replay from its first press; a state from the middle of a recording goes on
+with none. Its logs are in `work/check-dummy/<id>/`. No window; about as long as `check-rewind`.
+
 ## `make check-rollback` (FRAMES=n): what online play needs
 
 Online play (#70) runs a frame with the other player's controls guessed, and when they come and the guess was
