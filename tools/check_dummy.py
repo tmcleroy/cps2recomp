@@ -19,7 +19,8 @@ A training session is started and a state kept once the two may move. From it:
            stands on player 1's other side), its jump as high as recorded on every frame. Then the same frames with the dummy left to player 2's
            own pad, which presses the recording: work RAM must be the same, byte for byte, through all three passes
   later    the replay begun 1, 2 and 3 frames later (a game that reads the stick only every few frames answers a replay
-           off that beat otherwise): off the ground, in each move and moved across on the recording's frames
+           off that beat otherwise, or adds its fast speed's steps by one: a pass waits for its recording's beat, as the
+           game's sources say it): off the ground, in each move and moved across on the recording's frames
   side     the dummy on player 1's other side: the presses turned round, the jump as recorded, the first step back going
            the other way
   restart  Start over in the middle of a replay: once the two may move again the replay is from its first press, whole
@@ -38,11 +39,13 @@ ROOT = Path(__file__).resolve().parents[1]
 RIGHT, LEFT, DOWN, UP, A, B, C = 1, 2, 4, 8, 0x10, 0x20, 0x80  # (machine/inputs: three attacks, two punches and a kick)
 COIN = 0x800
 FREE = 0  # (fight::Doing: 1 to 3 are a move's start-up, active and recovery frames)
-RECORDING, PLAYING = 1, 2
+RECORDING, PLAYING, WAITING = 1, 2, 3
 PAUSE = 60  # (between two passes of a replay: training.cpp's kReplayPause)
 LINE = re.compile(r'^dummy-frame \d+ fight (\d) mode (\d) slot \d at (\d+) len (\d+) held \w+ one (\w+) two (\w+) x (-?\d+) (-?\d+) '
-                  r'y (-?\d+) act (\d) (\d) ram (\w+)', re.M)
-KEYS = ('fight', 'mode', 'at', 'len', 'one', 'two', 'x1', 'x2', 'y', 'act1', 'act', 'ram')
+                  r'y (-?\d+) act (\d) (\d) beat (\w+) ram (\w+)', re.M)
+KEYS = ('fight', 'mode', 'at', 'len', 'one', 'two', 'x1', 'x2', 'y', 'act1', 'act', 'beat', 'ram')
+
+BEAT = 32  # (the most frames a pass waits for the game's beat to be its recording's: training.cpp's kBeatWait)
 
 # What is recorded: the frame from the recording's first, for how many, and what is held (the dummy stands on the right:
 # left is towards player 1). It ends as it begins, with a tap of down once the last attack is over
@@ -115,9 +118,16 @@ class Judge:
         bad = [n for n in range(PASS) if (log[begin + n]['y'] - log[begin]['y']) != (rec[n]['y'] - rec[0]['y'])]
         return [f'at another height than recorded in {len(bad)} frames ({runs(bad)})'] if bad else []
 
-    def begins(self, log, where):
-        found = next((n for n, f in enumerate(log) if f['mode'] == PLAYING), None)
-        return [] if found == where else ['no replay' if found is None else f'the replay began {found - where} frames from where it must']
+    def begins(self, log, where, before=0):
+        """(the frame a pass begins on, what is wrong with it): at `where`, or as soon after as the game is on the recording's
+        beat, the dummy standing and the beat another until then. `before`: the frames of the log not looked at"""
+        found = next((n for n in range(before, len(log)) if log[n]['mode'] == PLAYING), None)
+        if found is None:
+            return where, ['no replay']
+        waited = log[where:found]
+        if found < where or len(waited) > BEAT or any(f['mode'] != WAITING or f['two'] or f['beat'] == log[found]['beat'] for f in waited):
+            return found, [f'the replay began {found - where} frames from where it must']
+        return found, []
 
     def record(self, log, at, stopped):
         self.recording = log[at + FIRST:at + LENGTH]
@@ -136,16 +146,27 @@ class Judge:
             wrong.append('not in a round throughout')
         self.say('record', wrong, f'{LENGTH} frames, {high} off the ground, {busy} in moves')
 
+    def passes(self, log, at):
+        """The frames three passes begin on; self.wrong: what is wrong with each"""
+        begin, wrong = self.begins(log, at)
+        found, self.wrong = [begin], [wrong]
+        for _ in range(2):
+            after = found[-1] + PASS
+            begin, wrong = self.begins(log, after + PAUSE, after)
+            found.append(begin)
+            self.wrong.append(wrong)
+        return found
+
     def replay(self, log, by_hand, at):
-        for n in range(3):
-            begin = at + n * (PASS + PAUSE)
-            self.say(f'replay, pass {n + 1}', (self.begins(log, at) if n == 0 else []) + self.presses(log, begin) + self.jump(log, begin))
-        end = at + 3 * (PASS + PAUSE) - PAUSE
+        for n, begin in enumerate(self.passes(log, at)):
+            self.say(f'replay, pass {n + 1}', self.wrong[n] + self.presses(log, begin) + self.jump(log, begin))
+        end = begin + PASS
         bad = [n for n in range(end) if log[n]['ram'] != by_hand[n]['ram']]
         self.say("replay beside player 2's own pad", [f'the game is not the same in {len(bad)} frames of {end}, from {bad[0] - at} of the replay on'] if bad else [])
 
     def later(self, log, late, at):
-        rec, wrong = self.recording, self.begins(log, at) + self.presses(log, at) + self.jump(log, at)
+        rec, (at, wrong) = self.recording, self.begins(log, at)
+        wrong = wrong + self.presses(log, at) + self.jump(log, at)
         if len(log) >= at + PASS:
             bad = [n for n in range(PASS) if log[at + n]['act'] != rec[n]['act']]
             if bad:
@@ -157,7 +178,8 @@ class Judge:
         self.say(f'later, {late} frames', wrong)
 
     def side(self, log, at):
-        wrong = self.begins(log, at) + self.presses(log, at) + self.jump(log, at)
+        at, wrong = self.begins(log, at)
+        wrong = wrong + self.presses(log, at) + self.jump(log, at)
         if log[at]['x2'] >= log[at]['x1']:
             wrong.append('the dummy is not on the other side')
         # The step back and the one forward: neither the way it went as recorded, and one at least the other way (as far
@@ -186,7 +208,8 @@ class Judge:
     def loaded(self, log, at):
         kept = MOVES[CUT - 1][0] + MOVES[CUT - 1][1]
         wrong = [] if not any(f['mode'] for f in log[1:at]) else ['recording or replaying went on after the state was loaded']
-        wrong += self.begins(log[at - 5:], 5) + self.presses(log, at, FIRST, kept - FIRST, MOVES[:CUT])
+        at, late = self.begins(log, at, 1)
+        wrong += late + self.presses(log, at, FIRST, kept - FIRST, MOVES[:CUT])
         if len(log) > at and log[at]['len'] != kept:
             wrong.append(f"{log[at]['len']} frames kept of {kept}")
         self.say('loaded', wrong)
@@ -211,7 +234,7 @@ class Game(Judge):
         (self.out / f'{name}.log').write_text(done.stdout + done.stderr)
         if done.returncode:
             raise RuntimeError(f'{name}: the program stopped: ' + (done.stderr.strip().splitlines() or ['nothing said'])[-1])
-        return [dict(zip(KEYS, (int(v, 16) if k in ('one', 'two') else v if k == 'ram' else int(v) for k, v in zip(KEYS, row)))) for row in LINE.findall(done.stderr)]
+        return [dict(zip(KEYS, (int(v, 16) if k in ('one', 'two', 'beat') else v if k == 'ram' else int(v) for k, v in zip(KEYS, row)))) for row in LINE.findall(done.stderr)]
 
     def state(self, name):
         return self.out / f'{name}.state'
@@ -247,18 +270,18 @@ class Game(Judge):
         self.play('cut', cut + 5, 'fight', [p for p in pressed if p[0] < cut], save=(cut, 'cut'))
         # replay, and by player 2's own pad
         at = LEAD
-        frames = at + 3 * (PASS + PAUSE) + 10
+        frames = at + 3 * (PASS + PAUSE + BEAT)
         log = self.play('replay', frames, 'recorded', [(at - TAP, 3, COIN)])
-        by_hand = [(at + n * (PASS + PAUSE) + f, 1, bits) for n in range(3) for f, bits in enumerate(expected(log, at + n * (PASS + PAUSE))) if bits]
+        by_hand = [(begin + f, 1, bits) for begin in self.passes(log, at) if len(log) >= begin + PASS for f, bits in enumerate(expected(log, begin)) if bits]
         self.replay(log, self.play('hand', frames, 'recorded', (), by_hand), at)
         for late in (1, 2, 3):
-            self.later(self.play(f'later{late}', at + late + PASS + 5, 'recorded', [(at + late - TAP, 3, COIN)]), late, at + late)
+            self.later(self.play(f'later{late}', at + late + PASS + BEAT + 5, 'recorded', [(at + late - TAP, 3, COIN)]), late, at + late)
         # the other side
         for who, count in SIDES:
             rest = self.play('side', SIDE_FRAMES, 'recorded', [(0, count, who[0])], [(0, count, who[1])])[-60:]
             if all(f['x2'] < f['x1'] - 8 and f['y'] == rest[0]['y'] and f['act'] == FREE for f in rest):
                 at = SIDE_FRAMES + TAP
-                self.side(self.play('side', at + PASS + 5, 'recorded', [(0, count, who[0]), (SIDE_FRAMES, 3, COIN)], [(0, count, who[1])]), at)
+                self.side(self.play('side', at + PASS + BEAT + 5, 'recorded', [(0, count, who[0]), (SIDE_FRAMES, 3, COIN)], [(0, count, who[1])]), at)
                 break
         else:
             self.say('side', ['no way found to the other side'])
@@ -271,7 +294,7 @@ class Game(Judge):
         self.loaded(self.play('loaded', at + 200, 'cut', [(at - TAP, 3, COIN)]), at)
         # by the menu's row
         begin = LEAD
-        log = self.play('menu', begin + LENGTH + 30 + PASS, 'fight', [(begin + s, c, b) for s, c, b in MOVES], (),
+        log = self.play('menu', begin + LENGTH + 30 + BEAT + PASS, 'fight', [(begin + s, c, b) for s, c, b in MOVES], (),
                         '--keys', f'{begin}:fdummy_does=4,{begin + LENGTH + 20}:fdummy_does=5')
         start, again = (next((n for n, f in enumerate(log) if f['mode'] == m), None) for m in (RECORDING, PLAYING))
         wrong = ['Record did not begin'] if start is None else self.presses(log, begin, 0, LENGTH)
@@ -293,8 +316,8 @@ def has_dummy(game):
 
 def self_test():
     """The judging on a made-up game that does what it is told, and on ones broken in the ways a replay has been"""
-    def play(at, replayed, shift=0, drop=0, turn=True, beat=False, away=1, first=0, lead=None, mode=None):
-        log = [dict(fight=1, mode=0, at=0, len=LENGTH, one=0, two=0, x1=100 if away > 0 else 250, x2=250 if away > 0 else 100, y=0, act1=0, act=0, ram='')
+    def play(at, replayed, shift=0, drop=0, turn=True, beat=False, away=1, first=0, waits=0, needed=True):
+        log = [dict(fight=1, mode=0, at=0, len=LENGTH, one=0, two=0, x1=100 if away > 0 else 250, x2=250 if away > 0 else 100, y=0, act1=0, act=0, beat=0, ram='')
                for _ in range(at + LENGTH - first + PAUSE)]
         place = 0
         for n in range(first, LENGTH):
@@ -305,17 +328,19 @@ def self_test():
             log[at + n - first].update(two=sent, mode=PLAYING if replayed else RECORDING, at=n + 1, y=20 * (64 + late <= n < 100 + late),
                                        act=2 * any(s <= n < s + 20 for s, _, b in MOVES if b & (A | B | C)), ram=str(sent))
             log[at + n - first]['x2'] += place
-        return log
+        # (`waits`: frames of waiting for the beat before it begins, needed or not)
+        return log[:at] + [dict(log[at - 1], mode=WAITING, beat=int(needed)) for _ in range(waits)] + log[at:]
 
     def judged(**broken):
         it = Judge()
         it.record(play(LEAD, False), LEAD, LEAD + LENGTH + 5)
-        same = play(LEAD, True, first=FIRST)
         it.later(play(LEAD, True, first=FIRST, **broken), 1, LEAD)
         it.side(play(LEAD, True, first=FIRST, away=-1, **broken), LEAD)
         one = play(LEAD, True, first=FIRST, **broken)
         three = one + [dict(f) for _ in range(2) for f in one[LEAD:]]
-        hand = same + [dict(f) for _ in range(2) for f in same[LEAD:]]
+        waited = {k: v for k, v in broken.items() if k in ('waits', 'needed')}
+        hand = play(LEAD, True, first=FIRST, **waited)
+        hand += [dict(f) for _ in range(2) for f in hand[LEAD:]]
         it.replay(three, hand, LEAD)
         cut = play(LEAD, True, first=FIRST, **broken)
         restarted = cut[:LEAD + 200] + [dict(cut[0], fight=0)] * 30 + cut[LEAD:]
@@ -326,7 +351,10 @@ def self_test():
               ('a frame late', {'shift': 1}, lambda bad: {'later, 1 frames', 'side', 'replay, pass 1', "replay beside player 2's own pad", 'restart'} <= set(bad)),
               ('an attack dropped', {'drop': A}, lambda bad: {'later, 1 frames', 'side', 'replay, pass 3', 'restart'} <= set(bad)),
               ('not turned round', {'turn': False}, lambda bad: bad == ['side']),
-              ("off the stick's beat", {'beat': True}, lambda bad: 'later, 1 frames' in bad)]
+              ("off the stick's beat", {'beat': True}, lambda bad: 'later, 1 frames' in bad),
+              ('waiting for the beat', {'waits': 2}, lambda bad: not bad),
+              ('waiting with nothing to wait for', {'waits': 2, 'needed': False}, lambda bad: {'later, 1 frames', 'side', 'replay, pass 2'} <= set(bad)),
+              ('waiting too long', {'waits': BEAT + 1}, lambda bad: {'later, 1 frames', 'side', 'replay, pass 2'} <= set(bad))]
     failed = 0
     for name, broken, right in wanted:
         bad = judged(**broken)
