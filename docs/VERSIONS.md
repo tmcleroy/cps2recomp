@@ -1,6 +1,6 @@
 # Regions and patches
 
-Every ROM set CPS-2 Recomp plays: 170 of Capcom's, 1 community game, 56 patched ones, and 5 mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: 171 of Capcom's, 1 community game, 56 patched ones, and 5 mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -149,6 +149,7 @@ regions: they run on the same program, and play as the board plays in that regio
 | [Progear Japan](../games/progearj/README.md) | `progearj` (Japan 010117) | – |
 | [Puzz Loop 2](../games/pzloop2/README.md) | `pzloop2` (Europe 010302) | – |
 | [Quiz & Dragons](../games/qad/README.md) | `qad` (USA 920701) | – |
+| [Quiz Nanairo Dreams](../games/qndream/README.md) | `qndream` (Japan 960826) | – |
 | [Strider](../games/strider/README.md) | `strider` (USA, B-Board 89624B-2) | – |
 | [Super Gem Fighter Mini Mix](../games/pocket_fighter/README.md) | `sgemf` (USA 970904) | `pfghtj` (Japan 970904), `sgemfa` (Asia 970904), `sgemfh` (Hispanic 970904) |
 | [Super Puzzle Fighter II Turbo](../games/puzzle_fighter/README.md) | `spf2t` (Europe 960529) | `spf2ta` (Asia 960529) |

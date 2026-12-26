@@ -41,6 +41,7 @@ no name for yet by number.
 - [Progear](#progear) (10)
 - [Progear Japan](#progear-japan) (10)
 - [Quiz & Dragons](#quiz--dragons) (43)
+- [Quiz Nanairo Dreams](#quiz-nanairo-dreams) (40)
 - [Puzz Loop 2](#puzz-loop-2) (16)
 - [Street Fighter Alpha](#street-fighter-alpha) (37)
 - [Street Fighter Alpha 2](#street-fighter-alpha-2) (59)
@@ -1018,6 +1019,51 @@ The same songs as [Progear](#progear).
 | `ending` | `41` | Ending |
 | `name_entry` | `42` | Name Entry |
 | `ranking` | `43` | Ranking |
+
+## Quiz Nanairo Dreams
+
+| File name | Number | What it is |
+|---|---|---|
+| `capcom` | `2E` | The first notices |
+| `story_1` | `24` | The show: the story, its beginning |
+| `story_2` | `25` | The show: the story, its end |
+| `ranking` | `2A` | The ranking |
+| `fairy` | `0A` | The fairy |
+| `name` | `0C` | A new player's name |
+| `board_spring` | `0D` | The board, April to June |
+| `board_summer` | `20` | The board, July to September |
+| `megumi` | `01` | Megumi Morinaga |
+| `kumiko` | `02` | Kumiko Ezaki |
+| `emi` | `03` | Emi Sakuma |
+| `saki` | `04` | Saki Kanebo |
+| `mayumi` | `05` | Mayumi Tohato |
+| `momoko` | `06` | Momoko Fujiya |
+| `charlotte` | `07` | Charlotte |
+| `comic` | `08` | Somebody else in town |
+| `demon` | `0B` | The demon |
+| `hearts` | `12` | Whose heart do you want to know? |
+| `month` | `11` | A new month |
+| `scene_13` | `13` | Scenes with Kumiko |
+| `scene_19` | `19` | A scene with Kumiko |
+| `scene_16` | `16` | A scene with Momoko |
+| `scene_1c` | `1C` | Scenes with Momoko and Megumi |
+| `scene_14` | `14` | Scenes with Charlotte: 14 |
+| `scene_1e` | `1E` | Scenes with Charlotte: 1E |
+| `scene_1f` | `1F` | Scenes with Charlotte: 1F |
+| `scene_18` | `18` | Scenes with Saki |
+| `scene_15` | `15` | Scenes with Mayumi and Megumi |
+| `scene_1d` | `1D` | A scene with Mayumi |
+| `scene_17` | `17` | Scenes with Kumiko and Momoko |
+| `scene_1a` | `1A` | Scenes with several of them |
+| `danger` | `1B` | Danger |
+| `heroine` | `23` | The masked heroine |
+| `demon_king_1` | `21` | The demon king |
+| `demon_king_2` | `22` | The demon king's true shape |
+| `staff` | `2D` | The staff, after a happy ending |
+| `ending_megumi` | `2B` | Megumi's ending |
+| `ending` | `2C` | The others' endings, and the staff |
+| `continue` | `0F` | Continue? |
+| `game_over` | `10` | The end of a game |
 
 ## Puzz Loop 2
 

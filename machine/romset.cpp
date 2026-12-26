@@ -421,6 +421,9 @@ RomList ParseRomList(const char *program, const char *graphics, const char *soun
             if (word == "four_buttons") {
                 list.board.fourButtons = true;
             }
+            if (word == "answer_buttons") {
+                list.board.answerButtons = true;
+            }
             if (word == "dial") {
                 list.board.dial = true;
             }

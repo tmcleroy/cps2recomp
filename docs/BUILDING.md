@@ -54,6 +54,7 @@ the build tells you which one is missing or different.
 | [Progear](../games/progear/README.md) | `progear` | `progearu` (USA 010117) |
 | [Progear (Japan)](../games/progearj/README.md) | `progearj` | `progearj` (Japan 010117) |
 | [Puzz Loop 2](../games/pzloop2/README.md) | `pzloop2` | `pzloop2` (Europe 010302) |
+| [Quiz Nanairo Dreams](../games/qndream/README.md) | `qndream` | `qndream` (Japan 960826) |
 | [Dimahoo](../games/dimahoo/README.md) | `dimahoo` | `dimahoou` (USA 000121) |
 | [1941: Counter Attack](../games/1941/README.md) | `1941` | `1941u` (USA 900227) |
 | [Eco Fighters](../games/ecofghtr/README.md) | `ecofghtr` | `ecofghtru` (USA 940215) |

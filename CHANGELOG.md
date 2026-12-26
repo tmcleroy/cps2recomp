@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Quiz Nanairo Dreams** (early; `games/qndream`, set `qndream`, CPS-2, Japan 960826): Capcom's 1996 quiz with a town's girls to win over from
+  April to September, in Japanese, for one or two players, at one machine or online. A start in any month, the right answer marked and five
+  other cheats, score attack, attract mode by its parts, the six months' boards in a viewer, the board's settings, the ranking kept, the
+  custom soundtrack. The toolkit knows a CPS-2 board with four answer buttons and no stick (`board = cps2 answer_buttons`).
 - **Other games' stages, wide and with invisible walls**: at a stage's end another game's stage now moves with the
   fighters (it stood 64 columns off, with a black strip behind them), and the parts of the wide view no board ever showed
   are filled right across, in every game with widescreen. Its far planes stop where their art does.

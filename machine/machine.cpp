@@ -830,6 +830,13 @@ void Machine::Write8(uint32_t address, uint8_t value) {
 uint16_t Machine::Input(int port) const {
     const uint16_t p1 = players[0], p2 = players[1], p3 = players[2], p4 = players[3];
     uint16_t pressed = 0;
+    if (m_roms.board.answerButtons && port < 2) {
+        // (a quiz game: no stick, and its buttons 1 to 4 on the stick's lines, from up to right)
+        const auto answers = [](uint16_t p) {
+            return ((p & kPunch1) ? 8 : 0) | ((p & kPunch2) ? 4 : 0) | ((p & kPunch3) ? 2 : 0) | ((p & kKick1) ? 1 : 0);
+        };
+        return static_cast<uint16_t>(port == 0 ? ~(answers(p1) | answers(p2) << 8) : 0xFFFF);
+    }
     switch (port) {
     case 0: // sticks and punches
         pressed = static_cast<uint16_t>((p1 & 0x7F) | ((p2 & 0x7F) << 8));
