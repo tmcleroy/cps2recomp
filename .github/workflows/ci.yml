@@ -52,7 +52,7 @@ jobs:
       - name: Cross Fever reset and save-state regression (no game data)
         run: make check-crossfever-reset
       - name: First-to scoring and confirmation regressions (no game data)
-        run: make check-first-to check-rom-sets check-movie check-auto-ahead check-early-frame check-m68k
+        run: make check-first-to check-rom-sets check-movie check-auto-ahead check-early-frame check-dummy-self check-m68k
       - name: A CPS-1's bus timing against a real board's numbers (no game data)
         run: make check-cps1-bus
       - name: A CPS-2's bus timing against a real board's numbers (no game data)

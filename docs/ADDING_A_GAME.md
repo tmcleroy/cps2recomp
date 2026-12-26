@@ -264,6 +264,7 @@ make GAME=<id> check-blocks MOVIE=games/<id>/movies/ladder.txt FRAMES=40000
 make GAME=<id> check-release FRAMES=40000
 make GAME=<id> check-rewrites      # where the game has readable rewrites (games/<id>/check_rewrites.sh)
 make GAME=<id> check-widescreen    # where the game has widescreen (games/<id>/check_widescreen.sh)
+make GAME=<id> check-dummy         # every fighting game: the training dummy records and replays (tools/check_dummy.py)
 make GAME=<id> check-rollback      # frames put back and run again come out the same
 make GAME=<id> check-online        # two copies play each other and match an offline replay
 make check                         # the whole repository: audit, recomp-common's copy, the no-game build, the launcher
@@ -271,6 +272,8 @@ make check                         # the whole repository: audit, recomp-common'
 
 Run them one at a time, and never beside another build of the same game: two CMake runs in one `build/<id>` break.
 `check-rollback` and `check-online` are what make a game safe to play online. A game that fails either is not ready.
+A fighting game's training mode is not finished until `check-dummy` says ok: mend the game's facts or `fight/`, not the
+check. After a change to `fight/training.cpp` or `fight/session.cpp`, `make check-dummy` runs it in every fighting game built.
 A difference names its first frame: compare `--dump-ram` of the two runs there to find the value kept outside
 `TheGame().state`, put it in the state, and run both again.
 

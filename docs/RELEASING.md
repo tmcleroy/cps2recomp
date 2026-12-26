@@ -56,7 +56,7 @@ code is not part of that source: it is made from the player's own ROM sets by th
    a game; `tools/seed_entries.sh <another tree>` takes what that tree found and has not committed),
    `tools/release/checks.sh` passes (about 40 minutes, three games at once: `JOBS`): for every game its build,
    `check`, `check-blocks`, `check-release` over its ladder movie (40,000 frames; Puzzle Fighter's 66,000),
-   `check-rewrites` and `check-widescreen` where it has them, `check-rollback` and `check-online` (what online play
+   `check-rewrites` and `check-widescreen` where it has them, `check-dummy` for a fighting game, `check-rollback` and `check-online` (what online play
    needs of every game: [TOOLKIT.md](TOOLKIT.md), Online play), then `make check`. A game that is another version of one
    that is here (`version_of`: the Japanese programs) has only its build, `check` and `check-online`; `ALL=1` runs it all. It stops at once if a game's code has not been
    found: a tree that has not, translating from guesses, fails `check` and `check-blocks` for that alone. Put

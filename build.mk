@@ -67,7 +67,7 @@ TRACKED := games/$(GAME)/entries.txt
 # (this tree's lists into the repository's)
 KEEP_ENTRIES = $(CR)/tools/merge_entries.sh $(TRACKED) $(ENTRIES) && $(CR)/tools/merge_entries.sh $(TRACKED).z80 $(ENTRIES).z80
 
-.PHONY: all configure port gen run record explore check check-blocks check-sound check-rewrites check-rollback check-rewind check-run-ahead check-early check-early-moves check-online check-common launcher app clean
+.PHONY: all configure port gen run record explore check check-blocks check-sound check-rewrites check-rollback check-rewind check-dummy check-run-ahead check-early check-early-moves check-online check-common launcher app clean
 # (on macOS the app bundle too, which is what the player opens: a bundle left from an older build hides what
 # changed since)
 ifeq ($(shell uname -s)$(NO_APP),Darwin)
@@ -169,6 +169,10 @@ check-rollback: port
 # Rewind and the practice point leave the game as it would be without them (tools/check_rewind.sh)
 check-rewind: port
 	@$(CR)/tools/check_rewind.sh $(FRAMES)
+
+# A fighting game's training dummy: what it records comes back the same, frame by frame (tools/check_dummy.py)
+check-dummy: port
+	@$(CR)/tools/check_dummy.py $(GAME) --rom "$(ROM)" --program $(PORT)
 
 # Run-ahead, Auto included, leaves the game as it would be without it: every frame's state the same (tools/check_run_ahead.sh)
 check-run-ahead: port

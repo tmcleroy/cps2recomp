@@ -8,6 +8,7 @@
 #   make GAME=<id>                  translate its code and build it (on macOS its launcher and app bundle too)
 #   make GAME=<id> explore          find its code by made-up play (a fresh tree needs this once)
 #   make GAME=<id> check | check-blocks | check-rewrites | check-release | check-widescreen | check-rollback | check-rewind | check-online
+#   make GAME=<id> check-dummy      a fighting game: what the training dummy records comes back the same (tools/check_dummy.py)
 #
 # Every game, and the collection (one launcher for all of them):
 #   make games          build every game whose ROM set is in rom/<id>/
@@ -20,6 +21,7 @@
 #   make audit      nothing from a game, no keys, no personal paths (tools/audit.sh)
 #   make example    the program with no translated code and the launcher, for the stand-in game in example/
 #   make smoke      start what make example built (tools/ci_smoke.sh)
+#   make check-dummy   (needs the games) the training dummy in every fighting game built in build/<id>/
 #   make check      the audit, the copy of recomp-common, and the smoke test
 
 GAMES := $(notdir $(patsubst %/game.cfg,%,$(wildcard games/*/game.cfg)))
@@ -44,7 +46,7 @@ check-widescreen: port
 else
 
 .PHONY: check audit example smoke check-common check-socd check-run-timer clean games launcher collection collection-app app android
-check: audit check-common check-catalog check-cps1-bus check-cps2-bus check-first-to check-rom-sets check-fighter-sets check-movie check-socd check-run-timer check-auto-ahead check-early-frame check-m68k smoke
+check: audit check-common check-catalog check-cps1-bus check-cps2-bus check-first-to check-rom-sets check-fighter-sets check-movie check-socd check-run-timer check-auto-ahead check-early-frame check-dummy-self check-m68k smoke
 
 .PHONY: check-first-to
 check-first-to:
@@ -154,6 +156,15 @@ check-auto-ahead:
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++20 -Wall -Wextra -Werror tools/check_run_ahead_settings.cpp recomp-common/settings.cpp \
 		-o build/checks/run-ahead-settings
 	@build/checks/run-ahead-settings
+
+# The training dummy, recording and replaying, in every fighting game (make games first); and what judges it, on made-up
+# frames (no game data)
+.PHONY: check-dummy check-dummy-self
+check-dummy:
+	@tools/check_dummy.py
+
+check-dummy-self:
+	@tools/check_dummy.py --self-test
 
 # Early frame: common moves' presses read as the board reads them, at every place in its frame: no game data
 check-early-frame:

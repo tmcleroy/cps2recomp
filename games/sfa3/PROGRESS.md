@@ -45,6 +45,12 @@ script and hit box script for `sfa3` (peon2/fbneo-training-mode) named some firs
   after each press (`board.cpp` has the table). Read at the board's start by 00188A (called at 0010D4, the hook at
   0010DA); a game begins at 008CCE (which copies the difficulty to A5+BE and the max round to A5+108).
 - **Clock** FF8109 (99 at 0090D0), the frames of its second FF810A, taken at 009BFE. **Result** FF810C, time over FF810D.
+- **Speed**: the setting's (A5+A3) by the table at 00AC12 is the speed of the fight, FF8116 (0 normal, 6 and 8 turbo). The step loop
+  (008B82) counts steps in FF8081, and 008BA8 takes the count's low five bits as a bit of the speed's long at 008BE2: set, the
+  next step follows with no wait (FF8118), two steps in a frame. At speed 8 that is every fourth step (a beat of 3 frames), at 6 six
+  steps in 32 (26 frames). Proved with the same jump begun on 78 frames: at speed 0 (held there) every one is the same, at 6
+  there are 13 jumps and at 8 three, one for each way the bits to come can lie. The dummy's replays wait for it
+  (`src/training.cpp`, Beat).
 - **Players**: records at FF8400 and FF8800, 0x400 apart (and two more, for the dramatic battle: 01BF22 clears four).
   +04-+07 the steps (+05 00 in control, 02 reeling, more held; +06 0 stand, 2 crouch, 4 walk, 6 jump, 0A attack, 0C the
   guarding pose, 0E the Alpha counter), +0B facing right, +0D the first colour set (player 1 0, player 2 5), +10/+14

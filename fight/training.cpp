@@ -328,7 +328,19 @@ uint32_t Dummy::First(const std::vector<uint16_t> &recording) const {
     return first < recording.size() ? first : 0;
 }
 
+// A pass of the replay is about to start, off the beat its recording's first press (or first frame) was made on
+bool Dummy::OffBeat(const std::vector<uint16_t> &recording, uint32_t beat) {
+    const Beat &made = m_beats[m_g.replaySlot];
+    if (m_g.replayAt != First(recording) || !made.known || beat == (recording[m_g.replayAt] ? made.press : made.start) || m_waited >= kBeatWait) {
+        m_waited = 0;
+        return false;
+    }
+    m_waited++;
+    return true;
+}
+
 void Dummy::Afresh() {
+    m_waited = 0;
     m_g.replayAt = First(m_recordings[m_g.replaySlot]);
     m_g.replayPause = 0;
     m_g.reversal = false;
@@ -391,6 +403,7 @@ void Dummy::BeforeFrame(uint16_t &one, uint16_t &two, const DummyView &view) {
     const bool replayAny = DummyDoes(kDummyReplayAny), replay = DummyDoes(kDummyReplay) || replayAny;
     if (record && !m_g.recording) {
         Slot().clear(); // (switched on: a new recording, after the count down chosen)
+        m_beats[std::clamp(FeatureValue("dummy_slot"), 0, kSlots - 1)] = {};
         static constexpr int32_t kCounts[] = {0, 60, 180};
         m_countdown = kCounts[std::clamp(FeatureValue("dummy_record_start"), 0, 2)];
     }
@@ -406,6 +419,7 @@ void Dummy::BeforeFrame(uint16_t &one, uint16_t &two, const DummyView &view) {
     if (replay && !m_g.replaying) {
         StartReplay(replayAny);
         m_g.replayPause = 0;
+        m_waited = 0;
     }
     m_g.recording = record;
     m_g.replaying = replay;
@@ -422,6 +436,16 @@ void Dummy::BeforeFrame(uint16_t &one, uint16_t &two, const DummyView &view) {
         if (m_countdown > 0) {
             m_countdown--;
         } else if (Slot().size() < kRecordingMost) {
+            Beat &made = m_beats[m_g.recordSlot];
+            if (Slot().empty()) {
+                made = {};
+                made.start = view.beat;
+                made.known = 1;
+            }
+            if (!made.pressed && (one & kHeld)) {
+                made.press = view.beat;
+                made.pressed = 1;
+            }
             Slot().push_back(Turned(one & kHeld, view.onRight));
         }
         two = static_cast<uint16_t>(keep | (one & kHeld));
@@ -465,6 +489,8 @@ void Dummy::BeforeFrame(uint16_t &one, uint16_t &two, const DummyView &view) {
             StartReplay(replayAny);
         } else if (m_g.replayPause > 0) {
             m_g.replayPause--;
+        } else if (OffBeat(recording, view.beat)) {
+            // (stands until it is on it)
         } else {
             held = Turned(recording[m_g.replayAt], view.onRight);
             busy = true;
@@ -565,6 +591,12 @@ void Dummy::BeforeFrame(uint16_t &one, uint16_t &two, const DummyView &view) {
     two = static_cast<uint16_t>(keep | held);
 }
 
+Dummy::At Dummy::Now() const {
+    const int mode = m_g.recording ? 1 : m_g.reversal ? 4 : !m_g.replaying ? 0 : m_g.replayPause > 0 || m_waited > 0 ? 3 : 2;
+    const int slot = m_g.recording ? m_g.recordSlot : m_g.replaySlot;
+    return {mode, slot, m_g.replayAt, static_cast<uint32_t>(m_recordings[slot].size())};
+}
+
 void Dummy::Serialize(Archive &ar) {
     ar.Mark(0x44554D59);
     ar.Pod(m_g);
@@ -575,6 +607,15 @@ void Dummy::Serialize(Archive &ar) {
         ar.Pod(m_countdown);
     } else {
         m_countdown = 0;
+    }
+    if (ar.version == 0 || ar.version >= 24) { // (from before: its recordings play as they did, not waiting)
+        ar.Pod(m_beats);
+        ar.Pod(m_waited);
+    } else {
+        for (Beat &beat : m_beats) {
+            beat = {};
+        }
+        m_waited = 0;
     }
 }
 

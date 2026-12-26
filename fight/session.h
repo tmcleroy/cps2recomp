@@ -106,6 +106,8 @@ struct Description {
     // ... and how far short of each of the board's ends the camera stops, where that is further in than wideMargin
     // (fight/wide_ends.h; none: wideMargin at both)
     void (*wideEnds)(int &left, int &right) = nullptr;
+    // The beat a recording is made on, which a replay waits for (fight::DummyView::beat; none: the game has none)
+    uint32_t (*beat)(Machine &machine) = nullptr;
     // What the dummy can do of the game's own
     fight::DummyOptions dummy;
     // The aids of the game's own, as training aids (they work only in a session): their names
