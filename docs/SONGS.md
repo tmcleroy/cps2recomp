@@ -12,6 +12,7 @@ no name for yet by number.
 - [Alien vs. Predator](#alien-vs-predator) (23)
 - [Battle Circuit](#battle-circuit) (14)
 - [Cadillacs and Dinosaurs](#cadillacs-and-dinosaurs) (28)
+- [Capcom World 2](#capcom-world-2) (40)
 - [Captain Commando](#captain-commando) (31)
 - [Carrier Air Wing](#carrier-air-wing) (24)
 - [Cyberbots: Fullmetal Madness](#cyberbots-fullmetal-madness) (32)
@@ -173,6 +174,51 @@ no name for yet by number.
 | `fanfare_1e` | `1E` | A short fanfare (where it plays is not known yet) (played once) |
 | `fanfare_22` | `22` | A piece the board plays once (where is not known yet) (played once) |
 | `fanfare_26` | `26` | A short fanfare (where it plays is not known yet) (played once) |
+
+## Capcom World 2
+
+| File name | Number | What it is |
+|---|---|---|
+| `story` | `02` | The story |
+| `name` | `17` | A name for the ranking |
+| `hero` | `12` | The choice of a hero |
+| `course` | `11` | The choice of a course |
+| `beginner_1` | `00` | Beginner course: stage 1 |
+| `beginner_2` | `01` | Beginner course: stage 2 |
+| `normal_1` | `03` | Normal course: stages 1 and 2 |
+| `normal_3` | `04` | Normal course: stage 3 |
+| `normal_4` | `05` | Normal course: stages 4 and 5 |
+| `expert_1` | `07` | Expert course: stage 1 |
+| `expert_2` | `08` | Expert course: stage 2 |
+| `expert_3` | `09` | Expert course: stage 3 |
+| `expert_4` | `0A` | Expert course: stages 4 to 7 |
+| `expert_8` | `0B` | Expert course: stage 8 |
+| `expert_9` | `0C` | Expert course: stage 9 |
+| `questions_beginner_1` | `46` | Beginner course: the first questions |
+| `questions_beginner_2` | `47` | Beginner course: from the fifth question |
+| `questions_beginner_3` | `48` | Beginner course: from the eighth question |
+| `questions_normal_1` | `49` | Normal course: the first questions |
+| `questions_normal_2` | `4A` | Normal course: from the fifth question |
+| `questions_normal_3` | `4B` | Normal course: from the eighth question |
+| `questions_expert_1` | `4C` | Expert course: the first questions |
+| `questions_expert_2` | `4D` | Expert course: from the fifth question |
+| `questions_expert_3` | `4E` | Expert course: from the eighth question |
+| `questions_boss_1` | `4F` | A boss: the first questions |
+| `questions_boss_2` | `50` | A boss: from the fifth question |
+| `questions_boss_3` | `51` | A boss: from the eighth question |
+| `questions_strong_1` | `52` | A strong opponent: the first questions |
+| `questions_strong_2` | `53` | A strong opponent: from the fifth question |
+| `questions_strong_3` | `54` | A strong opponent: from the eighth question |
+| `last_vitality` | `56` | The last vitality |
+| `final` | `1B` | The last battle |
+| `opponent` | `0D` | An opponent |
+| `meeting` | `10` | Somebody on the way |
+| `won` | `0F` | A fight won |
+| `points` | `18` | The points |
+| `last_gate` | `1A` | Before the last battle |
+| `stage_over` | `0E` | A stage crossed |
+| `ending` | `19` | The ending |
+| `game_over` | `16` | The end of a game |
 
 ## Captain Commando
 

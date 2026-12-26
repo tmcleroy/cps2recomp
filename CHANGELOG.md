@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capcom World 2** (early; `games/cworld2j`, set `cworld2j`, CPS-1, Japan 920611): Capcom's 1992 quiz across a kingdom, by the throw of a
+  die and against its own characters, in Japanese, for one or two players, at one machine or online. A start at any of its sixteen stages,
+  the right answer marked and four other cheats, score attack, attract mode by its parts, the stages in a viewer, the board's settings, the
+  ranking kept, the custom soundtrack.
 - **Other games' stages, wide and with invisible walls**: at a stage's end another game's stage now moves with the
   fighters (it stood 64 columns off, with a black strip behind them), and the parts of the wide view no board ever showed
   are filled right across, in every game with widescreen. Its far planes stop where their art does.

@@ -452,6 +452,36 @@
 		<rom name="csc.58" size="524288" crc="2300b7b3" sha1="f5ecbb45c24f7de1c1aa435870695551d4e343ca"/>
 		<rom name="csclub.key" size="20" crc="903907d7" sha1="d70384b64637dbbcc064d39f984f73fc48bbac44"/>
 	</game>
+	<game name="cworld2j">
+		<description>Adventure Quiz: Capcom World 2 (Japan 920611)</description>
+		<rom name="q5_36.12f" size="131072" crc="38a08099" sha1="961f733baa2bbf8419e4de70f18660098dba7d52"/>
+		<rom name="q5_42.12h" size="131072" crc="4d29b3a4" sha1="bf40fc22c0161fe131ca69100b2a4d102e86bde6"/>
+		<rom name="q5_37.13f" size="131072" crc="eb547ebc" sha1="fce470b05ce095badd180c3740677146f52f6080"/>
+		<rom name="q5_43.13h" size="131072" crc="3ef65ea8" sha1="2348d84b380c0e8ebe270a37d4ff3ce5204abc8c"/>
+		<rom name="q5_34.10f" size="131072" crc="7fcc1317" sha1="672ca45d3fad5eec4d65bbbbd1d21cbf6be4ec8b"/>
+		<rom name="q5_40.10h" size="131072" crc="7f14b7b4" sha1="5564eb9f65dad76ebe40d12d5c39fec5e246adf0"/>
+		<rom name="q5_35.11f" size="131072" crc="abacee26" sha1="2f513c02f715ffeec12a6d1c292619e214155cbc"/>
+		<rom name="q5_41.11h" size="131072" crc="d3654067" sha1="0b597483e136ff19b031171941cb8439bcd7f145"/>
+		<rom name="q5_09.4b" size="131072" crc="48496d80" sha1="bdfaca6375c8275b06b2bc170a25ff6aa62394dc"/>
+		<rom name="q5_01.4a" size="131072" crc="c5453f56" sha1="113fe6cc6c830352df5992be9fa34c4d70bf32ed"/>
+		<rom name="q5_13.9b" size="131072" crc="c741ac52" sha1="d8b4aeacfd62586b98a1381da357dcc5ab16c1c6"/>
+		<rom name="q5_05.9a" size="131072" crc="143e068f" sha1="24cdc49c09a9f0c93e04b37cf7ebba09a929c9b0"/>
+		<rom name="q5_24.5e" size="131072" crc="b419d139" sha1="46cd97da2413eb5fbd38fa2c20914f3c5f1c6ec8"/>
+		<rom name="q5_17.5c" size="131072" crc="bd3b4d11" sha1="bb62169bc52562715878a33cc4f8558e05d581d3"/>
+		<rom name="q5_38.8h" size="131072" crc="9c24670c" sha1="3b98078b7360e21b3905fd973e01b88b02090759"/>
+		<rom name="q5_32.8f" size="131072" crc="3ef9c7c2" sha1="52a18d7b12f0c14c5cf68a3dd63571e955005f4c"/>
+		<rom name="q5_10.5b" size="131072" crc="119e5e93" sha1="b5b6c2e3516ebe555a26ecfb5934f3b65371bf36"/>
+		<rom name="q5_02.5a" size="131072" crc="a2cadcbe" sha1="3d1079f62cce628cbc5b810c0bd51c67c87f4eca"/>
+		<rom name="q5_14.10b" size="131072" crc="a8755f82" sha1="0a2fbc8b96651f9ab72eb451723e56ca0a859868"/>
+		<rom name="q5_06.10a" size="131072" crc="c92a91fc" sha1="dfe9682349cf94be414b7e1895b632de41729194"/>
+		<rom name="q5_25.7e" size="131072" crc="979237cb" sha1="9534b05523317a220b3b957a18fec51f1d4e37b3"/>
+		<rom name="q5_18.7c" size="131072" crc="c57da03c" sha1="ad7bce859f56d201d229032baf4fb9f65b54765b"/>
+		<rom name="q5_39.9h" size="131072" crc="a5839b25" sha1="20c4c4f24f21a325a03538306de799df2a89f6cb"/>
+		<rom name="q5_33.9f" size="131072" crc="04d03930" sha1="37f2556eeb52f8edfcddd3f3642fa24565d5a7bd"/>
+		<rom name="q5_23.13b" size="65536" crc="e14dc524" sha1="0020a9002572002458fbfe45e8a959cb90de3f03"/>
+		<rom name="q5_30.12c" size="131072" crc="d10c1b68" sha1="2423241f3340d8ab1b6bf9514ca8c3bba1273873"/>
+		<rom name="q5_31.13c" size="131072" crc="7d17e496" sha1="a274b94ec4f042dddc239ecb9ac2e1e2375f5eb2"/>
+	</game>
 	<game name="cybots">
 		<description>Cyberbots: Fullmetal Madness (Europe 950424)</description>
 		<year>1995</year>

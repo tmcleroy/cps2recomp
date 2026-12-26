@@ -71,6 +71,7 @@ the in-game menu.
 | Battle Circuit | `batcir` |
 | Cadillacs and Dinosaurs | `dino` |
 | Cadillacs and Dinosaurs Japan | `dinoj` |
+| Capcom World 2 | `cworld2j` |
 | Captain Commando | `captcomm` |
 | Carrier Air Wing | `cawing` |
 | Cyberbots: Fullmetal Madness | `cybots` |
