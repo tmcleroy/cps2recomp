@@ -22,7 +22,10 @@ struct HudPanel {
     bool pointMarker = false;
 };
 
-struct HudOpacity { uint8_t panel, ink; };
+struct HudOpacity {
+    uint8_t panel, ink;
+    bool boxed = false; // (a panel behind smooth letters too, smooth_text.h: High contrast)
+};
 
 // A player's name for the line along the picture's top edge, with no room for accents: each accented letter as its plain one
 std::string SmallHudName(const std::string &name);

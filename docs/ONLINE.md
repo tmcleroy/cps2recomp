@@ -175,7 +175,7 @@ page. The modes have a page each there, as on the Alternative modes page offline
 battle** and **Training mode**, each with its **Start** and its options. The host has them all the time; the other
 player has the page of the mode being played, while it is played. On the Online match page too: the host's **Back to
 Versus** (while a mode is played) and **Swap sides**, either player's **Pick characters again**, a **Network stats**
-page (the network readout, Ping, Show direct link RTT, the input delay readout, Input during network waits), and
+page (Network stats, Show direct link RTT, Input during network waits), and
 Hide names and Hide online win streak. Back goes to the menu's first page: the Online match page,
 Mute, Resume and **Leave the match**. Waiting for a player, Esc only asks whether to leave;
 watching, it opens [the spectator's menu](#watching-a-match).
@@ -250,17 +250,18 @@ build/mvsc/mvsc --rom rom/mvsc --host 7845 --net-service off --features online_f
 build/mvsc/mvsc --rom rom/mvsc --join 127.0.0.1:7845 --net-service off   # (the other player)
 ```
 
-**Online > Network stats** puts the match's numbers at the bottom, above the game's gauges, in place of Ping and Input
-delay. **Simple** is one line: the ping and JIT, its jitter (how far each packet's time there and back is from the usual,
-on average, to a tenth of a ms). **Detailed** adds the rollbacks of the last whole second (the most frames one went back, and how many), and on
-a second line each machine's players with their input delay, run-ahead and Early frame (said in the hello; ? until known),
-with **1F LESS** in the games with One frame less when it is on (each player's own).
-**N SPECTATORS** shows there for the players for five seconds as someone starts or stops watching, Network stats or not.
+**Online > Network stats** is on the top line, with the names and the score, above the health bars. **Simple** is the ping, at the
+right. **Detailed** adds the jitter (how far each packet's time there and back is from the usual, on average, to a tenth of a ms) and
+the most frames a rollback went back in the last whole second and, at the left, each machine's players with their input delay,
+run-ahead and Early frame (said in the hello; ? until known), and One frame less in the games that have it (each player's own).
+What the names leave no room for goes under them.
+**N SPECTATORS** shows at the bottom for the players for five seconds as someone starts or stops watching, Network stats or not.
 
-**Overlay text** (Display) is the size of all the port writes over the game: Small (5x7 letters), Medium (the usual, the
-same in bold), Large (Medium, twice as tall) or Extra large (Small, twice as large). Every dot is a whole pixel of the game's
-picture, so all four read on a 15 kHz CRT. A line too wide for the picture is drawn in a smaller size, then on more lines. A
-match's code is Extra large, or Large where that does not fit. The letters are in `port/overlay_text.h`.
+**Overlay text** (Display) is the size of all the port writes over the game: Normal, Large or Extra large. In the window it is in
+smooth letters at the screen's own size (`port/smooth_text.h`), the launcher's font. On an arcade monitor, in a small window,
+and in screenshots and videos it is in the game's own pixels (`port/overlay_text.h`), every dot a whole one, so that it reads at 15 kHz.
+The letters are outlined, with a panel behind them only in **High contrast**. A line too wide for the picture is drawn in a smaller
+size, then on more lines. A match's code is Extra large, or Large where that does not fit.
 
 ## How it connects
 
@@ -322,11 +323,11 @@ match's code is Extra large, or Large where that does not fit. The letters are i
 - **The games are checked against each other**: every second each machine sends a fingerprint of the game (the
   joining machines to the host, the host to each); if they ever differ, the match stops and says so (a desync, which
   should not happen).
-- **Ping** at the bottom of the screen estimates the longest route to another player: the network's time there and back
+- The **ping** at the top right of the screen estimates the longest route to another player: the network's time there and back
   alone, each packet timed as it comes, not when the next frame reads it. A guest's estimate includes
   its link to the host and the host's longest link to another guest. **Show direct link RTT** adds the measured
   packet round trip for each connected machine, labelled by its players. Hosts see one reading per guest. Guests
-  see their host connection. The input delay can appear beside the ping ("DELAY 2"; "DELAY 0 (2)" when the other player's is not yours). Use **Online → Ping** and **Input delay**,
+  see their host connection. Use **Online → Network stats**,
   or open the online match menu with Esc (its **Network stats** page) to change those readouts while playing. **Hide names** hides the names and streaks together. **Hide online win streak** leaves the names visible. In MVC the names sit below the helper count and the
   connection readouts sit above the TIME and Hyper gauges.
   **Overlay opacity** is on the Display tab (and the launcher's Display settings). **Soft** is the default, **Faint** shows

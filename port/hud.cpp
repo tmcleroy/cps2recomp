@@ -190,6 +190,29 @@ void DrawHud(uint32_t *pixels, int width, int height, std::vector<SDL_Rect> *pan
         canvas.Fill(x, y, 1, h, line);
         canvas.Fill(x + w - 1, y, 1, h, line);
     }
+    if ((parts & kHudText) && overlay::g_layer) {
+        // (in the screen's letters: where the panels would be, a panel only in High contrast)
+        constexpr int kPad = 3, kTall = 14;
+        for (const cps2recomp::HudLine &line : cps2recomp::Hud()) {
+            if (line.text.empty()) {
+                continue;
+            }
+            const char *text = recomp::Tr(line.text.c_str());
+            const int wide = static_cast<int>(overlay::WordsWidth(text)) + 2 * kPad;
+            const int at = static_cast<int>(line.x * static_cast<float>(width));
+            const int x = std::clamp(line.align < 0 ? at : line.align > 0 ? at - wide : at - wide / 2, 0, std::max(width - wide, 0));
+            const int y = std::clamp(static_cast<int>(line.y * static_cast<float>(height)), 0, std::max(height - kTall, 0));
+            if (opacity && opacity->boxed) {
+                canvas.Fill(static_cast<float>(x), static_cast<float>(y), static_cast<float>(wide), kTall, {20, 22, 30, opacity->panel});
+            }
+            overlay::Words(canvas, static_cast<float>(x + kPad), static_cast<float>(y + kPad), 1,
+                           {line.r, line.g, line.b, opacity ? opacity->ink : static_cast<uint8_t>(255)}, text);
+            if (panels) {
+                panels->push_back({x, y, wide, kTall});
+            }
+        }
+        return;
+    }
     for (const HudPanel &panel : parts & kHudText ? HudPanels(width, height) : std::vector<HudPanel>{}) {
         if (panels) {
             panels->push_back({panel.x, panel.y, panel.width, panel.height});
