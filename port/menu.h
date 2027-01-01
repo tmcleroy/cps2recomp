@@ -38,6 +38,7 @@ public:
     enum class Action { None, Save, Load, Coin, Start2, Test, Reset, ResetOptions, Command, Quit, OnlineCommand, Leave, Replay, Scene };
 
     Menu();
+    void UseMenuLanguage(const std::string &path);
     // withStates: show the save state rows
     void Open(bool withStates);
     // Hotkeys (recomp-common/hotkey.h; settings.ini's [menu] hotkeys): H or Y on an option's row asks for a key or
@@ -217,6 +218,8 @@ public:
 
 private:
     static void Speeds(recomp::MenuConfig &config);
+    int m_defaultLanguage = 0;
+    bool m_languages = false, m_languageChanged = false;
     void Configure(bool withStates); // (the menu as Open shows it, without opening it)
     void LoadHotkeys();
     Action Act(const recomp::Menu::Chosen &chosen);

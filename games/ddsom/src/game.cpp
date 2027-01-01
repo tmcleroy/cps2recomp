@@ -5,6 +5,8 @@
 // settings, free play, the cheats, and what it has of the toolkit's (title.cpp, modes.cpp, music.cpp).
 #include "ddsom.h"
 #include "state.h"
+#include "arena.h"
+#include "river.h"
 
 #include <iterator>
 
@@ -169,6 +171,48 @@ namespace {
         ar.Pod(g_chosen);
     }
 
+    // Near and far column writers at 02F6DC and 032714 (USA 960619).
+    // The stride is set by the game in each painter at +0x40.
+    constexpr dnd::Stage kStageView{kVars + 0x34, {
+        {0xFF84FE, 0x2FDA6, 0x1ED650, 0x31F08, 0, 0x1800, 18, 4},
+        {0xFF854E, 0x32B8E, 0x239470, 0x338AE, 0, 0x1F00, 16, 2}
+    }, -1, 0, 0x2EF00};
+
+    // Old wide saves can leave a living Shadow Elf one or more 256-pixel
+    // scroll banks off the airship deck. Even after the floor lookup is
+    // fixed it walks on that copy and the encounter waits for it forever.
+    // 039864 visits 22 enemy records. +10 is ground depth, +0C is altitude.
+    void RecoverAirshipElves() {
+        if (!dnd::live || dnd::scene != 11) return;
+        for (int i = 0; i < 22; ++i) {
+            const uint32_t enemy = kVars + 0x299E + i * 0xC0;
+            if (Ram8(enemy) != 1 || Ram16(enemy + 2) != 0x0C04 || !Ram16(enemy + 0x62)) continue;
+            if (Ram16(enemy + 0x10) >= 256) {
+                // The open lane on both scroll banks starts at depth 80.
+                SetRam16(enemy + 0x10, 80);
+            }
+        }
+    }
+
+    void BeforeFrame(Machine &machine) {
+        ModesBeforeFrame(machine);
+        const bool user = Ram8(kGameOn) != 0;
+        const bool demo = Ram8(kShowPartStep) == 2 && (Ram8(kShowPart) == 4 || Ram8(kShowPart) == 10 || Ram8(kShowPart) == 14);
+        // Keep the width during the underground crossing's exit scroll
+        // and the arena's loot, dialogue and teleport to the shop.
+        const int scene = Ram8(kStageView.scene);
+        const int phase = Ram8(kPhase);
+        const bool clear = phase == 0x10 && (scene == 41 || scene == 64);
+        // The small raft keeps moving during the fades between the river,
+        // oracle and underground channel. Extend the picture only there,
+        // leaving the scripted movement to the board.
+        const bool riverFade = scene >= 7 && scene <= 9 && (phase == 8 || phase == 0x10);
+        dnd::Draw(machine, (phase == kPhasePlaying || clear || riverFade) && (user || demo),
+                  user && !riverFade, kStageView);
+        RecoverAirshipElves();
+        dnd::river::Footing();
+    }
+
     void Frame(Machine &machine) {
         // The test menu shows and saves the variables: the board's own go back while its switch is held, and the choices
         // come back when the board starts again
@@ -201,7 +245,29 @@ void RegisterGame() {
     game.features.push_back({"infinite_time", "Cheats", "Infinite time", "The stage's clock stands still: no HURRY UP."});
     game.features.push_back({"infinite_silver", "Cheats", "Infinite silver", "Every player always has silver to spend in the shops."});
     AddHook(kStageTimeCount, "StageTimeCounts", StageTimeCounts);
-    game.beforeFrame = ModesBeforeFrame;
+    dnd::Register(game);
+    game.graphics = [](uint8_t *gfx, size_t bytes) {
+        dnd::spiral::Graphics(gfx, bytes);
+        dnd::arena::Graphics(gfx, bytes);
+        dnd::river::Graphics(gfx, bytes);
+    };
+    dnd::arenaTile = dnd::arena::Tile;
+    dnd::arenaFlames = dnd::arena::Flames;
+    dnd::deckTile = dnd::river::Tile;
+    dnd::deckWake = dnd::river::Wake;
+    dnd::drawRunners = dnd::spiral::Runners;
+    AddWatch(0x003620, "StagePlayerEdge<true>", dnd::PlayerEdge<true>);
+    AddWatch(0x00363E, "StagePlayerEdge<false>", dnd::PlayerEdge<false>);
+    AddWatch(0x002516, "StageFloor", dnd::Floor);
+    AddWatch(0x001F04, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x001FE4, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x001E32, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x00E78A, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x00E818, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x00E8A4, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x001F40, "StageAdmit<1>", dnd::Admit<1>);
+    AddWatch(0x001EAA, "StageAdmit<1>", dnd::Admit<1>);
+    game.beforeFrame = BeforeFrame;
     game.frame = Frame;
     game.state = State;
 }

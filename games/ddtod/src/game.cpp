@@ -5,6 +5,7 @@
 // settings, free play, the cheats, and what it has of the toolkit's (title.cpp, modes.cpp, music.cpp).
 #include "ddtod.h"
 #include "state.h"
+#include "../../dnd_wide.h"
 
 #include <iterator>
 
@@ -146,6 +147,19 @@ namespace {
         ar.Pod(g_chosen);
     }
 
+    // Near and far column writers at 059172 and 05BCB4 (Europe 940412).
+    constexpr dnd::Stage kStageView{kScene, {
+        {0xFF8628, 0x5961E, 0x160000, 0x58B46, 18, 0x2000, 16, 9},
+        {0xFF8668, 0x5C124, 0x172000, 0x5BA42, 17, 0x1800, 14, 4}
+    }, 0, 960, 0x58D98}; // The valley artwork ends at x=960.
+
+    void BeforeFrame(Machine &machine) {
+        ModesBeforeFrame(machine);
+        const bool user = Ram8(kGameOn) != 0;
+        const bool demo = Part(Ram8(kShowPart)) == ShowPart::Demonstration && Ram8(kVars + 0x5F);
+        dnd::Draw(machine, Ram8(kPhase) == kPhasePlaying && (user || demo), user, kStageView);
+    }
+
     void Frame(Machine &machine) {
         // The test menu shows and saves the variables: the board's own go back while its switch is held, and the choices
         // come back when it is left (0012B4)
@@ -174,7 +188,13 @@ void RegisterGame() {
     game.features.push_back({"infinite_health", "Cheats", "Infinite health", "No player's hit points go down."});
     game.features.push_back({"infinite_time", "Cheats", "Infinite time", "The stage's hidden clock stands still: no TIME OVER."});
     game.features.push_back({"infinite_silver", "Cheats", "Infinite silver", "Every player always has silver to spend in the shops."});
-    game.beforeFrame = ModesBeforeFrame;
+    dnd::Register(game);
+    AddWatch(0x0441FC, "StagePlayerEdge<true>", dnd::PlayerEdge<true>);
+    AddWatch(0x044214, "StagePlayerEdge<false>", dnd::PlayerEdge<false>);
+    AddWatch(0x003E6E, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x003DF6, "StageAdmit<0>", dnd::Admit<0>);
+    AddWatch(0x0043D2, "StageFloor", dnd::Floor);
+    game.beforeFrame = BeforeFrame;
     game.frame = Frame;
     game.state = State;
 }

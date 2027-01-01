@@ -114,6 +114,7 @@ struct Song {
 };
 
 struct Game {
+    void (*registerMenuTranslations)() = nullptr; // optional local menu catalogs, separate from the board's own text
     std::vector<Feature> features;
     void (*migrateSettings)(recomp::Ini &ini) = nullptr; // adapt older saved choices before reading them
     void (*migrateOption)(std::string &name, int &value) = nullptr; // the equivalent old --features spellings

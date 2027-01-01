@@ -54,7 +54,8 @@ inline int Width(const std::string &text, Size size) {
     }
     int width = 0;
     for (size_t at = 0, bytes = 0; at < text.size(); at += bytes) {
-        width += recomp::text::Hangul(recomp::text::Decode(text.data() + at, text.size() - at, bytes)) ? HangulWidth(size) : CharWidth(size);
+        const auto code = recomp::text::Decode(text.data() + at, text.size() - at, bytes);
+        width += recomp::text::squareMask && recomp::text::Cjk(code) ? (size == Size::ExtraLarge ? 20 : 10) : recomp::text::Hangul(code) ? HangulWidth(size) : CharWidth(size);
     }
     return std::max(0, width - 1); // (the last letter's gap left out)
 }
@@ -146,6 +147,10 @@ inline void Draw(const recomp::text::Canvas &canvas, float x, float y, Size size
     const int tall = size == Size::Large || size == Size::ExtraLarge ? 2 : 1, wide = size == Size::ExtraLarge ? 2 : 1;
     for (size_t at = 0, bytes = 0; at < text.size(); at += bytes) {
         const uint32_t code = recomp::text::Decode(text.data() + at, text.size() - at, bytes);
+        if (recomp::text::Cjk(code) && canvas.Square(x, y + wide * 2, static_cast<float>(wide), code, colour)) {
+            x += 10 * wide;
+            continue;
+        }
         bool dots[kDown][kAcross] = {};
         // (a dot of the font, its rows from the accents' two over the letter)
         const auto set = [&](int col, int row) {

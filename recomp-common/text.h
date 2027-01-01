@@ -87,11 +87,28 @@ inline bool Hangul(uint32_t c) {
     return c >= 0xAC00 && c <= 0xD7A3;
 }
 
+// Optional per-port square glyphs. A mask holds size * size alpha values,
+// valid until the next lookup on this thread.
+inline const uint8_t *(*squareMask)(uint32_t code, int size) = nullptr;
+inline bool Cjk(uint32_t c) {
+    return (c >= 0x3000 && c <= 0x30FF) || (c >= 0x3400 && c <= 0x9FFF) ||
+           (c >= 0xFF01 && c <= 0xFFEF) || c == 0x2026;
+}
+inline bool HasCjk(const char *s, size_t n) {
+    for (size_t at = 0, bytes = 0; at < n; at += bytes) {
+        if (Cjk(Decode(s + at, n - at, bytes))) return true;
+    }
+    return false;
+}
+inline size_t Advance(uint32_t code, size_t latin) {
+    return Cjk(code) && squareMask ? 10 : Hangul(code) ? 8 : latin;
+}
+
 // Width in dots, including the space after each letter.
 inline size_t Dots(const char *s, size_t n, size_t latin) {
     size_t width = 0;
     for (size_t at = 0, bytes = 0; at < n; at += bytes) {
-        width += Hangul(Decode(s + at, n - at, bytes)) ? 8 : latin;
+        width += Advance(Decode(s + at, n - at, bytes), latin);
     }
     return width;
 }
@@ -259,10 +276,27 @@ struct Canvas {
             }
         }
     }
+    bool Square(float x, float y, float dot, uint32_t code, Color c) const {
+        if (!Cjk(code) || !squareMask) return false;
+        const int side = std::max(1, static_cast<int>(dot * 10 + 0.5f));
+        const auto *mask = squareMask(code, side);
+        if (!mask) return false;
+        for (int j = 0; j < side; ++j) {
+            for (int i = 0; i < side; ++i) {
+                const auto a = static_cast<uint8_t>((mask[j * side + i] * c.a + 127) / 255);
+                if (a) Fill(x + i, y + j - 1.5f * dot, 1, 1, {c.r, c.g, c.b, a});
+            }
+        }
+        return true;
+    }
     // The first n bytes of s (UTF-8)
     void Chars(float x, float y, float dot, const char *s, size_t n, Color c) const {
         for (size_t at = 0, bytes = 0; at < n; at += bytes, x += kCharWidth * dot) {
             const uint32_t code = Decode(s + at, n - at, bytes);
+            if (Square(x, y, dot, code, c)) {
+                x += (10 - kCharWidth) * dot;
+                continue;
+            }
             if (Hangul(code)) {
                 Syllable(x, y, dot, code, c);
                 x += (8 - kCharWidth) * dot;
@@ -288,6 +322,10 @@ struct Canvas {
         const size_t n = strlen(s);
         for (size_t at = 0, bytes = 0; at < n; at += bytes, x += kSmallCharWidth * dot) {
             const uint32_t code = Decode(s + at, n - at, bytes);
+            if (Square(x, y - dot, dot, code, c)) {
+                x += (10 - kSmallCharWidth) * dot;
+                continue;
+            }
             if (Hangul(code)) {
                 Syllable(x, y - dot, dot, code, c);
                 x += (8 - kSmallCharWidth) * dot;
@@ -313,7 +351,7 @@ inline size_t NextLine(const char *s, size_t perLine, size_t &next) {
     size_t n = 0, width = 0;
     while (n < length) {
         size_t bytes = 0;
-        width += Hangul(Decode(s + n, length - n, bytes)) ? 8 : kCharWidth;
+        width += Advance(Decode(s + n, length - n, bytes), kCharWidth);
         if (n && width > perLine) {
             break;
         }

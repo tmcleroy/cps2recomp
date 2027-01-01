@@ -66,6 +66,47 @@ struct Type {
     std::vector<std::string> Wrap(const std::string &s, float dot, float width) const {
         std::vector<std::string> lines;
         std::string line;
+        // Break CJK text between characters, keeping punctuation with the preceding
+        // character and Latin labels together. Never split a UTF-8 sequence.
+        if (text::squareMask && text::HasCjk(s.data(), s.size())) {
+            std::string gap;
+            for (size_t at = 0; at < s.size();) {
+                if (s[at] == ' ') { gap += ' '; ++at; continue; }
+                const size_t begin = at;
+                size_t n = 0;
+                const auto first = text::Decode(s.data() + at, s.size() - at, n);
+                at += n;
+                while (at < s.size() && s[at] != ' ') {
+                    const auto c = text::Decode(s.data() + at, s.size() - at, n);
+                    if (c != 0x3002 && c != 0x3001 && c != 0xFF0C && c != 0xFF1A && c != 0xFF09 &&
+                        c != 0xFF01 && c != 0xFF1F && c != 0x300D && (text::Cjk(first) || text::Cjk(c))) break;
+                    at += n;
+                }
+                const auto word = s.substr(begin, at - begin);
+                if (!line.empty() && Width(line + gap + word, dot) > width) {
+                    lines.push_back(line);
+                    line.clear();
+                }
+                if (!line.empty()) line += gap;
+                gap.clear();
+                // A long path or an unbroken file name can exceed even a full line.
+                if (Width(word, dot) <= width) {
+                    line += word;
+                } else {
+                    for (size_t i = 0, bytes = 0; i < word.size(); i += bytes) {
+                        text::Decode(word.data() + i, word.size() - i, bytes);
+                        const auto glyph = word.substr(i, bytes);
+                        if (!line.empty() && Width(line + glyph, dot) > width) {
+                            lines.push_back(line);
+                            line.clear();
+                        }
+                        line += glyph;
+                    }
+                }
+            }
+            if (!line.empty()) lines.push_back(line);
+            return lines;
+        }
         size_t at = 0;
         while (at < s.size()) {
             size_t end = s.find(' ', at);

@@ -11,7 +11,24 @@
 #define STBTT_STATIC
 #include "../third_party/stb_truetype.h"
 
+namespace port { static bool menuJapanese = false; }
+#include "menu_cjk.h"
+
 namespace port {
+bool HasMenuGlyphs() {
+#ifdef _WIN32
+    return SquareGlyph(0x4E2D, 16) && SquareGlyph(0x3042, 16);
+#else
+    return false;
+#endif
+}
+void SetMenuGlyphs(bool japanese) {
+    menuJapanese = japanese;
+#ifdef _WIN32
+    recomp::text::squareMask = SquareGlyph;
+#endif
+}
+
 
 namespace {
     constexpr unsigned char kFont[] = {
@@ -86,7 +103,7 @@ float SmoothText::Advance(uint32_t code, float em) const {
         }
         return std::ceil(widest);
     }
-    if (recomp::text::Hangul(code)) {
+    if (recomp::text::Hangul(code) || (recomp::text::squareMask && recomp::text::Cjk(code))) {
         return em;
     }
     if (!stbtt_FindGlyphIndex(&m_font->info, static_cast<int>(code))) {
@@ -124,14 +141,20 @@ std::string SmoothText::Key() const {
 }
 
 const SmoothText::Letter &SmoothText::LetterOf(uint32_t code, float em) {
-    const auto [at, fresh] = m_letters.try_emplace({code, static_cast<int>(em * 4)});
+    const auto [at, fresh] = m_letters.try_emplace({code | (menuJapanese ? 0x80000000u : 0u), static_cast<int>(em * 4)});
     Letter &letter = at->second;
     if (!fresh) {
         return letter;
     }
     int width = 0, height = 0, left = 0, top = 0;
     std::vector<uint8_t> ink;
-    if (!stbtt_FindGlyphIndex(&m_font->info, static_cast<int>(code))) {
+    const int squareSide = std::max(8, static_cast<int>(std::lround(em)));
+    const auto *mask = recomp::text::Cjk(code) && recomp::text::squareMask ? recomp::text::squareMask(code, squareSide) : nullptr;
+    if (mask) {
+        width = height = squareSide;
+        top = -static_cast<int>(std::lround(em * 0.86f));
+        ink.assign(mask, mask + width * height);
+    } else if (!stbtt_FindGlyphIndex(&m_font->info, static_cast<int>(code))) {
         // (what the font has not, Hangul and an arrow: the menu's, its dots as large as they come)
         uint32_t dots[8 * 8] = {};
         const recomp::text::Canvas canvas{dots, 8, 8};

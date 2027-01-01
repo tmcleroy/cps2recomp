@@ -5,6 +5,7 @@
 #include "menu.h"
 #include "controls.h"
 
+#include <cstdlib>
 #include <cstring>
 
 #include "../recomp-common/i18n.h"
@@ -63,7 +64,7 @@ namespace {
     int MenuRank(const char *name) {
         static const char *const kOrder[] = {
             "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "rewind_countdown", "practice_point", "rapid_fire",                                   // Game
-            "display_shader", "display_shape", "display_scaling", "overlay_opacity", "overlay_text", "overlay_font", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "frame_time_graph", "speedrun_timer", // Display
+            "display_shader", "stage_view", "display_shape", "display_scaling", "overlay_opacity", "overlay_text", "overlay_font", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "frame_time_graph", "speedrun_timer", // Display
             "soundtrack", "soundtrack_volume", "mono_sound", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
             "restart_at", "frame_log",                                                                            // Training
@@ -130,6 +131,53 @@ namespace {
         return "Player " + std::to_string(player + 1) + " controls";
     }
 } // namespace
+
+bool HasMenuGlyphs();
+void SetMenuGlyphs(bool japanese);
+
+namespace {
+    constexpr recomp::i18n::Language menuLanguages[] = {
+        {"zh-CN", "简体中文"}, {"ja", "日本語"}, {"en", "English"}, {"ko", "한국어"}, {"es", "Español"}, {"pt-BR", "Português (Brasil)"}};
+    int LanguageIndex(const std::string &code) {
+        for (size_t i = 0; i < std::size(menuLanguages); ++i) {
+            if (code == menuLanguages[i].code) return static_cast<int>(i);
+        }
+        return 2; // English
+    }
+    void SelectLanguage(const std::string &code) {
+        recomp::i18n::SetLanguage(code);
+        SetMenuGlyphs(code == "ja");
+    }
+}
+
+void Menu::UseMenuLanguage(const std::string &path) {
+    const auto add = cps2recomp::TheGame().registerMenuTranslations;
+    if (!add || !HasMenuGlyphs()) return;
+    m_languages = true;
+    add();
+    m_defaultLanguage = LanguageIndex(recomp::i18n::Current());
+    // Only the port knows these extra catalogs. Honour an explicit launcher choice first.
+    if (const auto *launcher = std::getenv("RECOMP_LANGUAGE"); launcher && *launcher) {
+        if (!std::strcmp(launcher, "zh-CN") || !std::strcmp(launcher, "ja")) {
+            m_defaultLanguage = LanguageIndex(launcher);
+        }
+    } else {
+        int count = 0;
+        if (SDL_Locale **locales = SDL_GetPreferredLocales(&count)) {
+            if (count && locales[0]->language) {
+                if (!std::strcmp(locales[0]->language, "zh")) m_defaultLanguage = LanguageIndex("zh-CN");
+                if (!std::strcmp(locales[0]->language, "ja")) m_defaultLanguage = LanguageIndex("ja");
+            }
+            SDL_free(locales);
+        }
+    }
+    SelectLanguage(menuLanguages[m_defaultLanguage].code);
+    recomp::Ini ini(path);
+    if (!path.empty()) ini.load();
+    // Keep the startup language unless the player has chosen one in this game.
+    const auto code = ini.get("menu", "language");
+    if (!code.empty()) SelectLanguage(menuLanguages[LanguageIndex(code)].code);
+}
 
 void Menu::Open(bool withStates) {
     m_listening = false;
@@ -249,6 +297,14 @@ void Menu::Configure(bool withStates) {
     // (during an online match, the features the match decides for both players are left as it has them: a change on
     // one side alone would leave the two games apart; the host sets them before hosting)
     const std::function<bool(size_t)> decided = matchDecides;
+    // A local menu row, never sent as a game feature or stored in a save state.
+    const size_t languageAt = m_languages ? config.features.size() : SIZE_MAX;
+    if (m_languages) {
+        recomp::MenuFeature language{recomp::layout::kGame, "Menu language",
+                                     "Change the menu language immediately. The game's own text stays the same.", {}};
+        for (const auto &entry : menuLanguages) language.choices.push_back(entry.name);
+        config.features.push_back(std::move(language));
+    }
     m_ids.assign(config.features.size(), "");
     // (the menu's rows are the game's features the in-game menu keeps, InGameMenu, most often changed first, MenuRank:
     // `of` maps a row back to the game's feature)
@@ -408,7 +464,8 @@ void Menu::Configure(bool withStates) {
     }
     // (a row's feature, by its place in the game's: SIZE_MAX for a row that is none)
     const auto featureOf = [of, base](size_t row) { return row >= base && row - base < of->size() ? (*of)[row - base] : SIZE_MAX; };
-    config.value = [this, featureOf, shaderAt, ownAt, volumeAt](size_t row) {
+    config.value = [this, featureOf, shaderAt, ownAt, volumeAt, languageAt](size_t row) {
+        if (row == languageAt) return LanguageIndex(recomp::i18n::Current());
         if (row == ownAt) {
             return m_ownShaders.IndexOf(m_ownShader);
         }
@@ -422,7 +479,22 @@ void Menu::Configure(bool withStates) {
         const size_t feature = featureOf(row);
         return feature == SIZE_MAX ? 0 : cps2recomp::FeatureSetting(cps2recomp::TheGame().features[feature].name);
     };
-    config.setValue = [this, decided, featureOf, shaderAt, ownAt, volumeAt](size_t row, int value) {
+    config.setValue = [this, decided, featureOf, shaderAt, ownAt, volumeAt, languageAt](size_t row, int value) {
+        if (row == languageAt) {
+            if (value < 0 || static_cast<size_t>(value) >= std::size(menuLanguages)) return;
+            const auto code = menuLanguages[value].code;
+            if (recomp::i18n::Current() == code) return;
+            SelectLanguage(code);
+            m_languageChanged = true;
+            const auto &path = cps2recomp::SettingsPath();
+            if (!path.empty()) {
+                recomp::Ini settings(path);
+                settings.load();
+                settings.set("menu", "language", code);
+                settings.save();
+            }
+            return;
+        }
         if (row == ownAt) {
             // (choosing one chooses Your own; the frontend draws with it from the next frame)
             m_ownShader = m_ownShaders.NameAt(value);
@@ -512,7 +584,8 @@ void Menu::Configure(bool withStates) {
                 defaults[i] = soundtrackAutomatic();
             }
         }
-        config.defaultValue = [this, defaults = std::move(defaults), featureOf, shaderAt, volumeAt](size_t row) {
+        config.defaultValue = [this, defaults = std::move(defaults), featureOf, shaderAt, volumeAt, languageAt](size_t row) {
+            if (row == languageAt) return m_defaultLanguage;
             if (row == volumeAt) {
                 return cps2recomp::soundtrack_choice::VolumePlace(0);
             }
@@ -683,6 +756,11 @@ bool Menu::Mouse(const SDL_Event &event, SDL_Window *window, const recomp::sdl::
 }
 
 Menu::Action Menu::Act(const recomp::Menu::Chosen &chosen) {
+    // Refresh the composed descriptions after the callback has returned.
+    if (m_languageChanged) {
+        m_languageChanged = false;
+        Configure(m_withStates);
+    }
     switch (chosen.kind) {
     case recomp::Menu::Chosen::Save: return Action::Save;
     case recomp::Menu::Chosen::Load: return Action::Load;

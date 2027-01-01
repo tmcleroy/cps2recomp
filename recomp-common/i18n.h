@@ -147,7 +147,8 @@ inline void SetLanguage(const std::string &code) {
     detail::State &state = detail::The();
     std::lock_guard<std::mutex> hold(state.lock);
     const std::string known = Known(code);
-    state.language = known.empty() ? "en" : known;
+    // A port may register its own language without adding it to the shared launcher.
+    state.language = !known.empty() ? known : state.tables.count(code) ? code : "en";
 }
 
 inline std::string Current() {

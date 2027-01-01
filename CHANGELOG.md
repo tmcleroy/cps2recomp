@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Dungeons & Dragons**: optional 16:9 and 21:9 stages with wider movement in both games. On Windows with
+  suitable system fonts, the in-game menu now includes a language switch with Simplified Chinese and Japanese.
+
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
   for a button on it again. A button on another controller chooses that one.
 - **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included. Esc, F1 and
