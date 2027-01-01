@@ -207,8 +207,8 @@ Linux, the Steam Deck and Windows can play each other.
 - **Training together online**: in every fighting game the host can start a **training session** for both players
   (Esc, **Training mode**, **Start**): no clock, no knock-outs, and the host drives it, its Training mode options (refills,
   hit boxes, frame data, the input display...) the same on both screens. Either player can start the round over for both.
-- **Your own input delay and run-ahead**: each player chooses their own, as on Fightcade (the launcher's Online page,
-  or the game's menu); the match is the same for everyone. The **input lag readout** (Display tab) shows what a
+- **Your own input delay and run-ahead**: each player chooses their own, as on Fightcade (the launcher's Online page;
+  run-ahead in the game's menu too); the match is the same for everyone. The **input lag readout** (Display tab) shows what a
   press takes to show, online too.
 - **On screen:** the players' **names** and the **score** at the top, the **win streak** of a player who keeps winning,
   and, if you like, the **ping**, on one line along the top as on Fightcade. Detailed **network stats** add jitter, rollbacks and
@@ -374,6 +374,7 @@ from any game, ever, and never a key). Security reports go by [SECURITY.md](SECU
 
 | Project | What |
 | --- | --- |
+| [MARE](https://github.com/tmcleroy/mare) | Native ports of Sega NAOMI, Atomiswave, ST-V and Model 2, Sony ZN, Taito G-Net and Namco System 11 and 12 arcade games, in one launcher |
 | [satrecomp](https://github.com/tmcleroy/satrecomp) | The same kind of toolkit for Sega Saturn games |
 | [recomp-common](https://github.com/tmcleroy/recomp-common) | The in-game menu, settings and launcher this project and satrecomp share |
 

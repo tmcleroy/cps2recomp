@@ -187,8 +187,8 @@ python3 tools/check_mvc_rematch.py --program build/mvsc/mvsc --rom rom/mvsc
 
 `make check-gamepad-slots` attaches four SDL virtual gamepads, holds six buttons, removes two pads and reconnects them in reverse order. It checks the still-connected pads' slot numbers and button states, toggles **Keyboard only**, and reconnects a pad while native input is disabled. Identical pads without a unique serial or path use the first matching vacancy.
 
-Use `python3 tools/check_host_delay.py --rom rom/mvsc` for six actual two-process
-delay negotiations, including an explicit zero and conflicting launcher/game values.
+Use `python3 tools/check_host_delay.py --rom rom/mvsc` for five actual two-process
+delay negotiations, including an explicit zero and `--net-delay` over the launcher's.
 
 The first MVC check plays from character select through both timed attacks and staggered expiry on both three-human
 layouts. It reads the four actor records during the match. The second drives both teams' bench and point HP+HK,

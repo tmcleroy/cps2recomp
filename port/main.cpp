@@ -1233,11 +1233,6 @@ void RegisterPortFeatures() {
                                   "While the connection catches up. Retain short taps: quick presses still count, in "
                                   "order. Current state: only what you hold counts.",
                                   0, {"Retain short taps", "Current state"}});
-    TheGame().features.push_back({"online_host_delay", "Online", "Your input delay",
-                                  "Frames your controls wait in every match you host or join. Fewer feel quicker, but "
-                                  "on a slow connection more of your moves get corrected.",
-                                  0, {"Use launcher setting", "0 frames", "1 frame", "2 frames", "3 frames", "4 frames",
-                                      "5 frames", "6 frames", "7 frames", "8 frames"}});
     // (each player's own, said in the hello; the host gives the sides from both: Netplay::Assign)
     TheGame().features.push_back({"online_side", "Online", "Preferred side",
                                   "The side you play in a match of two, hosting or joining. If only one player picks a "
@@ -5669,17 +5664,16 @@ std::filesystem::path LauncherFolder() {
 }
 
 namespace {
-    // The online settings of a match this machine hosts or joins: its own input delay (the in-game menu's Your input
-    // delay, else the launcher's, as said with --launcher-net-delay or kept in launcher.ini; --net-delay over both), and,
+    // The online settings of a match this machine hosts or joins: its own input delay (the launcher's Input
+    // delay, as said with --launcher-net-delay or kept in launcher.ini; --net-delay over it), and,
     // hosting, whether it is in the lobby and lets viewers watch (from the in-game menu: the launcher's name and choices)
     void ApplyOnlineSettings(Netplay::Settings &settings, const Options &options, bool fromMenu, int ahead) {
-        const int chosen = FeatureSetting("online_host_delay");
         int global = options.launcherNetDelay;
         const bool hosting = settings.hosting || fromMenu; // (from the in-game menu: hosting, always)
         if (hosting) {
             settings.spectators = options.netSpectatorsRequested;
         }
-        if (fromMenu || (global < 0 && chosen == 0 && options.netDelayOverride < 0)) {
+        if (fromMenu || (global < 0 && options.netDelayOverride < 0)) {
             const std::filesystem::path folder = LauncherFolder();
             if (!folder.empty()) {
                 recomp::Ini prefs(folder / "launcher.ini");
@@ -5694,7 +5688,6 @@ namespace {
         }
         if (fromMenu) settings.listed = !settings.name.empty();
         settings.delay = global >= 0 ? global : Netplay::kDefaultDelay;
-        if (chosen > 0) settings.delay = chosen - 1;
         if (options.netDelayOverride >= 0) settings.delay = options.netDelayOverride;
         settings.runAhead = ahead; // (said to the others, for their network readout)
         settings.earlyFrame = FeatureOn("early_frame"); // (... and Early frame)
@@ -7371,7 +7364,7 @@ std::string LauncherFeatureList() {
     static const char *const kInLauncher[] = {
         "window_size", "display_drawn", "display_vsync", "display_borderless", "overlay_opacity", "overlay_text", "overlay_font", // the window and how it is drawn
         "crt_output", "crt_display",                                                 // the arcade monitor's mode
-        "online_first_to", "online_unlisted", "online_host_delay", "online_people", "online_side", // set before hosting or joining
+        "online_first_to", "online_unlisted", "online_people", "online_side", // set before hosting or joining
         "online_chat_private", "online_mute_spectators", "online_hide_spectators", // the spectators' chat and count (and the match's menu)
         "online_show_address", // (the launcher's own addresses too)
         "online_hide_names", "online_hide_streak", "online_chat_letters", // how a match shows (port/menu.cpp: launcher only)

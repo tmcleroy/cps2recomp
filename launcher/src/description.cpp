@@ -428,45 +428,72 @@ std::vector<FeatureSwitch> feature_switches(const std::string& all) {
     return list;
 }
 
-// The launcher reads its own copy of settings.ini before the game starts. Upgrade MVC's old gauge choice
-// before the launcher reads it, including on a first visit to the Features page that changes another option.
-void migrate_mvc_settings(const GameInfo& game) {
-    if (std::string(game.id) != "mvsc") return;
-    std::filesystem::path folder;
+// The launcher's own folder, with launcher.ini, by its name ("" if there is none): as recomp-common's player_folder
+std::filesystem::path launcher_folder_of(const std::string& name) {
     if (const char* override_folder = std::getenv(LAUNCHER_HOME_ENV); override_folder && *override_folder) {
-        folder = override_folder;
-#ifdef LAUNCHER_COLLECTION
-        folder /= game.id;
-#endif
-    } else {
-        const std::string name = recomp::FolderName(game.name);
-        const char* base = SDL_GetBasePath();
-        const auto portable = base ? recomp::PortableFolder(std::filesystem::u8path(base)) : std::filesystem::path();
-        if (!portable.empty()) {
-            folder = portable / std::filesystem::u8path(name);
-        } else {
-#ifdef __ANDROID__
-            const char* storage = SDL_GetAndroidExternalStoragePath();
-            if (!storage) storage = SDL_GetAndroidInternalStoragePath();
-            if (storage) folder = std::filesystem::u8path(storage) / std::filesystem::u8path(name);
-#endif
-            if (folder.empty()) {
-                char* pref = SDL_GetPrefPath("", name.c_str());
-                if (!pref) return;
-                folder = std::filesystem::u8path(pref);
-                SDL_free(pref);
-            }
-        }
+        return override_folder;
     }
+    const std::filesystem::path own = std::filesystem::u8path(recomp::FolderName(name));
+    const char* base = SDL_GetBasePath();
+    const auto portable = base ? recomp::PortableFolder(std::filesystem::u8path(base)) : std::filesystem::path();
+    if (!portable.empty()) {
+        return portable / own;
+    }
+#ifdef __ANDROID__
+    const char* storage = SDL_GetAndroidExternalStoragePath();
+    if (!storage) storage = SDL_GetAndroidInternalStoragePath();
+    if (storage) return std::filesystem::u8path(storage) / own;
+#endif
+    char* pref = SDL_GetPrefPath("", own.u8string().c_str());
+    if (!pref) return {};
+    std::filesystem::path folder = std::filesystem::u8path(pref);
+    SDL_free(pref);
+    return folder;
+}
+
+// Up to 2.9.0 the Online page had the input delay twice: the launcher's Input delay, and a game setting, Your input
+// delay (online_host_delay: 0 the launcher's, else frames + 1), which won. A delay chosen there becomes the launcher's.
+void migrate_input_delay(recomp::Ini& settings, const std::filesystem::path& launcher_folder) {
+    const std::string kept = settings.get("features", "online_host_delay");
+    if (kept.size() != 1 || kept[0] < '1' || kept[0] > '9' || launcher_folder.empty()) return;
+    static bool moved = false;  // (the first game's, should they differ)
+    if (!moved) {
+        recomp::Ini prefs(launcher_folder / "launcher.ini");
+        prefs.load();
+        prefs.set("online", "delay", std::string(1, static_cast<char>(kept[0] - 1)));
+        if (!prefs.save()) return;
+        moved = true;
+    }
+    settings.set("features", "online_host_delay", "0");
+    settings.save();
+}
+
+// The launcher reads its own copy of settings.ini before the game starts. Upgrade older settings
+// before the launcher reads it, including on a first visit to the Features page that changes another option.
+void migrate_settings(const GameInfo& game) {
+#ifdef LAUNCHER_COLLECTION
+    static const std::filesystem::path launcher_folder = launcher_folder_of(LAUNCHER_GAME_NAME);
+    if (launcher_folder.empty()) return;
+    // (as the launcher finds a game's: in a test's folder by its id, else in Games, folders.h)
+    const char* home = std::getenv(LAUNCHER_HOME_ENV);
+    const std::filesystem::path folder = home && *home ? launcher_folder / game.id : recomp::CollectionGameFolder(launcher_folder, game.name);
+#else
+    const std::filesystem::path folder = launcher_folder_of(game.name);
+    const std::filesystem::path& launcher_folder = folder;
+    if (folder.empty()) return;
+#endif
     recomp::Ini settings(folder / "settings.ini");
     settings.load();
-    mvsc::MigrateGaugeSettings(settings);
+    if (std::string(game.id) == "mvsc") {
+        mvsc::MigrateGaugeSettings(settings);
+    }
+    migrate_input_delay(settings, launcher_folder);
 }
 
 // What a launcher is told about one game
 launcher::Description describe_game(const GameInfo& game) {
     port::AddTranslations();  // (the toolkit's words in the player's language, beside recomp-common's)
-    migrate_mvc_settings(game);
+    migrate_settings(game);
     launcher::Description d;
     d.original = "in the arcade";
     d.file_heading = "ROM SET";

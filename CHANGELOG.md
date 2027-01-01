@@ -31,6 +31,8 @@
   choose one with Cover in the game's pane, the downloaded ones among them. Yours still come first.
 - **How the computer player works** ([docs/COMPUTER_PLAYER.md](docs/COMPUTER_PLAYER.md)): the design the Vampire Savior and Alpha games share,
   where each game's notes are, and how to teach it a new mode.
+- **One Input delay on the Online page**: it was there twice, and Your input delay, under In a match, won over the other. A delay chosen
+  there is kept.
 - **Street Fighter II training: the dummy's reversals after a throw**: it did nothing when it got up from a normal throw. It now answers as it
   does after any other knockdown, and no longer attacks by itself when it only jumps. The throw boxes and the safe jump hint had the same
   fault: they took a jumping player for one knocked down.
