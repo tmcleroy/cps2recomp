@@ -389,16 +389,18 @@ int RunWindowed(Port &port) {
     // (the picture's shape: the board's 384 x 224 shown 4:3 unless the Display page says otherwise, and as
     // much wider as the widest picture the game's sources may ask for; 4:3 for a picture that fills it)
     const int columns = TheGame().widestPicture ? std::clamp(TheGame().widestPicture(), +Video::kWidth, +Video::kMaxWidth) : Video::kWidth;
+    // (a vertical game's picture upright, and not turned on the window after: as tall as the window makes it)
+    static const auto Stands = [] { return Turned() && !SideTurn(); };
     auto windowShape = [](int across) {
         // (a vertical game's picture turned upright: Turned)
-        const float picture = Turned() ? PictureShape(Video::kHeight, across, DisplayShape(), 3.0f / 4.0f * Video::kWidth / across)
+        const float picture = Stands() ? PictureShape(Video::kHeight, across, DisplayShape(), 3.0f / 4.0f * Video::kWidth / across)
                                        : PictureShape(across, Video::kHeight, DisplayShape(), 4.0f / 3.0f * across / Video::kWidth);
         // (with bezels or Side art on, 16:9 at least: the picture in the middle and they beside it)
         return BesideWanted() && DisplayShape() != Shape::Fill ? std::max(picture, 16.0f / 9.0f) : picture;
     };
     // (the window's height for so many times the board's lines: a third more for a picture stood upright, its rows the
     // board's columns)
-    auto windowTall = [](int times) { return Turned() ? Video::kHeight * times * 4 / 3 : Video::kHeight * times; };
+    auto windowTall = [](int times) { return Stands() ? Video::kHeight * times * 4 / 3 : Video::kHeight * times; };
     // (in a Multi game run, a window where the game before's was: a full screen one is full screen as asked)
     Placement placed;
     const bool carried = !MultiGame().empty() && TakePlacement(placed) && !port.opt.fullscreen;
@@ -960,7 +962,7 @@ int RunWindowed(Port &port) {
         const int across = turned ? +Video::kHeight : port.ShownWidth(), lines = turned ? port.ShownWidth() : +Video::kHeight;
         const SDL_FRect place = FitPicture(w, h, across, lines, DisplayShape(), DisplayScaling());
         const SDL_FRect whole{0, 0, static_cast<float>(w), static_cast<float>(h)};
-        SDL_GPUDevice *const device = presenter.Shaded() ? nullptr : presenter.Device();
+        SDL_GPUDevice *const device = presenter.Shaded() || presenter.Turn() ? nullptr : presenter.Device();
         port.view3d.TakePhoto(device, w, h, place);
         if (!device) {
             static std::vector<uint32_t> view;
@@ -1001,6 +1003,7 @@ int RunWindowed(Port &port) {
             SDL_Delay(static_cast<Uint32>(port.opt.stallMs));
         }
         while (SDL_PollEvent(&ev)) {
+            presenter.UnturnEvent(ev);
             idleMouse.Event(ev);
             if ((ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || ev.type == SDL_EVENT_GAMEPAD_BUTTON_UP) &&
                 !controllers.Has(ev.gbutton.which)) {
@@ -1515,16 +1518,17 @@ int RunWindowed(Port &port) {
         {
             static int shownColumns = columns, shownSize = scale;
             static Shape shownShape = DisplayShape();
-            static bool shownTurned = Turned(), shownBeside = BesideWanted();
+            static int shownSide = SideTurn();
+            static bool shownTurned = Stands(), shownBeside = BesideWanted();
             const int now = port.FramedColumns() ? port.FramedColumns()
                             : TheGame().widestPicture ? std::clamp(TheGame().widestPicture(), +Video::kWidth, +Video::kMaxWidth) : columns;
             const int size = port.opt.scale > 0 ? port.opt.scale : WindowSize();
-            if (now != shownColumns || DisplayShape() != shownShape || size != shownSize || Turned() != shownTurned ||
+            if (now != shownColumns || DisplayShape() != shownShape || size != shownSize || Stands() != shownTurned ||
                 BesideWanted() != shownBeside) {
                 if (!IsFullScreen(window) && !(SDL_GetWindowFlags(window) & SDL_WINDOW_MAXIMIZED)) {
                     int windowWidth = 0, windowHeight = 0;
                     SDL_GetWindowSize(window, &windowWidth, &windowHeight);
-                    if (size != shownSize || Turned() != shownTurned) {
+                    if (size != shownSize || Stands() != shownTurned) {
                         windowHeight = windowTall(size);
                     }
                     SDL_SetWindowSize(window, static_cast<int>(std::lround(windowHeight * windowShape(now))), windowHeight);
@@ -1532,8 +1536,12 @@ int RunWindowed(Port &port) {
                 shownColumns = now;
                 shownShape = DisplayShape();
                 shownSize = size;
-                shownTurned = Turned();
+                shownTurned = Stands();
                 shownBeside = BesideWanted();
+            }
+            if (SideTurn() != shownSide) {
+                shownSide = SideTurn();
+                menuBase.clear(); // (the picture under the menu made again, turned)
             }
         }
         followShader();
@@ -1576,6 +1584,9 @@ int RunWindowed(Port &port) {
         }
         // The picture in the window as the Display page says (present.h)
         int width = 0, height = 0;
+        // (Rotate screen: everything from here on laid out as the player sees it, and turned as it is shown)
+        const int side = SideTurn();
+        presenter.SetTurn(side);
         presenter.Size(width, height);
         presenter.SetScaling(DisplayScaling());
         // (a vertical game's picture turned upright: as many columns as the board's lines, as many rows as its columns;
@@ -1594,6 +1605,10 @@ int RunWindowed(Port &port) {
         if (arcadeScreen && !turned && height > Video::kHeight && height < 2 * Video::kHeight) {
             where.h = static_cast<float>(Video::kHeight);
             where.y = std::floor((height - Video::kHeight) / 2.0f);
+        }
+        if (arcadeScreen && side && width > Video::kHeight && width < 2 * Video::kHeight) {
+            where.w = static_cast<float>(Video::kHeight);
+            where.x = std::floor((width - Video::kHeight) / 2.0f);
         }
         // (the bezels under the picture, beside it: bezel.h; and Side art's pictures over them: side_art.h, chosen and
         // loaded here; made again when they, the window's size or the picture's place change; none on the arcade monitor,
@@ -1644,7 +1659,7 @@ int RunWindowed(Port &port) {
                 madeWhere = where;
             }
         }
-        const SDL_FRect menuWhere = turned ? FitPicture(width, height, port.ShownWidth(), Video::kHeight, shape, DisplayScaling()) : where;
+        const SDL_FRect menuWhere = turned && !side ? FitPicture(width, height, port.ShownWidth(), Video::kHeight, shape, DisplayScaling()) : where;
         // (the menu compact where the Arcade monitor page asks for it, or on the arcade monitor itself; drawn again when
         // that changes)
         if (const bool compact = CompactMenuChosen() || arcadeScreen; compact != port.menu.Compact()) {
@@ -1660,7 +1675,18 @@ int RunWindowed(Port &port) {
             if (arcadeScreen && wantHeight == Video::kHeight) {
                 wantWidth = std::min(wantWidth, port.ShownWidth());
             }
-            const bool own = wantHeight >= Video::kHeight && wantHeight < 3 * Video::kHeight;
+            bool own = wantHeight >= Video::kHeight && wantHeight < 3 * Video::kHeight;
+            if (side) {
+                // (as tall and narrow as the picture: on an arcade monitor the board's pixels, else 960 lines at most)
+                if (arcadeScreen) {
+                    wantWidth = Video::kHeight;
+                    wantHeight = port.ShownWidth();
+                } else if (wantHeight > 960) {
+                    wantWidth = static_cast<int>(std::lround(960 * menuWhere.w / menuWhere.h));
+                    wantHeight = 960;
+                }
+                own = wantWidth > 0 && wantHeight > 0;
+            }
             if ((own ? wantWidth : 0) != menuWantWidth || (own ? wantHeight : 0) != menuWantHeight) {
                 menuWantWidth = own ? wantWidth : 0;
                 menuWantHeight = own ? wantHeight : 0;
@@ -1799,7 +1825,13 @@ int RunWindowed(Port &port) {
             crtGrid.assign(static_cast<size_t>(Video::kWidth) * Video::kHeight, 0);
             crtPicture.Draw(crtGrid.data(), Video::kWidth, Video::kHeight);
             noLines();
-            presenter.Show(crtGrid.data(), Video::kWidth, Video::kHeight, where, nullptr, false);
+            SDL_FRect gridWhere = where;
+            if (side) {
+                // (the CRT's own grid, never turned)
+                presenter.SetTurn(0);
+                gridWhere = where.w > 0 ? SDL_FRect{where.y, where.x, where.h, where.w} : where;
+            }
+            presenter.Show(crtGrid.data(), Video::kWidth, Video::kHeight, gridWhere, nullptr, false);
             SDL_Delay(8);
             nextFrame = SDL_GetTicksNS();
             Arcade().Menu();

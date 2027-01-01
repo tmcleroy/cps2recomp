@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Rotate screen** (Display; 1941, 19XX, Dimahoo, Varth): turn the game right or left while you play, for a screen on its side.
+  The menu, the text and what is beside the picture turn with it. It was Picture turned, which turned one way and left the text as it was.
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
   for a button on it again. A button on another controller chooses that one.
 - **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included. Esc, F1 and

@@ -838,9 +838,12 @@ bool SwitchresChosen();
 int ArcadeMonitor();
 int DisplayScreen();
 bool CompactMenuChosen();
-// A vertical game's picture shown upright (Game::vertical, the Display page's "Picture turned"): the board's picture,
+// A vertical game's picture shown upright (Game::vertical, the Display page's "Rotate screen"): the board's picture,
 // `across` columns by its 224 rows, turned a quarter to the left into `out` (224 columns by `across` rows)
 bool Turned();
+// ... and how far that upright picture, with its text, its menu and what is beside it, is then turned on the window, in
+// degrees clockwise (Rotate screen: 90 or 270, for a screen on its side; else 0): Presenter::SetTurn
+int SideTurn();
 void TurnPicture(const uint32_t *pixels, int across, std::vector<uint32_t> &out);
 
 } // namespace port

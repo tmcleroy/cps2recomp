@@ -951,10 +951,9 @@ void RegisterPortFeatures() {
                                   0, {"4:3", "Square pixels", "Fill"}});
     // (display_turn: a vertical game only, Turned)
     if (TheGame().vertical) {
-        TheGame().features.push_back({"display_turn", "Display", "Picture turned",
-                                      "The game was made for a monitor stood on end. Upright: its picture stood up in the window, as "
-                                      "the cabinet showed it. On its side: as the board draws it, for a screen turned on its side.",
-                                      0, {"Upright", "On its side"}});
+        TheGame().features.push_back({"display_turn", "Display", "Rotate screen",
+                                      "Turns the game and its menu, for a screen on its side. With CRT output on, the game is always on its side.",
+                                      0, {"Upright", "Turned right", "Turned left"}});
     }
     // (the page of what fills the window beside the picture: kBesidePage)
 #ifdef __ANDROID__
@@ -1358,8 +1357,13 @@ Shape DisplayShape() {
     return static_cast<Shape>(std::clamp(FeatureValue("display_shape"), 0, 2));
 }
 bool Turned() {
-    // (not on an arcade monitor: the picture as the board sends it, the monitor turned as a cabinet's is)
-    return TheGame().vertical && FeatureValue("display_turn") == 0 && ArcadeResolution() == ArcadeMode::Off;
+    // (not on an arcade monitor: the picture as the board sends it, the monitor turned as a cabinet's is, unless a turn is
+    // chosen)
+    return TheGame().vertical && (SideTurn() != 0 || ArcadeResolution() == ArcadeMode::Off);
+}
+int SideTurn() {
+    const int choice = TheGame().vertical ? FeatureValue("display_turn") : 0;
+    return choice == 1 ? 90 : choice == 2 ? 270 : 0; // (90: the board's own pixels again, its picture's top at the right)
 }
 int CrtOutput() {
     return std::clamp(FeatureValue("crt_output"), 0, 2);
@@ -3027,7 +3031,7 @@ void Port::WindowShot(const std::string &path) const {
     std::vector<uint32_t> pixels;
     uint32_t width = 0, height = 0;
     constexpr int kTall = 1080;
-    const int wide = port::Turned() ? kTall * 4 / 3 : kTall * 4 / 3 * ShownWidth() / Video::kWidth;
+    const int wide = port::SideTurn() ? kTall * 3 / 4 : port::Turned() ? kTall * 4 / 3 : kTall * 4 / 3 * ShownWidth() / Video::kWidth;
     // (the text over the game in the screen's letters, as in the window: frontend_sdl.cpp)
     static SmoothText lines;
     lines.Retro(FeatureValue("overlay_font") == 0);
@@ -3976,7 +3980,8 @@ void Port::MenuPicture(std::vector<uint32_t> &pixels, uint32_t &width, uint32_t 
         // (the menu stays as it is, over the picture stood up in its middle at its shape, black beside it)
         std::vector<uint32_t> turned;
         port::TurnPicture(shown.data(), static_cast<int>(across), turned);
-        const uint32_t tall = height, wide = static_cast<uint32_t>(std::lround(tall * port::PictureShape(Video::kHeight, static_cast<int>(across), port::Shape::Arcade, 1.0f)));
+        // (on a screen on its side the menu is as tall and narrow as the picture, which fills it)
+        const uint32_t tall = height, wide = port::SideTurn() ? width : static_cast<uint32_t>(std::lround(tall * port::PictureShape(Video::kHeight, static_cast<int>(across), port::Shape::Arcade, 1.0f)));
         const uint32_t left = (width - std::min(wide, width)) / 2;
         std::fill(pixels.begin(), pixels.end(), 0xFF000000u);
         for (uint32_t y = 0; y < tall; y++) {
@@ -7375,7 +7380,7 @@ std::string LauncherFeatureList() {
         "socd", "slowdown", "hidden_characters", "skip_intro", "export_svg", "video_size", "video_replay", "scene_clip_length",
         "model_export_size",
         // (in the menu as well: the shaders folder, and which of the player's presets Your own is)
-        "display_shader",
+        "display_shader", "display_turn",
     };
     for (recomp::FeatureInfo &f : list) {
         // (and a game's Advanced options: a fix for one game's own board fault, say; on its page under their own heading)

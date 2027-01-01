@@ -38,8 +38,8 @@ its sound chips.
 - An in-game menu (Esc or `F1`; on a gamepad, the left stick's click or Start and Select together) with save states, speed
   (1/8 to 8x: slow motion), pause and frame advance, rapid fire, run-ahead, the slowdown (arcade perfect or none), the cheats
   and every feature.
-- **Picture turned**: the game was made for a monitor stood on end. The port shows it upright by default; on its side is
-  the Display page's choice for a screen you turn.
+- **Rotate screen**: the game was made for a monitor stood on end. The port shows it upright by default; the Display page
+  turns it right or left, its menu with it, for a screen on its side.
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play, the board's own. Every other feature is a switch
   of its own.
 - **Training mode**: any area, from its start or straight at its boss, with the pods, the planes, the bombs and the gun's level you
