@@ -79,8 +79,17 @@ public:
     SDL_Renderer *Renderer() const {
         return m_renderer;
     }
-    // The window's size in pixels
+    // The window's size in pixels; turned (SetTurn), its height and width, as the player at it has them
     void Size(int &width, int &height) const;
+    // Everything shown after this turned so many degrees clockwise (0, 90 or 270) onto the window: for a screen on its
+    // side. Size, Show's `where`, the overlay and the backdrop are all given as the player sees them. Only the
+    // processor's pictures (ShowDrawn shows none then), and not zoomed
+    void SetTurn(int degrees);
+    int Turn() const {
+        return m_turn;
+    }
+    // A mouse's or a finger's event, its place in the window made its place as the player sees it
+    void UnturnEvent(SDL_Event &event) const;
     // Shows a picture (`width` x `height` pixels, each red, green, blue and a spare byte in memory) in the
     // rectangle `where` of the window, the rest black (zoomed: part of it larger, as `zoomed` says). Shaded, through
     // the preset unless `shade` is false (the menu, drawn larger than the game's picture: only fitted to `where`)
@@ -151,6 +160,9 @@ private:
               Uint32 targetHeight);
 
     SDL_Window *m_window = nullptr;
+    int m_turn = 0;
+    std::vector<uint32_t> m_turned;
+    void WindowSize(int &width, int &height) const;
     Scaling m_scaling = Scaling::Sharp;
     bool m_vsync = false;
     void ApplyVsync();

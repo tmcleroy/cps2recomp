@@ -63,7 +63,7 @@ namespace {
     int MenuRank(const char *name) {
         static const char *const kOrder[] = {
             "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "rewind_countdown", "practice_point", "rapid_fire",                                   // Game
-            "display_shader", "display_shape", "display_scaling", "overlay_opacity", "overlay_text", "overlay_font", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "frame_time_graph", "speedrun_timer", // Display
+            "display_shader", "display_turn", "display_shape", "display_scaling", "overlay_opacity", "overlay_text", "overlay_font", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "frame_time_graph", "speedrun_timer", // Display
             "soundtrack", "soundtrack_volume", "mono_sound", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
             "restart_at", "frame_log",                                                                            // Training

@@ -57,8 +57,8 @@ its inputs, its switches and its sound chips.
 - The board's operator settings on the Board page (difficulty, level up timer, bullet speed, vitality, continue, demo
   sound, two coins to start), each as the board is set unless you choose; or the game's own test menu from the in-game
   menu.
-- **Picture turned**: the game was made for a monitor stood on end. The port shows it upright by default; on its side is
-  the Display page's choice for a screen you turn.
+- **Rotate screen**: the game was made for a monitor stood on end. The port shows it upright by default; the Display page
+  turns it right or left, its menu with it, for a screen on its side.
 - **Slowdown** (the Game page): arcade perfect, the default: the processor waits for its memory and the video chip as on
   the board, so the game slows where and as much as the board does ([docs/TIMING.md](../../docs/TIMING.md)); or none: the
   processor overclocked, and the game never slows.

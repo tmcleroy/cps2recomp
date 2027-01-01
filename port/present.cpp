@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of cps2recomp.
 
+#include "menu_turn.h"
 #include "present.h"
 
 #include "backdrop.h"
@@ -326,6 +327,66 @@ void Presenter::Close() {
 }
 
 void Presenter::Size(int &width, int &height) const {
+    WindowSize(width, height);
+    if (m_turn) {
+        std::swap(width, height);
+    }
+}
+
+void Presenter::SetTurn(int degrees) {
+    if (degrees == m_turn) {
+        return;
+    }
+    for (Layer *layer : {&m_overlay, &m_backdrop}) {
+        if (!layer->pixels.empty()) {
+            std::vector<uint32_t> turned(layer->pixels.size());
+            int w = 0, h = 0;
+            recomp::turn::TurnPixels(layer->pixels.data(), layer->width, layer->height, degrees - m_turn, turned.data());
+            recomp::turn::TurnedSize(degrees - m_turn, layer->width, layer->height, w, h);
+            layer->Set(turned.data(), w, h);
+        }
+    }
+    m_turn = degrees;
+}
+
+void Presenter::UnturnEvent(SDL_Event &event) const {
+    if (!m_turn || !m_window) {
+        return;
+    }
+    int w = 0, h = 0;
+    SDL_GetWindowSize(m_window, &w, &h); // (the mouse's places are in these)
+    if (w <= 0 || h <= 0) {
+        return;
+    }
+    auto place = [&](float &x, float &y, float across, float down) {
+        float u = 0, v = 0;
+        recomp::turn::Unturn(m_turn, x / across, y / down, u, v);
+        x = u * down;
+        y = v * across;
+    };
+    auto step = [&](float &x, float &y) {
+        const float was = x;
+        x = m_turn == 90 ? y : -y;
+        y = m_turn == 90 ? -was : was;
+    };
+    const float fw = static_cast<float>(w), fh = static_cast<float>(h);
+    switch (event.type) {
+    case SDL_EVENT_MOUSE_MOTION:
+        place(event.motion.x, event.motion.y, fw, fh);
+        step(event.motion.xrel, event.motion.yrel);
+        break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP: place(event.button.x, event.button.y, fw, fh); break;
+    case SDL_EVENT_MOUSE_WHEEL: place(event.wheel.mouse_x, event.wheel.mouse_y, fw, fh); break;
+    case SDL_EVENT_FINGER_DOWN:
+    case SDL_EVENT_FINGER_UP:
+    case SDL_EVENT_FINGER_MOTION:
+    case SDL_EVENT_FINGER_CANCELED: place(event.tfinger.x, event.tfinger.y, 1, 1); break; // (0 to 1 across the window)
+    default: break;
+    }
+}
+
+void Presenter::WindowSize(int &width, int &height) const {
     if (m_shading) {
         m_shading->Size(width, height);
     } else if (m_renderer) {
@@ -396,10 +457,22 @@ void Presenter::Layer::Set(const uint32_t *from, int w, int h) {
 }
 
 void Presenter::SetOverlay(const uint32_t *pixels, int width, int height) {
+    if (pixels && m_turn) {
+        m_turned.resize(static_cast<size_t>(width) * height);
+        recomp::turn::TurnPixels(pixels, width, height, m_turn, m_turned.data());
+        m_overlay.Set(m_turned.data(), height, width);
+        return;
+    }
     m_overlay.Set(pixels, width, height);
 }
 
 void Presenter::SetBackdrop(const uint32_t *pixels, int width, int height) {
+    if (pixels && m_turn) {
+        m_turned.resize(static_cast<size_t>(width) * height);
+        recomp::turn::TurnPixels(pixels, width, height, m_turn, m_turned.data());
+        m_backdrop.Set(m_turned.data(), height, width);
+        return;
+    }
     m_backdrop.Set(pixels, width, height);
 }
 
@@ -717,7 +790,7 @@ void Presenter::Draw(SDL_GPUCommandBuffer *commands, SDL_GPUTexture *target, con
 
 bool Presenter::ShowDrawn(const std::function<SDL_GPUTexture *(SDL_GPUCommandBuffer *)> &draw, int width, int height,
                           const SDL_FRect &where, const Zoomed *zoomed) {
-    if (m_shading || !m_device) {
+    if (m_shading || !m_device || m_turn) {
         return false;
     }
     SDL_GPUCommandBuffer *commands = SDL_AcquireGPUCommandBuffer(m_device);
@@ -746,7 +819,19 @@ bool Presenter::ShowDrawn(const std::function<SDL_GPUTexture *(SDL_GPUCommandBuf
     return true;
 }
 
-void Presenter::Show(const uint32_t *pixels, int width, int height, const SDL_FRect &where, const Zoomed *zoomed, bool shade) {
+void Presenter::Show(const uint32_t *pixels, int width, int height, const SDL_FRect &place, const Zoomed *zoomed, bool shade) {
+    SDL_FRect where = place;
+    if (m_turn) {
+        m_turned.resize(static_cast<size_t>(width) * height);
+        recomp::turn::TurnPixels(pixels, width, height, m_turn, m_turned.data());
+        pixels = m_turned.data();
+        std::swap(width, height);
+        zoomed = nullptr;
+        int w = 0, h = 0;
+        WindowSize(w, h);
+        where = m_turn == 90 ? SDL_FRect{static_cast<float>(w) - place.y - place.h, place.x, place.h, place.w}
+                             : SDL_FRect{place.y, static_cast<float>(h) - place.x - place.w, place.h, place.w};
+    }
     if (m_shading) {
         // Zoomed, the preset draws the whole picture and the camera closes in on what it drew, scanlines and all,
         // as on a monitor (shading.h); the menu, not through the preset, is given what the camera sees

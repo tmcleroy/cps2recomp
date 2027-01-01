@@ -32,7 +32,7 @@ its inputs, its settings memory and QSound.
   another player (rollback, as the other games). The buttons are what the game has: **Shot**, **Bomb** and
   **Auto shot** (the shot held down).
 - **Upright**: the game was made for a monitor stood on end, and its picture is shown stood up in a tall window
-  (3:4), as the cabinet showed it; or on its side, for a screen turned on its side (the Display page's Picture turned).
+  (3:4), as the cabinet showed it; or turned right or left, for a screen on its side (the Display page's Rotate screen).
 - An in-game menu (Esc or `F1`; on a gamepad, the left stick's click or Start and Select together) with save states,
   speed (1/8 to 8x: slow motion), pause and frame advance, rapid fire, run-ahead, the slowdown (arcade perfect or none),
   the cheats and every feature.

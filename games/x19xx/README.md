@@ -35,8 +35,8 @@ its inputs, its settings memory and QSound.
   the cheats and every feature.
 - **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play (the board's own). Every other
   feature is a switch of its own.
-- **The picture upright**: the board's monitor stood on end, and so does the picture; the Display page's Picture turned
-  puts it back on its side.
+- **The picture upright**: the board's monitor stood on end, and so does the picture; the Display page's Rotate screen
+  turns it right or left, for a screen on its side.
 - **Training mode**: any of the eight stages, from its start or straight at its boss, with the machine, ships and bombs
   you choose. One button (Backspace, or a gamepad's left shoulder) puts it back as it began, at once; another replays
   your last attempt. A summary at each boss and stage end (the time, the points scored, ships lost, bombs used). The
