@@ -11,6 +11,8 @@ family.h, between the lines "// places: begin" and "// places: end"; this writes
   places.py --sources games/vampire_savior/src --from work/vampire_savior --to work/vsav2 \\
             --map work/vsav2/portmap.txt --family games/vsav2/family.h
 
+A place given to a template, Name<0x...>, counts as named too (six digits, the first argument only).
+
 Each place is looked for, in this order: as an instruction tools/portmap.py placed; between two placed
 instructions that moved alike; as a place two placed instructions name (with how many named it so, of how
 many); as the same bytes once only in the other program (a table); as a variable between two placed ones that
@@ -30,6 +32,7 @@ import portmap  # noqa: E402
 import recomp  # noqa: E402
 
 AT = re.compile(r"\bAt\(\s*(0x[0-9A-Fa-f]+|kVars \+ 0x[0-9A-Fa-f]+)\s*\)")
+AT_GIVEN = re.compile(r"<\s*(0x[0-9A-Fa-f]{6})\s*[,>]")  # one given to a template, which has it as At(Site)
 AT_A5 = re.compile(r"\bAtA5\(\s*(-?0x[0-9A-Fa-f]+)\s*\)")
 LINE = re.compile(r"\{\s*0x([0-9A-Fa-f]+),\s*0x([0-9A-Fa-f]+)\s*\},?\s*(//.*)?$")
 BEGIN, END = "// places: begin", "// places: end"
@@ -43,6 +46,8 @@ def named_places(folder):
             for m in AT.finditer(code):
                 v = m.group(1)
                 found.add(0xFF8000 + int(v.split("+")[1], 16) if v.startswith("kVars") else int(v, 16))
+            for m in AT_GIVEN.finditer(code):
+                found.add(int(m.group(1), 16))
             for m in AT_A5.finditer(code):
                 found.add((0xFF8000 + int(m.group(1), 16)) & 0xFFFFFF)
     return found

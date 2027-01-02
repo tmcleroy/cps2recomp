@@ -5,6 +5,7 @@
 // starts at, and straight to the title.
 #include "punisher.h"
 #include "state.h"
+#include "third.h"
 
 namespace cps2recomp {
 
@@ -16,6 +17,10 @@ void RegisterBoard(); // board.cpp
 void BoardFrame(Machine &machine);
 void RegisterMusic(); // music.cpp
 void RegisterModes(); // modes.cpp
+void RegisterPick();   // pick.cpp
+void RegisterSelect(); // select.cpp
+void RegisterPanels(); // panels.cpp
+void PickFrame(bool wanted);
 bool ChoicesLeftOut();
 bool TitleReached();
 void ModesBeforeFrame(Machine &machine);
@@ -29,6 +34,11 @@ void ViewerState(Archive &ar);
 
 namespace {
     using namespace punisher;
+
+    // How many play: two, or three, the third the port's own (third.cpp)
+    bool ThreePlay() {
+        return !ChoicesLeftOut() && FeatureOn("board_player_mode");
+    }
 
     // 007C76: a game's start has set its stage
     bool GameBegins(M68K &) {
@@ -88,8 +98,8 @@ namespace {
         if (!Ram8(kPlayersIn) || Ram16(kStep) != kStepPlay) {
             return; // (not at a stage's end, whose results count the health and time left)
         }
-        for (int n = 0; n < kPlayers; n++) {
-            const uint32_t p = Player(n);
+        for (int n = 0; n < Seats(); n++) {
+            const uint32_t p = Record(n), lives = Of(n, kLives, kLives + 1);
             if (Ram8(p + kInPlay) != 1) {
                 continue;
             }
@@ -97,8 +107,8 @@ namespace {
             if (FeatureOn("infinite_health") && health != 0 && health < kHealthFull) {
                 SetRam16(p + kHealth, kHealthFull);
             }
-            if (FeatureOn("infinite_lives") && Ram8(kLives + n) < 2) {
-                SetRam8(kLives + n, 2);
+            if (FeatureOn("infinite_lives") && Ram8(lives) < 2) {
+                SetRam8(lives, 2);
             }
         }
         if (FeatureOn("infinite_time")) {
@@ -113,6 +123,8 @@ namespace {
 
     void Frame(Machine &machine) {
         BoardFrame(machine);
+        ThirdFrame(ThreePlay());
+        PickFrame(ThreePlay() || (!ChoicesLeftOut() && FeatureOn("board_character_select")));
         ModesFrame(machine);
         ViewerFrame(machine);
         FreePlay();
@@ -138,6 +150,18 @@ void RegisterGame() {
     RegisterMusic();
     RegisterBoard();
     RegisterModes();
+    game.features.push_back({"board_player_mode", "Board", "Players",
+                             "How many can play at once. Three is the port's own: the game was made for two. With three the players choose "
+                             "who they are, and no more than two can be the same character. Takes effect with the next game.",
+                             0, {"Two", "Three"}});
+    // Players in the match, on the host's Online page (Game::coopMost), up to what the Board page's Players seats
+    game.coopMost = 3;
+    game.coopPlayers = [] { return ThreePlay() ? 3 : 2; };
+    RegisterPick();
+    RegisterSelect();
+    RegisterJoins();
+    RegisterThird();
+    RegisterPanels();
     game.features.push_back({"free_play", "Game", "Free play", "Start works without a coin (the board's own free play).", kFeatureEnhanced});
     game.features.push_back({"skip_intro", "Game", "Straight to the title",
                              "Goes straight to the title when the game starts or resets.",

@@ -55,7 +55,7 @@ has all it does, with pictures.
 | <a href="games/pang3/README.md"><img src="docs/screenshots/pang3/title.png" width="160" alt="The title screen: Pang! 3"></a> | [**Pang! 3**](games/pang3/README.md) (1995, early) | `pang3` (Europe 950601) | Mitchell's balloons to split in front of the world's masterpieces, for one or two players: a start at any of the fifty stages, stage and model viewers, hit boxes, cheats |
 | <a href="games/pnickies/README.md"><img src="docs/screenshots/pnickies/title.png" width="160" alt="The title screen: Pnickies"></a> | [**Pnickies**](games/pnickies/README.md) (1994, early) | `pnickj` (Japan 940608) | Jelly to join and burst by its stars, for one player or two against each other or side by side: words in English, a start at any level, picture and model viewers, cheats |
 | <a href="games/pokonyan/README.md"><img src="docs/screenshots/pokonyan/title.png" width="160" alt="The title screen: Pokonyan! Balloon"></a> | [**Pokonyan! Balloon**](games/pokonyan/README.md) (1994, early) | `pokonyan` (Japan 940322) | A ride for small children in a balloon that is a cat, for one player: flights of any length over any of its six places, stage and model viewers |
-| <a href="games/punisher/README.md"><img src="docs/screenshots/punisher/title.png" width="160" alt="The title screen: The Punisher"></a> | [**The Punisher**](games/punisher/README.md) (1993) | `punisheru` (USA 930422), [`punisherj`](games/punisherj/README.md) (Japan 930422) | Beat-'em-up: two players, a stage to start at, score attack |
+| <a href="games/punisher/README.md"><img src="docs/screenshots/punisher/title.png" width="160" alt="The title screen: The Punisher"></a> | [**The Punisher**](games/punisher/README.md) (1993) | `punisheru` (USA 930422), [`punisherj`](games/punisherj/README.md) (Japan 930422) | Beat-'em-up: two players, or three with the port's own, a character select, a stage to start at, score attack |
 | <a href="games/qad/README.md"><img src="docs/screenshots/qad/title.png" width="160" alt="The title screen: Quiz & Dragons"></a> | [**Quiz & Dragons**](games/qad/README.md) (1992, early) | `qad` (USA 920701) | A quiz over nine boards, for one or two players: any stage to start at, questions about one category, board viewer, model viewer, score attack |
 | <a href="games/qtono2j/README.md"><img src="docs/screenshots/qtono2j/title.png" width="160" alt="The title screen: Quiz Tonosama no Yabou 2"></a> | [**Quiz Tonosama no Yabou 2**](games/qtono2j/README.md) (1995, early) | `qtono2j` (Japan 950123) | A quiz to conquer Japan, in Japanese, for one or two players: questions about one thing alone, a start with much of the country taken, cheats |
 | <a href="games/slammast/README.md"><img src="docs/screenshots/slammast/title.png" width="160" alt="The title screen: Saturday Night Slam Masters"></a> | [**Saturday Night Slam Masters**](games/slammast/README.md) (1993, early) | `slammastu` (USA 930713) | Wrestling: up to four players, free play, cheats |
@@ -151,7 +151,8 @@ has all it does, with pictures.
 Fate](games/wof/README.md#four-players) and [The King of Dragons](games/kod/README.md#four-players) were made for three
 players; the port adds a fourth. Choose "Four, one chute" or "Four, a chute each" in the Board page's **Players**
 setting: the fourth has its own panel and "4P" cursor, credits and place in the high scores, and the enemies come as for
-three.
+three. In the same way [Knights of the Round](games/knights/README.md#four-players) has a fourth player, and
+[The Punisher](games/punisher/README.md#three-players), made for two, a third.
 
 ## Training mode
 

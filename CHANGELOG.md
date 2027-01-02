@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The Punisher: a character select** (Board page, off by default): either player can be the Punisher or Nick Fury, and both the
+  same one, the second in other colours. Whoever joins a game that is on chooses too.
+- **The Punisher: three players** (Board page: Players), the port's own: the third has his panel, his points and his place in the
+  scenes, the results, the bonus round, the ranking and the ending. Off, the game is the board's.
+- **The Punisher's widescreen**: no more black strip beside the bar and the pool as their last scenes begin, the school bus is no longer cut
+  off at the street's end, the water goes all the way in the swim to the castle, rooms no longer slide into place as they come up, and a
+  shake at a room's left end no longer shows what is past it.
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
   for a button on it again. A button on another controller chooses that one.
 - **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included. Esc, F1 and

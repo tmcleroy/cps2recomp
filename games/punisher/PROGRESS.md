@@ -34,7 +34,7 @@
   plays by (A5-24BD lives, -24BC the difficulty's level...). The test menu edits a copy (A5-7C05 on), copied from the
   variables as it opens (006F9E) and back as it is left (006D10). Found by stepping each option with Right.
   Player select is the players' screen after Start (09BF90), which shows the Punisher for player 1 and Nick Fury for
-  player 2: the players are not chosen.
+  player 2: nobody chooses (the port's own select is below).
 - **A game**: A5-24C0 is set as soon as a credit is in (09C05A, before Start) and cleared at the game over (00AA0A);
   A5-24C2 has the players in a game (bits, from Start: 09C02C). The game's own task (007A8A) keeps its step at A5-2532
   (the table at 007B7C): 0 a game's start (007B90; 007C76 has set the stage), 4 a stage's title, 8 a stage played, 0C a
@@ -80,6 +80,42 @@ The stage viewer shows each stage's first stretch: the stage's own code moves th
 and the viewer cannot begin a game at a later part. The model viewer's game is begun with the character's own Start
 (the Punisher player 1's, Nick Fury player 2's, with two credits).
 
+## The character select (`src/pick.cpp`, `src/select.cpp`)
+
+- Who a player is and where he sits are one number, his record's +2. What wants the character (animations, voice, reach, holds:
+  the list in `RegisterPick`) is given it at that one instruction; everything else goes on reading the seat. A scene's
+  places are by seat, its words by who is there (A5-2249: 1 the Punisher alone, 2 Nick Fury alone, 3 both; `Cast`).
+- The picks and all that goes with them are in work RAM the program names nothing in (FF1900-FF4DFF), so save states have them.
+- The second of a character: his sprites are changed in each frame's finished list to a palette nothing else is drawn in, and
+  so is his flash (the game's is palette 4 for both players: 017656). What was in that palette is kept, and has the game's fades too
+  (0AF072: a step up or down in whatever is there); it is put back as he leaves it, and before the game puts colours in (`PalettesPut`).
+  The board shows a list a frame after the palettes: one is left, and is free, a list later.
+- Two pouches of Nick Fury's belt are drawn in his skin's colours: the second one's have tiles of the port's own, after the board's
+  (`src/belt.cpp`: which tiles and points, from all his pictures).
+  So have three tiles of his picture on the select, where his neck meets his collar and his cigar's smoke his shoulder.
+- A player who joins later (`src/joins.cpp`) is held at the step where the program gives him his lives (00B620) while he chooses in
+  his panel. In a bonus round he is not asked: he is whoever his box at the select has shown, or he was last.
+- The continue screen has each player's character (`src/goon.cpp`): its background, palettes and sprites are made again from the
+  board's two pictures. The Punisher and Nick Fury, in this order, have the board's own. For one player alone only the
+  colours and what the picture goes by are his.
+
+## Three players (`src/third.cpp`, `src/panels.cpp`, `src/tally.cpp`, `src/goon.cpp`)
+
+- The third is the second's understudy: a like of everything the program names for the second (his record at FF8F68, his seat's,
+  points, lives, controls, a bit in some bytes, half the panels) is in the last bytes of work RAM, and the two are exchanged, with
+  every pointer to them, while the second's code is run again for him. `third.cpp` begins with how; `kRanges` is the list.
+- Whoever of the two is playing has the second's place, so that a second player who is out hides nobody.
+- The text map for three is a copy at 924000 (`panels.cpp`), the continue screen's background and palettes copies at 928000 and
+  92A000: video memory the program has no use for.
+- The results run in turn for the second and the third (`tally.cpp`). A bonus round's sights, hits and totals are three.
+- A scene walks each player to a mark by his number: the third has one a step behind the second's. Where a scene puts the two
+  (31 places, 00C0A4 to 011372) he is put on the second's side away from the first, not as deep (`StandApart`); three have places of their own
+  (the swim, the stairs outside the bar, the platform over the sewer).
+- Scenes wait till all who play are where they were to go, and are done (A5-2006, A5-200A against A5-2060): `src/waits.cpp` has the third
+  waited for too, in the 17 places that look, and a scene not begin (00801A) before he is on his feet as well.
+- After a boss all but the one who beat him are on one knee (010A30).
+- The ranking takes three names; the third writes his under the picture.
+
 ## Checks (2026-11-01)
 
 The ladder movie (`movies/ladder.txt`: Start, then made-up walking on and attacking) is played with free play and the
@@ -105,8 +141,22 @@ three cheats, which take it through stage 1 and into stage 2 (at frame 22,556) b
 - Cadillacs and Dinosaurs, after the toolkit's two changes: 8,000 frames of a game the same as before them.
 - The launcher's three pages, with no window.
 
+## Checks of the select and the third player (2026-12-30)
+
+- Off: 12,000 frames of a game for two, the hash log byte for byte the same as before it was there; after the places three players
+  reach were added to `entries.txt`, 2 of the frames are not (the timer's interrupt is taken where a block ends), and in the
+  interpreter (`--cpu interp`, 10,700 frames) none.
+- Three made-up players, with the cheats: all six stages, their bosses, results, bonus round and scenes, the ending, the ranking.
+  To pass where they were stuck, the enemies there were taken away; no stage was played through by hand.
+- `check` (7,000 to 9,600 frames a run: two and three players, stages, joining, the continue screen, a game over,
+  widescreen): translated code as the interpreter.
+- `check-rollback` (4,000 frames, 878 rollbacks) and the continue screen by itself: the same. `check-online` with three machines
+  (3,600 frames), and the match's replay: the same.
+- Pads at random, Start too, with one life and the hardest setting (9,000 frames a run, all six stages, two and three players):
+  no crash, and with `--rollback-test` the same.
+
 ## Not done yet
 
 - The later parts of each stage in the stage viewer.
-- The ending not reached, and its music not named; pieces not heard are listed by number only.
+- The ending's music not named; pieces not heard are listed by number only.
 - Nobody has played it by hand; the sound has not been listened to.

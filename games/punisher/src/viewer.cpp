@@ -25,6 +25,8 @@
 
 namespace cps2recomp {
 
+bool ThirdsCamera(M68K &c); // third.cpp
+
 namespace {
     using namespace punisher;
 
@@ -73,7 +75,7 @@ namespace {
     // that brings into the picture as its own moves do.
     bool CameraMoves(M68K &c) {
         if (g_view.x < 0 || !beat::Viewing() || Ram16(kCameraStep) != 4) {
-            return false;
+            return ThirdsCamera(c);
         }
         uint32_t d[8], a[8];
         std::copy(std::begin(c.d), std::end(c.d), d);

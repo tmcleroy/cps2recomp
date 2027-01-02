@@ -11,9 +11,9 @@ This is the Japanese release, with what its characters say in Japanese. Its prog
 release](../punisher/README.md)'s with code and data of its own, so it is a port of its own; the launcher has both in
 one tile, in its **Version** list.
 
-It has a stage to start at, the **alternative modes** (attract mode, the stage and model viewers, score attack),
-**widescreen**, the Board page, the cheats, online play and the rest. The [USA release's page](../punisher/README.md)
-describes them.
+It has a **character select**, [three players](../punisher/README.md#three-players), a stage to start at, the **alternative
+modes** (attract mode, the stage and model viewers, score attack), **widescreen**, the Board page, the cheats, online
+play and the rest. The [USA release's page](../punisher/README.md) describes them.
 
 > **Beta.** Its code is checked instruction by instruction, but nobody has played it by hand yet. Expect rough edges,
 > and please [report what you find](#feedback-and-contributing).

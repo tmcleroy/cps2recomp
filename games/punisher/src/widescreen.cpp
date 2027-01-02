@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Cyberbonzo
 #include "punisher.h"
 #include "state.h"
+#include "third.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -26,14 +27,15 @@ int shownCamera = 0;     // (the camera the scroll registers have this frame: se
 int sceneryShift = 0;    // (the scenery's: the view's, held from a shake at a bound; set before every frame)
 int lastShake = 0;       // (last frame's shake's size)
 int olderCamera = 0;     // (the camera two frames before, which the scroll registers have as a frame starts)
+bool playedRoom = false; // (Section: the room is the one last played in: the camera has not jumped since)
 
 int Eased(int wanted) {
-    constexpr int kStep = 4;
     const int camera = static_cast<int16_t>(Ram16(kCameraX));
+    const int most = std::max(4, std::abs(camera - lastCamera)); // (no slower than the camera, or a room's end is seen for a moment)
     const bool cut = !lastWide || std::abs(camera - lastCamera) > 16;
     lastCamera = camera;
     lastWide = true;
-    return cut ? wanted : cameraShift + std::clamp(wanted - cameraShift, -kStep, kStep);
+    return cut ? wanted : cameraShift + std::clamp(wanted - cameraShift, -most, most);
 }
 
 bool WideStage() {
@@ -98,7 +100,8 @@ bool PlayerBounds(M68K &cpu) {
     if (!WideStage()) return false;
     const uint32_t player = cpu.a[6] & 0xffffff;
     const int x = static_cast<int16_t>(Ram16(player + 0x20) - Ram16(kCameraX));
-    const int bound = std::clamp(x, 32 - kSide - cameraShift, Video::kWidth - 32 + kSide - cameraShift);
+    // (never nearer than the board's on the right: PastEdge)
+    const int bound = std::clamp(x, 32 - kSide - cameraShift, Video::kWidth - 32 + std::max(0, kSide - cameraShift));
     if (bound == x) {
         cpu.pc = At(0x0207A0);
     } else {
@@ -162,6 +165,19 @@ int EmptySide(const Machine &m, bool right) {
     return std::min(n, kSide);
 }
 
+// The last stage's elevator ends short of the board's own right edge: a strip of 16 pixels with nothing in it. With the room
+// there is on the left (`room`: as far as the section goes), the wide view moves past the added columns' width, off it.
+int PastEdge(const Machine &m, int room) {
+    if (Ram8(kStage) != 5 || !playedRoom) return 0;
+    int n = 0;
+    while (n < 32) {
+        const int x = Video::kFirstColumn + Video::kWidth - 1 - n;
+        if (!EmptyColumn(m, 1, x, 0x5400) || !EmptyColumn(m, 2, x, 0x1b80)) break;
+        n++;
+    }
+    return n < 32 ? std::clamp(room, 0, n) : 0;
+}
+
 // Interludes draw some pieces on scroll 3 only as far as the 4:3 view reaches: the school
 // bus at the end of the first street stops with its back at the right edge, and the map
 // holds blank tiles past it. Where scroll 3 ends in the right strip with art beside it,
@@ -192,7 +208,10 @@ bool BusChase(const Machine &m) {
 
 // On the continue screen the two scenery planes share a fixed map. The game
 // never writes its outer columns; tile zero is lettering on this graphics set.
-bool FixedScreenSide(int which, int, int, int, uint16_t &code, uint16_t &attr) {
+bool FixedScreenSide(int which, int col, int, int, uint16_t &code, uint16_t &attr) {
+    if (which == 2 && GoOnTogether() && col >= 1 && col <= 12) {
+        return false; // (the players' own: the last of three has his sheet end just past the board's picture)
+    }
     constexpr uint16_t blanks[] = {0x0020, 0x5400, 0x1b80};
     code = blanks[which];
     attr = 0;
@@ -285,7 +304,29 @@ bool StrayFill(int col, int row, int x) {
            Scroll3EmptyBehind(row, x);
 }
 
+// The swim to the castle, before stage 2: the water is as wide as the added columns on scroll 2, four tiles over and over, and its
+// waves are the lines moved to and fro, which brought its end into the picture. It goes on past it.
+bool MoreWater(int col, int row, uint16_t &code, uint16_t &attr) {
+    if (Ram8(kStage) != 1 || Ram16(kStep) != 0x04) return false;
+    const Machine &m = *flashMachine;
+    const auto at = [&](int c) {
+        return static_cast<unsigned>(((m.cpsA[2] << 8) & 0x3c000) + 4 * ((row & 0x0f) + ((c & 63) << 4) + ((row & 0x30) << 6)));
+    };
+    const auto word = [&](unsigned a) { return static_cast<uint16_t>((m.videoRam[a] << 8) | m.videoRam[a + 1]); };
+    if (at(63) + 4 > m.videoRam.size() || word(at(col)) != 0x5400) return false;
+    for (int from : {col - 4, col + 4}) {
+        const uint16_t water = word(at(from));
+        if (water >= 0x59cc && water <= 0x5ad7) {
+            code = water;
+            attr = word(at(from) + 2);
+            return true;
+        }
+    }
+    return false;
+}
+
 bool StageTile(int plane, int col, int row, int x, uint16_t &code, uint16_t &attr) {
+    if (plane == 1 && MoreWater(col, row, code, attr)) return true;
     if (plane == 0 && FlashTile(col, row, x)) {
         code = kFlashTile;
         attr = 0;
@@ -449,9 +490,10 @@ int Section(int camera) {
     }
     const int least = static_cast<int16_t>(Ram16(kCameraLeast));
     if (least > static_cast<int16_t>(Ram16(kCameraBehind)) || least < sectionStart) {
-        // (the camera held for a fight in play, the bound set where it stands: what the view shows
-        // already stays, or the view would jump over; a room entered in an interlude starts at its bound)
-        const bool held = Ram16(kStep) == kStepPlay && lastWide && least > sectionStart;
+        // (the camera held in play for a fight, or for a scene at the end of the room played in, the bound
+        // set where it stands: what the view shows already stays, or the view would jump over, and past
+        // the room's end; a room entered in an interlude starts at its bound)
+        const bool held = playedRoom && lastWide && least > sectionStart;
         sectionStart = held ? std::max(sectionStart, std::min(least, camera - kSide - cameraShift)) : least;
     }
     return std::clamp(camera - kSide - sectionStart, -kSide, kSide);
@@ -570,20 +612,31 @@ void PunisherWideFrame(Machine &machine) {
         shownCamera = steady ? lastCamera : camera;
         const int latched = steady ? olderCamera : camera; // (the registers' as they are now)
         olderCamera = shownCamera;
+        playedRoom = Ram16(kStep) == kStepPlay || (playedRoom && steady);
         const int left = BusChase(machine) ? kSide : EmptySide(machine, false);
         const int cut = CutArtRight(machine);
         // (at once: the bus's front is cut at the board's edge)
         if (cut && cut > cameraShift) lastWide = false;
         int wanted = std::max(EmptySide(machine, true), cut) - left;
-        const int most = Section(shownCamera), least = Held(shownCamera);
+        // (the bus waiting at the street's end, the camera held there: the street before it, if there is any, is for showing)
+        const int section = Section(shownCamera), most = cut != 0 && left == 0 ? std::max(section, cut) : section;
+        const int least = Held(shownCamera);
         // (an interlude's scenes are cut, not panned: the view is in its place from the first)
         if (Ram16(kStep) == 0x0c && (most < kSide || least > -kSide)) lastWide = false;
-        // (a section narrower than the picture: as much hidden on either side)
-        wanted = least > most ? (least + most) / 2 : std::clamp(wanted, least, most);
+        // (nor does a room put in with the camera there already slide, before it is played in: the laboratory, the river)
+        if ((Ram16(kStep) == 0x04 || (Ram16(kStep) == 0x0c && !playedRoom)) && camera == lastCamera) lastWide = false;
+        // (a section narrower than the picture: as much hidden on either side; if it is by a few pixels, and there is nothing at
+        // all past its right end, all of them there: the pool)
+        if (least > most) {
+            wanted = least - most <= 16 && left == 0 && wanted >= least ? least : (least + most) / 2;
+        } else {
+            wanted = std::clamp(wanted, least, most);
+        }
         if (EndingStreet(machine)) {
             if (cameraShift != -kSide) lastWide = false; // (at once)
             wanted = -kSide;
         }
+        if (wanted == kSide) wanted += PastEdge(machine, shownCamera - 2 * kSide - sectionStart);
         cameraShift = Eased(wanted);
         // (a shake, on the scroll registers alone, would show the strip beyond the bound: the scenery
         // keeps off the bound by the shake's size, this frame's or last frame's, the registers being
@@ -593,10 +646,12 @@ void PunisherWideFrame(Machine &machine) {
         const int reach = std::max(shake, lastShake);
         lastShake = shake;
         sceneryShift = cameraShift;
-        if (least <= most) sceneryShift = std::max(std::min(cameraShift, most - reach), least + reach);
+        // (off the one there is: at the added columns' width there is none on that side)
+        if (least <= most && most < kSide) sceneryShift = std::min(sceneryShift, most - reach);
+        if (least <= most && least > -kSide) sceneryShift = std::max(sceneryShift, least + reach);
     } else {
         cameraShift = sceneryShift = 0;
-        lastWide = false;
+        lastWide = playedRoom = false;
     }
     wide.scroll[1] = wide.scroll[2] = sceneryShift;
     wide.object = wide.side ? ObjectShift : nullptr;
@@ -607,10 +662,11 @@ void PunisherWideFrame(Machine &machine) {
 }
 
 // The view's shift as it is, what its easing goes by, the section's start, the camera of two frames
-// before and the last shake's size (a state saved before they were kept has none; one saved before the
-// section's start, no start; one before the last two, last frame's camera and no shake)
+// before, the last shake's size and whether the room was played in (a state saved before they were kept
+// has none; one saved before the section's start, no start; one before the two after it, last frame's
+// camera and no shake; one before the last, whether it is play)
 void PunisherWideState(Archive &ar) {
-    std::vector<int32_t> kept = {cameraShift, lastCamera, lastWide, sectionStart, olderCamera, lastShake};
+    std::vector<int32_t> kept = {cameraShift, lastCamera, lastWide, sectionStart, olderCamera, lastShake, playedRoom};
     if (ar.Saving() || !ar.AtEnd()) ar.Vec(kept);
     if (!ar.Saving() && kept.size() >= 3) {
         cameraShift = kept[0];
@@ -619,6 +675,7 @@ void PunisherWideState(Archive &ar) {
         sectionStart = kept.size() >= 4 ? kept[3] : -0x8000;
         olderCamera = kept.size() >= 6 ? kept[4] : lastCamera;
         lastShake = kept.size() >= 6 ? kept[5] : 0;
+        playedRoom = kept.size() >= 7 ? kept[6] != 0 : Ram16(kStep) == kStepPlay;
     }
 }
 
