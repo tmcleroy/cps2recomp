@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Your own clip in Big Picture**: Tools, Saved scenes: Use in Big Picture on a recorded clip plays it there for that game.
+  Remove from Big Picture goes back.
 - **Set up buttons asks whose controller first**: it shows the player and the controller's name before the buttons, and waits
   for a button on it again. A button on another controller chooses that one.
 - **Menu button can be Off** (Controllers page): no gamepad button opens the in-game menu, Start and Select together included. Esc, F1 and
